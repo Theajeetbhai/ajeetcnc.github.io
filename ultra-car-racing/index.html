@@ -67,6 +67,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:
 .mbtn.small{padding:8px 12px;font-size:13px;border-radius:10px}
 .mbtn.wide{width:100%;text-align:left}
 .mbtn.sel{outline:2px solid #ffc21c}
+.gyro-status{text-align:center;font-size:13px;font-weight:700;opacity:.95;padding:2px 4px}
 .menu-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
 .meta-chip{padding:8px 14px;font-size:14px;font-weight:700}
 /* panels */
@@ -176,6 +177,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:
  <div class="game-sub">3D Highway • Nitro • Drift • Traffic</div>
  <div class="menu-box">
   <button class="mbtn primary" id="btn-play">▶ &nbsp;PLAY</button>
+  <button class="mbtn" id="btn-gyro-main">🎯 Gyro: OFF</button>
+  <button class="mbtn small" id="btn-gyro-cal-main">🎯 Calibrate Gyro</button>
+  <div class="gyro-status" id="gyro-status-main">Gyro: OFF — button steering</div>
   <button class="mbtn" id="btn-garage">🚗 Garage / Cars</button>
   <button class="mbtn" id="btn-modes">🎮 Modes</button>
   <button class="mbtn" id="btn-env">🌍 Environment</button>
@@ -196,6 +200,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:
  <div class="game-title" style="font-size:34px">⏸ PAUSED</div>
  <div class="menu-box" style="margin-top:14px">
   <button class="mbtn primary" id="btn-resume">▶ Resume</button>
+  <button class="mbtn" id="btn-gyro-pause">🎯 Gyro: OFF</button>
+  <button class="mbtn small" id="btn-gyro-cal-pause">🎯 Calibrate Gyro</button>
+  <div class="gyro-status" id="gyro-status-pause">Gyro: OFF — button steering</div>
   <button class="mbtn" id="btn-restart">🔄 Restart</button>
   <button class="mbtn" id="btn-map-pause">🗺️ MAP — India Route</button>
   <button class="mbtn" id="btn-pause-settings">⚙️ Settings</button>
@@ -313,6 +320,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:
   <div class="set-row"><span>Weather</span><select id="set-weather"><option>Clear</option><option>Cloudy</option><option>Rain</option><option>Fog</option></select></div>
   <h4 style="margin:12px 0 2px">📱 Gyro Steering</h4>
   <div class="set-row"><span>Gyro ON/OFF (Hybrid: buttons bhi chalenge)</span><input type="checkbox" id="set-gyro"></div>
+  <div class="gyro-status" id="gyro-status-set">Gyro: OFF — button steering</div>
   <div class="set-row"><span>Calibrate (current tilt = neutral)</span><button class="mbtn small" id="btn-gyro-cal">Calibrate</button></div>
   <div class="set-row"><span>Centre Reset</span><button class="mbtn small" id="btn-gyro-centre">Centre</button></div>
   <div class="set-row"><span>Gyro Sensitivity</span><input type="range" id="set-gyro-sens" min="0.5" max="2" step="0.1"></div>
@@ -429,7 +437,7 @@ var UPG_COST=[0,300,600,1000,1500,2200];
 /* ============ GAME STATE ============ */
 var G={state:'menu',mode:'endless',speed:0,rpm:1200,gear:1,steer:0,steerVis:0,drift:0,slide:0,dist:0,score:0,coinsRun:0,hearts:3,combo:1,comboTimer:0,nearMisses:0,maxCombo:1,topSpeedRun:0,nitro:40,nitroOn:false,timeLeft:0,invuln:0,shake:0,runTime:0,rainDist:0,started:false,camIdx:0,lightsOn:false,cineTimer:0,cineSide:1,fov:62,paused:false};
 var input={left:false,right:false,accel:false,brake:false,nitro:false,handbrake:false,steerAxis:0};
-var gyro={active:false,neutral:0,lastVal:0,gotEvent:false,timer:null};
+var gyro={active:false,neutral:0,lastVal:0,gotEvent:false,timer:null,rawVal:0};
 /* ============ TOAST / POPUP ============ */
 var toastTimer=null;
 function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.opacity='0';},2600);}
@@ -1227,39 +1235,60 @@ function gyroSteerValue(){
  var adj=(Math.abs(v)-dead)*Math.sign(v);
  return clamp(adj/22*SAVE.settings.gyroSens,-1,1);
 }
+function tiltFromEvent(e){
+ var angle=0;
+ if(window.screen&&window.screen.orientation&&typeof window.screen.orientation.angle==='number')angle=window.screen.orientation.angle;
+ else if(typeof window.orientation==='number')angle=window.orientation;
+ angle=((angle%360)+360)%360;
+ if(angle===90)return (e.beta===null||e.beta===undefined)?null:e.beta;
+ if(angle===270)return (e.beta===null||e.beta===undefined)?null:-e.beta;
+ return (e.gamma!==null&&e.gamma!==undefined)?e.gamma:((e.beta===null||e.beta===undefined)?null:e.beta);
+}
 function onOrient(e){
- var val=null;
- if(window.innerWidth>window.innerHeight){val=(e.gamma!==null?e.gamma:0);}
- else{val=(e.beta!==null?e.beta:0)*-0+ (e.gamma!==null?e.gamma:0);}
- // portrait phones: gamma works when upright; landscape: gamma too. Use gamma primarily, beta fallback handled by calibration offset only.
- if(e.gamma===null&&e.beta===null)return;
+ var raw=tiltFromEvent(e);
+ if(raw===null||raw===undefined||isNaN(raw))return;
  gyro.gotEvent=true;
- var raw=(e.gamma!==null?e.gamma:(e.beta||0));
+ gyro.rawVal=raw;
  gyro.lastVal=raw-gyro.neutral;
+}
+function setGyroStatus(txt){
+ ['gyro-status-main','gyro-status-pause','gyro-status-set'].forEach(function(id){var el=$(id);if(el)el.textContent=txt;});
+}
+function refreshGyroUI(){
+ ['btn-gyro-main','btn-gyro-pause'].forEach(function(id){
+  var b=$(id);if(!b)return;
+  b.textContent=gyro.active?'🎯 Gyro: ON ✓':'🎯 Gyro: OFF';
+  if(gyro.active)b.classList.add('primary');else b.classList.remove('primary');
+ });
+ var t=$('set-gyro');if(t)t.checked=gyro.active;
 }
 function enableGyro(fromUser){
  gyro.gotEvent=false;
  function startListen(){
   window.addEventListener('deviceorientation',onOrient);
   gyro.active=true;SAVE.settings.gyro=true;saveGame();
+  refreshGyroUI();
+  setGyroStatus('Gyro: ON — sensor check ho raha hai…');
+  if(gyro.timer)clearTimeout(gyro.timer);
   gyro.timer=setTimeout(function(){
-   if(!gyro.gotEvent){gyro.active=false;window.removeEventListener('deviceorientation',onOrient);toast('Gyro available nahi hai — buttons use karo');var t=$('set-gyro');if(t)t.checked=false;SAVE.settings.gyro=false;saveGame();}
-   else toast('Gyro ON — tilt karke steer karo');
-  },1600);
+   if(!gyro.gotEvent){gyro.active=false;window.removeEventListener('deviceorientation',onOrient);SAVE.settings.gyro=false;saveGame();refreshGyroUI();setGyroStatus('Gyro: sensor nahi mil raha — button steering use karo');toast('Gyro: sensor nahi mil raha — button steering use karo');}
+   else {setGyroStatus('Gyro: ON ✓ sensor mil raha hai — tilt karke steer karo');toast('Gyro ON — tilt karke steer karo');}
+  },2000);
  }
  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
   if(!fromUser){toast('Gyro ke liye Settings me Gyro button dabao');return;}
   DeviceOrientationEvent.requestPermission().then(function(res){
-   if(res==='granted')startListen();else toast('Gyro permission nahi mili — buttons use karo');
-  }).catch(function(){toast('Gyro available nahi hai — buttons use karo');});
+   if(res==='granted')startListen();else {refreshGyroUI();setGyroStatus('Gyro: permission nahi mili — button steering use karo');toast('Gyro: permission nahi mili — button steering use karo');}
+  }).catch(function(){refreshGyroUI();setGyroStatus('Gyro: permission nahi mili — button steering use karo');toast('Gyro: permission nahi mili — button steering use karo');});
  }else if(typeof DeviceOrientationEvent!=='undefined'){
   startListen();
  }else{
+  setGyroStatus('Gyro available nahi hai — buttons use karo');
   toast('Gyro available nahi hai — buttons use karo');
  }
 }
-function disableGyro(){gyro.active=false;window.removeEventListener('deviceorientation',onOrient);SAVE.settings.gyro=false;saveGame();}
-function calibrateGyro(){gyro.neutral=gyro.lastVal+gyro.neutral;gyro.lastVal=0;toast('Gyro calibrated — ye position neutral hai');sfxClick();}
+function disableGyro(){gyro.active=false;window.removeEventListener('deviceorientation',onOrient);if(gyro.timer)clearTimeout(gyro.timer);SAVE.settings.gyro=false;saveGame();refreshGyroUI();setGyroStatus('Gyro: OFF — button steering');}
+function calibrateGyro(){gyro.neutral=gyro.rawVal;gyro.lastVal=0;toast('Gyro calibrated — ye position neutral hai');sfxClick();}
 
 /* ============ CAMERAS ============ */
 var camPos={x:0,y:3.4,z:-8.5};
@@ -1434,6 +1463,7 @@ function syncSettingsUI(){
  chk('set-music',s.music);chk('set-sound',s.sound);chk('set-vibration',s.vibration);
  chk('set-gyro',gyro.active);chk('set-gyro-rev',s.gyroReverse);
  set('set-volume',s.volume);set('set-steer',s.steerSens);set('set-gyro-sens',s.gyroSens);set('set-gyro-dead',s.gyroDead);
+ refreshGyroUI();
 }
 /* ============ GAME FLOW ============ */
 function startGame(mode){
@@ -1535,7 +1565,11 @@ function wireUI(){
  onSet('set-gyro-sens',function(e){SAVE.settings.gyroSens=parseFloat(e.value);});
  onSet('set-gyro-dead',function(e){SAVE.settings.gyroDead=parseFloat(e.value);});
  onSet('set-gyro-rev',function(e){SAVE.settings.gyroReverse=e.checked;});
- $('set-gyro').addEventListener('change',function(e){if(e.checked)enableGyro(true);else disableGyro();});
+ $('set-gyro').addEventListener('change',function(e){if(e.checked)enableGyro(true);else disableGyro();refreshGyroUI();});
+ var _bgm=$('btn-gyro-main');if(_bgm)_bgm.addEventListener('click',function(){if(gyro.active)disableGyro();else enableGyro(true);});
+ var _bgp=$('btn-gyro-pause');if(_bgp)_bgp.addEventListener('click',function(){if(gyro.active)disableGyro();else enableGyro(true);});
+ var _bgcm=$('btn-gyro-cal-main');if(_bgcm)_bgcm.addEventListener('click',function(){if(gyro.active)calibrateGyro();else toast('Pehle Gyro ON karo');});
+ var _bgcp=$('btn-gyro-cal-pause');if(_bgcp)_bgcp.addEventListener('click',function(){if(gyro.active)calibrateGyro();else toast('Pehle Gyro ON karo');});
  $('btn-gyro-cal').addEventListener('click',function(){if(gyro.active)calibrateGyro();else toast('Pehle Gyro ON karo');});
  $('btn-gyro-centre').addEventListener('click',function(){gyro.neutral=0;gyro.lastVal=0;toast('Gyro centre reset');sfxClick();});
  $('btn-reset').addEventListener('click',function(){
@@ -1601,7 +1635,7 @@ function init(){
  wireUI();syncSettingsUI();refreshGarage();refreshMissions();refreshModes();refreshMenuInfo();updateWalletUI();updateRouteHUD();refreshMap();
  show('menu-main');hide('hud');hide('touch-controls');
  if(SAVE.settings.gyro){/* gyro needs a user gesture on iOS; arm it on first tap */ 
-  document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once);enableGyro(false);},{once:false});
+  document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once);enableGyro(true);},{once:false});
  }
  window.addEventListener('resize',function(){
   camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
