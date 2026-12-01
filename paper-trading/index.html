@@ -156,6 +156,14 @@ input.qv{background:none;border:none;outline:none;color:var(--txt);width:64px;te
     <button class="fchip" id="fCrypto">Crypto</button>
   </div>
 
+  <div class="chiprow" style="padding-top:6px">
+    <button class="fchip" id="spSlow">Slow 5s</button>
+    <button class="fchip on" id="spNorm">Normal 2s</button>
+    <button class="fchip" id="spFast">Fast 1s</button>
+    <button class="fchip" id="spPause">Ruko</button>
+  </div>
+  <div style="padding:5px 16px 0;font-size:11px;color:var(--mut)">Market Speed — rate kitni tez badlega, apne hisab se chuno</div>
+
   <div class="sec-t">Watchlist <span class="cnt" id="wlCount"></span></div>
   <div class="wl" id="watchlist"></div>
 
@@ -554,7 +562,22 @@ applyFilter();
 INSTRUMENTS.forEach(function(x){drawSpark(x.s);});
 updateBalance();
 renderHistory();
-setInterval(tick,2000);
+/* market speed — user apne hisab se timing chun sakta hai */
+var SPEEDS={slow:5000,norm:2000,fast:1000,pause:0};
+var curSpeed=(store&&store.speed&&Object.prototype.hasOwnProperty.call(SPEEDS,store.speed))?store.speed:"norm";
+var tickTimer=null;
+function applySpeed(){
+  var map={slow:"spSlow",norm:"spNorm",fast:"spFast",pause:"spPause"};
+  for(var k in map){var b=$(map[k]);if(b)b.classList.toggle("on",k===curSpeed);}
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  if(SPEEDS[curSpeed]>0)tickTimer=setInterval(tick,SPEEDS[curSpeed]);
+}
+function setSpeed(k){curSpeed=k;store.speed=k;save();applySpeed();toast(k==="pause"?"Market ruka hai":"Market speed: "+k.toUpperCase());}
+$("spSlow").addEventListener("click",function(){setSpeed("slow");});
+$("spNorm").addEventListener("click",function(){setSpeed("norm");});
+$("spFast").addEventListener("click",function(){setSpeed("fast");});
+$("spPause").addEventListener("click",function(){setSpeed("pause");});
+applySpeed();
 </script>
 </body>
 </html>
