@@ -207,6 +207,10 @@ input.qv{background:none;border:none;outline:none;color:var(--txt);width:64px;te
     <div class="ov-price" id="ovPrice">—</div>
     <div class="ov-chg" id="ovChg">—</div>
     <div class="range-row"><span>Day Low <b id="ovLow">—</b></span><span>Open <b id="ovOpen">—</b></span><span>Day High <b id="ovHigh">—</b></span></div>
+    <div class="chiprow" style="padding:2px 0 8px">
+      <button class="fchip on" id="chCandle">Candle Chart</button>
+      <button class="fchip" id="chLine">Line Chart</button>
+    </div>
     <canvas id="bigChart" width="640" height="380"></canvas>
     <div class="trade-card">
       <div class="qty-row">
@@ -394,6 +398,8 @@ function openDetail(sym){
 }
 function closeDetail(){overlaySym=null;$("overlay").classList.remove("on");}
 $("ovBack").addEventListener("click",closeDetail);
+$("chCandle").addEventListener("click",function(){chartMode="candle";$("chCandle").classList.add("on");$("chLine").classList.remove("on");drawBigChart();});
+$("chLine").addEventListener("click",function(){chartMode="line";$("chLine").classList.add("on");$("chCandle").classList.remove("on");drawBigChart();});
 function buildChips(){
   var list=isCrypto()?[0.001,0.01,0.1,1]:[1,5,10,25,50],c=$("qChips"); c.innerHTML="";
   list.forEach(function(q){
@@ -431,7 +437,37 @@ function updateDetail(){
   updateEst();
   drawBigChart();
 }
+var chartMode="candle";
 function drawBigChart(){
+  if(chartMode==="candle")drawCandleChart(); else drawLineChart();
+}
+function drawCandleChart(){
+  var cv=$("bigChart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  var m=MKT[overlaySym],data=m.hist,PER=4,candles=[],i,j;
+  for(i=0;i+PER<=data.length;i+=PER){
+    var o=data[i],h=-Infinity,l=Infinity,c=data[i+PER-1];
+    for(j=0;j<PER;j++){if(data[i+j]>h)h=data[i+j]; if(data[i+j]<l)l=data[i+j];}
+    candles.push({o:o,h:h,l:l,c:c});
+  }
+  if(!candles.length)return;
+  var min=Infinity,max=-Infinity;
+  for(i=0;i<candles.length;i++){if(candles[i].l<min)min=candles[i].l; if(candles[i].h>max)max=candles[i].h;}
+  var pad=(max-min)*0.12||1; max+=pad; min-=pad;
+  function Y(v){return H-14-((v-min)/(max-min))*(H-28);}
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#232a3f"; ctx.lineWidth=1;
+  for(i=1;i<4;i++){var gy=H*i/4;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+  var slot=(W-16)/candles.length, bw=Math.max(4,slot*0.6);
+  for(i=0;i<candles.length;i++){
+    var cd=candles[i],cx=8+slot*i+slot/2,up=cd.c>=cd.o,col=up?"#00b386":"#eb5b3c";
+    ctx.strokeStyle=col; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(cx,Y(cd.h)); ctx.lineTo(cx,Y(cd.l)); ctx.stroke();
+    ctx.fillStyle=col;
+    var yO=Y(cd.o),yC=Y(cd.c),top=Math.min(yO,yC),ht=Math.max(2,Math.abs(yC-yO));
+    ctx.fillRect(cx-bw/2,top,bw,ht);
+  }
+}
+function drawLineChart(){
   var cv=$("bigChart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
   var m=MKT[overlaySym],data=m.hist,min=Infinity,max=-Infinity,i;
   for(i=0;i<data.length;i++){if(data[i]<min)min=data[i];if(data[i]>max)max=data[i];}
