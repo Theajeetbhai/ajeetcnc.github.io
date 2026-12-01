@@ -102,7 +102,7 @@ input.qv{background:none;border:none;outline:none;color:var(--txt);width:64px;te
 .ov-chg{font-size:14px;font-weight:700;margin-top:2px}
 .range-row{display:flex;justify-content:space-between;margin:14px 0 4px;font-size:12px;color:var(--mut)}
 .range-row b{color:var(--txt);font-size:13px}
-#bigChart{width:100%;height:190px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+#bigChart{width:100%;height:190px;background:#131722;border:1px solid var(--line);border-radius:12px;touch-action:pan-y}
 .trade-card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .qty-row{display:flex;align-items:center;justify-content:space-between}
 .qty-lab{font-size:13px;color:var(--mut);font-weight:600}
@@ -400,6 +400,20 @@ function closeDetail(){overlaySym=null;$("overlay").classList.remove("on");}
 $("ovBack").addEventListener("click",closeDetail);
 $("chCandle").addEventListener("click",function(){chartMode="candle";$("chCandle").classList.add("on");$("chLine").classList.remove("on");drawBigChart();});
 $("chLine").addEventListener("click",function(){chartMode="line";$("chLine").classList.add("on");$("chCandle").classList.remove("on");drawBigChart();});
+(function(){
+  var cv=$("bigChart"); if(!cv)return;
+  function setHover(e){
+    if(chartMode!=="candle"||!chartGeom)return;
+    var r=cv.getBoundingClientRect();
+    var cx=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;
+    var x=(cx-r.left)/r.width*cv.width;
+    var idx=Math.floor(x/chartGeom.slot);
+    if(idx>=0&&idx<chartGeom.count&&idx!==chartHover){chartHover=idx;drawBigChart();}
+  }
+  cv.addEventListener("pointermove",setHover);
+  cv.addEventListener("pointerdown",setHover);
+  cv.addEventListener("pointerleave",function(){if(chartHover!==-1){chartHover=-1;drawBigChart();}});
+})();
 function buildChips(){
   var list=isCrypto()?[0.001,0.01,0.1,1]:[1,5,10,25,50],c=$("qChips"); c.innerHTML="";
   list.forEach(function(q){
@@ -441,31 +455,66 @@ var chartMode="candle";
 function drawBigChart(){
   if(chartMode==="candle")drawCandleChart(); else drawLineChart();
 }
+var chartGeom=null, chartHover=-1;
 function drawCandleChart(){
   var cv=$("bigChart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
   var m=MKT[overlaySym],data=m.hist,PER=4,candles=[],i,j;
   for(i=0;i+PER<=data.length;i+=PER){
     var o=data[i],h=-Infinity,l=Infinity,c=data[i+PER-1];
     for(j=0;j<PER;j++){if(data[i+j]>h)h=data[i+j]; if(data[i+j]<l)l=data[i+j];}
-    candles.push({o:o,h:h,l:l,c:c});
+    var vv=40+Math.abs(c-o)/o*9000+((i*37)%23);
+    candles.push({o:o,h:h,l:l,c:c,v:vv});
   }
   if(!candles.length)return;
-  var min=Infinity,max=-Infinity;
-  for(i=0;i<candles.length;i++){if(candles[i].l<min)min=candles[i].l; if(candles[i].h>max)max=candles[i].h;}
-  var pad=(max-min)*0.12||1; max+=pad; min-=pad;
-  function Y(v){return H-14-((v-min)/(max-min))*(H-28);}
+  var min=Infinity,max=-Infinity,vmax=0;
+  for(i=0;i<candles.length;i++){if(candles[i].l<min)min=candles[i].l; if(candles[i].h>max)max=candles[i].h; if(candles[i].v>vmax)vmax=candles[i].v;}
+  var pad=(max-min)*0.1||1; max+=pad; min-=pad;
+  var AXIS=64, plotW=W-AXIS, volH=Math.round(H*0.14), priceH=H-volH-26;
+  function Y(v){return 10+(1-(v-min)/(max-min))*priceH;}
+  function fa(v){return v>=1000?Math.round(v).toLocaleString("en-IN"):(v>=100?v.toFixed(1):v.toFixed(3));}
   ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle="#232a3f"; ctx.lineWidth=1;
-  for(i=1;i<4;i++){var gy=H*i/4;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
-  var slot=(W-16)/candles.length, bw=Math.max(4,slot*0.6);
-  for(i=0;i<candles.length;i++){
-    var cd=candles[i],cx=8+slot*i+slot/2,up=cd.c>=cd.o,col=up?"#00b386":"#eb5b3c";
-    ctx.strokeStyle=col; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(cx,Y(cd.h)); ctx.lineTo(cx,Y(cd.l)); ctx.stroke();
-    ctx.fillStyle=col;
-    var yO=Y(cd.o),yC=Y(cd.c),top=Math.min(yO,yC),ht=Math.max(2,Math.abs(yC-yO));
-    ctx.fillRect(cx-bw/2,top,bw,ht);
+  ctx.fillStyle="#131722"; ctx.fillRect(0,0,W,H);
+  ctx.font="19px sans-serif"; ctx.textBaseline="middle";
+  for(i=0;i<=4;i++){
+    var gy=10+priceH*i/4, val=max-(max-min)*i/4;
+    ctx.strokeStyle="#1e2538"; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(plotW,gy);ctx.stroke();
+    ctx.fillStyle="#8a93a8"; ctx.textAlign="left";
+    ctx.fillText(fa(val), plotW+6, gy);
   }
+  var slot=plotW/candles.length, bw=Math.max(4,slot*0.6);
+  for(i=0;i<candles.length;i++){
+    var cd=candles[i],cx=slot*i+slot/2,upv=cd.c>=cd.o;
+    ctx.fillStyle=upv?"rgba(38,166,154,0.4)":"rgba(239,83,80,0.4)";
+    var vh=cd.v/vmax*volH;
+    ctx.fillRect(cx-bw/2, H-16-vh, bw, vh);
+  }
+  for(i=0;i<candles.length;i++){
+    var c2=candles[i],cx2=slot*i+slot/2,up2=c2.c>=c2.o,col=up2?"#26a69a":"#ef5350";
+    ctx.strokeStyle=col; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(cx2,Y(c2.h)); ctx.lineTo(cx2,Y(c2.l)); ctx.stroke();
+    ctx.fillStyle=col;
+    var yO=Y(c2.o),yC=Y(c2.c),top=Math.min(yO,yC),ht=Math.max(2,Math.abs(yC-yO));
+    ctx.fillRect(cx2-bw/2,top,bw,ht);
+  }
+  var lp=m.price, ly=Y(lp);
+  if(ly>4&&ly<H-20){
+    ctx.strokeStyle="rgba(240,185,11,0.65)"; ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(plotW,ly);ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#f0b90b"; ctx.fillRect(plotW+2,ly-11,AXIS-4,22);
+    ctx.fillStyle="#131722"; ctx.textAlign="center"; ctx.font="bold 17px sans-serif";
+    ctx.fillText(fa(lp), plotW+AXIS/2, ly+1);
+  }
+  var hi=(chartHover>=0&&chartHover<candles.length)?chartHover:candles.length-1;
+  var sc=candles[hi], chg=(sc.c-sc.o)/sc.o*100;
+  ctx.font="19px sans-serif"; ctx.textAlign="left"; ctx.fillStyle="#d6dae4";
+  ctx.fillText("O "+fa(sc.o)+"  H "+fa(sc.h)+"  L "+fa(sc.l)+"  C "+fa(sc.c)+"  "+(chg>=0?"+":"")+chg.toFixed(2)+"%", 8, 12);
+  if(chartHover>=0&&chartHover<candles.length){
+    var hx=slot*chartHover+slot/2;
+    ctx.strokeStyle="rgba(214,218,228,0.4)"; ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(hx,22);ctx.lineTo(hx,H-14);ctx.stroke(); ctx.setLineDash([]);
+  }
+  chartGeom={slot:slot,count:candles.length};
 }
 function drawLineChart(){
   var cv=$("bigChart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
