@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Particle Portrait — Tasveer se Jadui Animation</title>
+<meta name="theme-color" content="#070510">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { background:#070510; color:#eee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  header { text-align:center; padding:20px 12px 6px; }
+  header h1 { font-size:24px; letter-spacing:2px; background:linear-gradient(90deg,#b388ff,#7c4dff,#e1bee7); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#9d94b8; font-size:13px; margin-top:4px; }
+  #stage { position:relative; width:min(94vw, 560px); aspect-ratio: 4/5; margin:12px auto; border-radius:18px; overflow:hidden; background:#000; box-shadow:0 0 44px rgba(124,77,255,.35), inset 0 0 60px rgba(0,0,0,.8); }
+  canvas { width:100%; height:100%; display:block; }
+  .panel { width:min(94vw,560px); background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:14px; margin-bottom:12px; backdrop-filter: blur(8px); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row + .row { margin-top:10px; }
+  label.upload, button { flex:1; text-align:center; padding:13px 10px; border-radius:12px; border:1px solid rgba(179,136,255,.45); background:linear-gradient(180deg, rgba(124,77,255,.28), rgba(124,77,255,.12)); color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  button:active, label.upload:active { transform:scale(.98); }
+  button.ghost { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.18); font-weight:500; }
+  input[type=text] { flex:2; min-width:150px; padding:13px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.4); color:#fff; font-size:16px; letter-spacing:2px; text-transform:uppercase; }
+  input[type=range] { flex:1; accent-color:#7c4dff; }
+  .lbl { font-size:12px; color:#9d94b8; align-self:center; min-width:74px; }
+  .hint { text-align:center; color:#7d7398; font-size:12px; padding:0 16px 22px; line-height:1.6; }
+  #file { display:none; }
+  .swatch { width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; flex:none; }
+  .swatch.on { border-color:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>✦ PARTICLE PORTRAIT ✦</h1>
+  <p>Apni photo upload karo — hazaron chamakte कण (particles) usse tumhari tasveer banayenge</p>
+</header>
+
+<div id="stage"><canvas id="cv"></canvas></div>
+
+<div class="panel">
+  <div class="row">
+    <label class="upload" for="file">📷 Photo Upload Karo</label>
+    <button id="replay" class="ghost">↻ Dobara Chalao</button>
+  </div>
+  <div class="row">
+    <input type="text" id="name" placeholder="NAAM LIKHO" maxlength="14" value="AJEET">
+    <button id="applyName">Naam Lagao</button>
+  </div>
+  <div class="row">
+    <span class="lbl">Rang</span>
+    <div class="swatch on" data-theme="violet" style="background:linear-gradient(135deg,#b388ff,#7c4dff)"></div>
+    <div class="swatch" data-theme="gold" style="background:linear-gradient(135deg,#ffe082,#ffb300)"></div>
+    <div class="swatch" data-theme="cyan" style="background:linear-gradient(135deg,#84ffff,#00acc1)"></div>
+    <div class="swatch" data-theme="pink" style="background:linear-gradient(135deg,#f8bbd0,#e91e63)"></div>
+    <div class="swatch" data-theme="white" style="background:linear-gradient(135deg,#ffffff,#bdbdbd)"></div>
+  </div>
+  <div class="row">
+    <span class="lbl">Particles</span>
+    <input type="range" id="density" min="3" max="8" value="5">
+    <button id="save" class="ghost">⬇ Photo Save Karo</button>
+  </div>
+</div>
+
+<p class="hint">Photo bilkul tumhare phone me hi process hoti hai — kahin upload nahi hoti.<br>Behtar result ke liye saaf, akele chehre wali photo use karo.</p>
+
+<input type="file" id="file" accept="image/*">
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function fit(){ const r = cv.parentElement.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+fit();
+
+const THEMES = {
+  violet: h => `hsl(${258 + h*30}, 90%, ${62 + h*20}%)`,
+  gold:   h => `hsl(${38 + h*14}, 95%, ${52 + h*22}%)`,
+  cyan:   h => `hsl(${186 + h*16}, 90%, ${55 + h*22}%)`,
+  pink:   h => `hsl(${330 + h*18}, 85%, ${60 + h*20}%)`,
+  white:  h => `hsl(0, 0%, ${72 + h*26}%)`
+};
+let theme = 'violet';
+
+let particles = [], imgTargets = [], nameTargets = [], phase = 'sphere', phaseT = 0, nameSolid = 0;
+let userName = 'AJEET';
+
+function spherePoint(){
+  const u = Math.random()*2-1, a = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+  const R = Math.min(W,H)*0.30;
+  return { x: W/2 + s*Math.cos(a)*R, y: H*0.42 + u*R };
+}
+class P {
+  constructor(){
+    const sp = spherePoint();
+    this.x = sp.x; this.y = sp.y;
+    this.tx = sp.x; this.ty = sp.y;
+    this.vx = 0; this.vy = 0;
+    this.r = Math.random()*1.7 + 0.7;
+    this.hue = Math.random();
+    this.col = null; // photo colour (null = theme colour)
+    this.swirl = Math.random()*Math.PI*2;
+  }
+  step(){
+    const dx = this.tx - this.x, dy = this.ty - this.y;
+    this.vx = this.vx*0.86 + dx*0.028; this.vy = this.vy*0.86 + dy*0.028;
+    this.x += this.vx + Math.sin(this.swirl += 0.05)*0.35;
+    this.y += this.vy + Math.cos(this.swirl)*0.35;
+  }
+  draw(){
+    ctx.fillStyle = this.col || THEMES[theme](this.hue);
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, 6.2832); ctx.fill();
+  }
+}
+function ensureCount(n){
+  while (particles.length < n) particles.push(new P());
+  if (particles.length > n) particles.length = n;
+}
+function assignTargets(targets, shuffle=true){
+  ensureCount(targets.length);
+  const idx = particles.map((_,i)=>i);
+  if (shuffle) for (let i=idx.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  targets.forEach((t,k)=>{ const p = particles[idx[k]]; p.tx=t.x; p.ty=t.y; p.col=t.col||null; });
+}
+
+// --- sample an image into particle targets (portrait area) ---
+function sampleImage(img){
+  const maxW = Math.round(W*0.82), maxH = Math.round(H*0.60);
+  const sc = Math.min(maxW/img.width, maxH/img.height);
+  const iw = Math.round(img.width*sc), ih = Math.round(img.height*sc);
+  const off = document.createElement('canvas'); off.width=iw; off.height=ih;
+  const octx = off.getContext('2d'); octx.drawImage(img,0,0,iw,ih);
+  const data = octx.getImageData(0,0,iw,ih).data;
+  const gap = parseInt(document.getElementById('density').value,10);
+  const ox = (W-iw)/2, oy = H*0.07;
+  const pts = [];
+  for (let y=0;y<ih;y+=gap) for (let x=0;x<iw;x+=gap){
+    const i=(y*iw+x)*4, a=data[i+3]; if (a<40) continue;
+    const r=data[i], g=data[i+1], b=data[i+2];
+    const bright=(r+g+b)/765;
+    if (bright<0.05) continue; // skip near-black bg
+    pts.push({ x: ox+x, y: oy+y, col:`rgb(${r},${g},${b})` });
+  }
+  return pts;
+}
+// --- sample the name text into dot targets ---
+function sampleName(text){
+  const off = document.createElement('canvas'); off.width=W; off.height=Math.round(H*0.2);
+  const o = off.getContext('2d');
+  let size = Math.round(W*0.16);
+  o.textAlign='center'; o.textBaseline='middle';
+  do { o.font = `800 ${size}px system-ui, sans-serif`; size -= 4; } while (o.measureText(text).width > W*0.9 && size>20);
+  o.fillStyle='#fff'; o.fillText(text, W/2, off.height/2);
+  const data = o.getImageData(0,0,off.width,off.height).data;
+  const pts=[]; const gap=4;
+  for (let y=0;y<off.height;y+=gap) for (let x=0;x<off.width;x+=gap){
+    if (data[(y*off.width+x)*4+3] > 120) pts.push({ x, y: H*0.74 + y, col:null });
+  }
+  return pts;
+}
+
+let loadedImg = null;
+function startShow(){
+  phase='sphere'; phaseT=0; nameSolid=0;
+  particles.forEach(p=>{ const s=spherePoint(); p.tx=s.x; p.ty=s.y; p.col=null; });
+  setTimeout(()=>{ if (loadedImg){ imgTargets = sampleImage(loadedImg); assignTargets(imgTargets); phase='portrait'; } }, 1400);
+  setTimeout(()=>{ nameTargets = sampleName(userName); if (nameTargets.length){ assignTargets(imgTargets.concat(nameTargets)); } phase='name'; }, 3400);
+  setTimeout(()=>{ phase='solid'; }, 5400);
+}
+
+function drawSolidName(alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  let size = Math.round(W*0.16);
+  do { ctx.font = `800 ${size}px system-ui, sans-serif`; size -= 4; } while (ctx.measureText(userName).width > W*0.9 && size>20);
+  ctx.shadowColor = 'rgba(179,136,255,.95)'; ctx.shadowBlur = 26;
+  ctx.fillStyle = '#fff';
+  ctx.fillText(userName, W/2, H*0.84);
+  ctx.restore();
+}
+function drawCircles(t){
+  ctx.save(); ctx.strokeStyle='rgba(150,130,220,.16)'; ctx.lineWidth=1;
+  for (let i=0;i<3;i++){ const r = 60 + i*46 + Math.sin(t/900+i)*6; ctx.beginPath(); ctx.arc(W/2, H*0.40, r, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+
+function loop(t){
+  ctx.fillStyle='rgba(4,2,10,0.32)'; ctx.fillRect(0,0,W,H);
+  drawCircles(t||0);
+  particles.forEach(p=>{ p.step(); p.draw(); });
+  if (phase==='solid' && nameSolid<1) nameSolid = Math.min(1, nameSolid+0.02);
+  if (nameSolid>0) drawSolidName(nameSolid);
+  requestAnimationFrame(loop);
+}
+ensureCount(2600);
+particles.forEach(p=>{ const s=spherePoint(); p.x=s.x; p.y=s.y; });
+requestAnimationFrame(loop);
+
+// demo portrait (drawn face silhouette) until the user uploads
+(function demo(){
+  const c=document.createElement('canvas'); c.width=200; c.height=240; const g=c.getContext('2d');
+  g.fillStyle='#000'; g.fillRect(0,0,200,240);
+  const grad=g.createRadialGradient(100,95,10,100,110,95); grad.addColorStop(0,'#e8c39e'); grad.addColorStop(1,'#8a5a34');
+  g.fillStyle=grad; g.beginPath(); g.ellipse(100,100,52,64,0,0,6.2832); g.fill();
+  g.fillStyle='#3a2a1c'; g.beginPath(); g.ellipse(100,52,56,30,0,3.4,6.0); g.fill();
+  g.fillStyle='#7a4a26'; g.beginPath(); g.ellipse(100,215,72,42,0,0,6.2832); g.fill();
+  const img=new Image(); img.onload=()=>{ loadedImg=img; startShow(); }; img.src=c.toDataURL();
+})();
+
+document.getElementById('file').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ loadedImg=img; startShow(); };
+  img.src=URL.createObjectURL(f);
+});
+document.getElementById('replay').addEventListener('click', startShow);
+document.getElementById('applyName').addEventListener('click', ()=>{
+  userName = (document.getElementById('name').value||'AJEET').toUpperCase().slice(0,14);
+  nameSolid=0; phase='name';
+  nameTargets = sampleName(userName);
+  assignTargets((imgTargets.length?imgTargets:[]).concat(nameTargets));
+  setTimeout(()=>{ phase='solid'; }, 1800);
+});
+document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click', ()=>{
+  document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('on')); s.classList.add('on'); theme=s.dataset.theme;
+}));
+document.getElementById('save').addEventListener('click', ()=>{
+  const a=document.createElement('a'); a.download='particle-portrait.png'; a.href=cv.toDataURL('image/png'); a.click();
+});
+window.addEventListener('resize', ()=>{ fit(); if (loadedImg){ imgTargets=sampleImage(loadedImg); nameTargets=sampleName(userName); assignTargets(imgTargets.concat(nameTargets)); } });
+</script>
+</body>
+</html>
