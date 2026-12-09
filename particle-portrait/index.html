@@ -78,7 +78,14 @@
   <div class="row">
     <textarea id="codebox" readonly spellcheck="false" style="width:100%;height:240px;background:#0a0a0a;color:#b5ffb5;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;"></textarea>
   </div>
-  <p style="font-size:12px;color:#9a9a9a;line-height:1.7;">Laptop me chalana: 1) Python install karo&nbsp; 2) <b>pip install pillow</b>&nbsp; 3) <b>python ascii_portrait.py meri-photo.jpg</b> — bas, ascii_portrait.png taiyaar ho jayegi.</p>
+  <p style="font-size:12.5px;color:#cfe8cf;line-height:1.8;background:rgba(120,255,150,.07);border:1px solid rgba(120,255,150,.25);border-radius:10px;padding:10px 12px;">
+    📁 <b>File ke naam (dhyaan do):</b><br>
+    • Code wali file ka naam: <b>ascii_portrait.py</b> (download isi naam se hogi — naam mat badalna)<br>
+    • Photo wali file: naam kuch bhi chalega, jaise <b>meri-photo.jpg</b> — bas dono files <b>ek hi folder</b> me rakho<br>
+    • Chalane ki command: <b>python ascii_portrait.py meri-photo.jpg</b><br>
+    • Taiyaar file ka naam hoga: <b>ascii_portrait.png</b><br>
+    Pehle ek baar: <b>pip install pillow</b>
+  </p>
 </div>
 
 <p class="hint">Photo bilkul tumhare phone me hi process hoti hai — kahin upload nahi hoti.<br>Saaf, akele chehre wali photo par sabse badhiya banti hai.</p>
@@ -235,10 +242,16 @@ function buildCode(){
   const naam = (document.getElementById('name').value || 'AJEET').toUpperCase().slice(0,14);
   return `# ascii_portrait.py — Photo se ASCII Portrait banane wala code
 # Ye code website par khud-ba-khud banta hai — copy karke koi bhi chala sakta hai.
+#
+# FILE KE NAAM:
+#   - Is code ko isi naam se save karo:  ascii_portrait.py
+#   - Photo ki file ka naam kuch bhi chalega (jaise meri-photo.jpg),
+#     bas photo aur ye code EK HI FOLDER me hone chahiye.
+#   - Taiyaar hone wali file ka naam hoga:  ascii_portrait.png
+#
 # Chalane ka tarika:
 #   pip install pillow
 #   python ascii_portrait.py meri-photo.jpg
-# Output: ascii_portrait.png (usi folder me ban jayegi)
 
 import sys
 from PIL import Image, ImageDraw, ImageFont
