@@ -42,6 +42,38 @@
   <button id="gocode" style="width:100%;padding:15px;border-radius:14px;border:2px solid rgba(120,255,150,.6);background:linear-gradient(180deg, rgba(60,200,110,.35), rgba(60,200,110,.12));color:#eaffea;font-size:17px;font-weight:800;cursor:pointer;">💻 CODE DEKHO — Copy Karne Ke Liye Yahan Tap Karo</button>
 </div>
 
+
+<div class="panel" id="loginpanel" style="border-color:rgba(140,170,255,.4);">
+  <div class="row"><span style="font-size:16px;font-weight:800;">🔐 Login — Sabke Liye Free</span></div>
+  <div id="loginBox">
+    <div class="row">
+      <button id="glogin" style="background:linear-gradient(180deg,#ffffff,#e8e8e8);color:#222;border-color:#ccc;">🔵 Google se Login Karo</button>
+    </div>
+    <div class="row">
+      <input type="tel" id="phone" placeholder="+91 Mobile Number" maxlength="14" style="flex:2;min-width:150px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.5);color:#fff;font-size:16px;">
+      <button id="sendotp" class="ghost">OTP Bhejo</button>
+    </div>
+    <div class="row" id="otprow" style="display:none;">
+      <input type="text" id="otp" placeholder="OTP likho" maxlength="6" inputmode="numeric" style="flex:2;min-width:150px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.5);color:#fff;font-size:16px;">
+      <button id="verifyotp">Login Karo</button>
+    </div>
+    <div id="recaptcha"></div>
+    <p id="loginmsg" style="font-size:12.5px;color:#aebfff;line-height:1.6;"></p>
+  </div>
+  <div id="userBox" style="display:none;">
+    <div class="row" style="align-items:center;">
+      <img id="uavatar" alt="" style="width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:none;">
+      <span id="uname" style="flex:1;font-size:15px;font-weight:700;"></span>
+      <button id="logout" class="ghost" style="flex:0 0 auto;">Logout</button>
+    </div>
+    <div class="row">
+      <button id="savecloud">❤️ Ye Photo Mere Account Me Save Karo</button>
+    </div>
+    <div id="gallery" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
+    <p style="font-size:12px;color:#9a9a9a;line-height:1.6;">Saved photos abhi isi phone/browser me tumhare account ke saath rehti hain.</p>
+  </div>
+</div>
+
 <div class="panel">
   <div class="row">
     <label class="upload" for="file">📷 Photo Upload Karo</label>
@@ -316,6 +348,71 @@ document.getElementById('dlcode').addEventListener('click', ()=>{
 });
 
 document.getElementById('gocode').addEventListener('click', ()=>{ document.getElementById('codepanel').scrollIntoView({ behavior:'smooth' }); });
+
+/* ---------- Firebase Login (Google + Phone OTP) — SDK lazily load hota hai ---------- */
+const FB_CONFIG = { apiKey: "AIzaSyBeCKylKhH2c6-3rq2gtIyh2EegdI9YrzA", authDomain: "theajeetbhai-apps.firebaseapp.com", projectId: "theajeetbhai-apps", storageBucket: "theajeetbhai-apps.firebasestorage.app", messagingSenderId: "482955231517", appId: "1:482955231517:web:b417771fa9bab0f4e961f4" };
+let fbAuth = null, fbUser = null, confirmResult = null, recapDone = false;
+const lmsg = t => { document.getElementById('loginmsg').textContent = t || ''; };
+async function fbInit(){
+  if (fbAuth) return fbAuth;
+  const appM = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authM = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const app = appM.initializeApp(FB_CONFIG);
+  fbAuth = authM.getAuth(app);
+  fbAuth._m = authM;
+  authM.onAuthStateChanged(fbAuth, u => { fbUser = u; renderUser(); });
+  return fbAuth;
+}
+function renderUser(){
+  const lb = document.getElementById('loginBox'), ub = document.getElementById('userBox');
+  if (fbUser){
+    lb.style.display='none'; ub.style.display='block';
+    document.getElementById('uname').textContent = 'Namaste, ' + (fbUser.displayName || fbUser.phoneNumber || fbUser.email || 'Dost') + ' ji';
+    const av = document.getElementById('uavatar');
+    if (fbUser.photoURL){ av.src = fbUser.photoURL; av.style.display='block'; } else av.style.display='none';
+    renderGallery();
+  } else { lb.style.display='block'; ub.style.display='none'; }
+}
+function galleryKey(){ return 'ascii_saves_' + (fbUser ? fbUser.uid : 'guest'); }
+function renderGallery(){
+  const g = document.getElementById('gallery'); g.innerHTML='';
+  let arr = []; try { arr = JSON.parse(localStorage.getItem(galleryKey()) || '[]'); } catch(e){}
+  arr.forEach(src => { const im = document.createElement('img'); im.src = src; im.style.cssText='width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.25)'; g.appendChild(im); });
+}
+document.getElementById('glogin').addEventListener('click', async ()=>{
+  try { lmsg('Google login khul raha hai...'); const a = await fbInit(); const p = new a._m.GoogleAuthProvider(); await a._m.signInWithPopup(a, p); }
+  catch(e){ lmsg('Login nahi ho paya: ' + (e.code || e.message)); }
+});
+document.getElementById('sendotp').addEventListener('click', async ()=>{
+  try {
+    let ph = document.getElementById('phone').value.trim().replace(/\s/g,'');
+    if (!ph.startsWith('+')) ph = '+91' + ph.replace(/^91(?=\d{10}$)/,'');
+    if (!/^\+\d{10,15}$/.test(ph)) { lmsg('Sahi mobile number likho (jaise 9876543210)'); return; }
+    lmsg('OTP bheja ja raha hai...');
+    const a = await fbInit();
+    if (!recapDone){ window._recap = new a._m.RecaptchaVerifier(a, 'recaptcha', { size:'invisible' }); recapDone = true; }
+    confirmResult = await a._m.signInWithPhoneNumber(a, ph, window._recap);
+    document.getElementById('otprow').style.display='flex';
+    lmsg('OTP bhej diya gaya hai — SMS dekh kar neeche likho.');
+  } catch(e){ lmsg('OTP nahi gaya: ' + (e.code || e.message)); }
+});
+document.getElementById('verifyotp').addEventListener('click', async ()=>{
+  try { if (!confirmResult) { lmsg('Pehle OTP bhejo.'); return; } await confirmResult.confirm(document.getElementById('otp').value.trim()); lmsg(''); }
+  catch(e){ lmsg('OTP galat hai ya time khatm: ' + (e.code || e.message)); }
+});
+document.getElementById('logout').addEventListener('click', async ()=>{ try { const a = await fbInit(); await a._m.signOut(a); } catch(e){} });
+document.getElementById('savecloud').addEventListener('click', ()=>{
+  if (!fbUser) return;
+  const t = document.createElement('canvas'); const sc = 420 / cv.width; t.width = 420; t.height = Math.round(cv.height * sc);
+  t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+  const url = t.toDataURL('image/jpeg', 0.72);
+  let arr = []; try { arr = JSON.parse(localStorage.getItem(galleryKey()) || '[]'); } catch(e){}
+  arr.unshift(url); arr = arr.slice(0, 8);
+  try { localStorage.setItem(galleryKey(), JSON.stringify(arr)); } catch(e){ alert('Storage full hai — purani photo hata kar phir try karo.'); return; }
+  renderGallery(); alert('Photo tumhare account me save ho gayi!');
+});
+fbInit().catch(()=>{ /* bina login ke bhi site chalti rahegi */ });
+
 window.addEventListener('resize', ()=>{ fit(); if (loadedImg) buildCells(loadedImg); });
 </script>
 </body>
