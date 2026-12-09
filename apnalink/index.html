@@ -91,6 +91,16 @@
   .setrow .si { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#312e81,#6d28d9); display:flex; align-items:center; justify-content:center; font-size:18px; flex:0 0 40px; }
   .setrow b { display:block; font-size:15px; } .setrow span { font-size:12px; color:var(--mut); }
   .setrow .arr { margin-left:auto; color:var(--mut); }
+  .pcover { height:150px; border-radius:0 0 26px 26px; margin:-30px -18px 0; background-size:cover; background-position:center; }
+  .blockimg { width:100%; border-radius:18px; margin:11px 0; display:block; border:1px solid rgba(255,255,255,.25); }
+  .blocktxt { border-radius:18px; padding:15px; margin:11px 0; font-size:16.5px; font-weight:700; line-height:1.5; }
+  .vidbox { position:relative; border-radius:18px; overflow:hidden; margin:11px 0; border:1px solid rgba(255,255,255,.25); cursor:pointer; }
+  .vidbox img { width:100%; display:block; }
+  .vidbox .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:52px; color:#fff; text-shadow:0 4px 18px rgba(0,0,0,.7); background:rgba(0,0,0,.22); }
+  .wacta { display:block; background:#22c55e; color:#fff; font-weight:800; text-align:center; padding:14px; border-radius:18px; margin:13px 0; text-decoration:none; font-size:16px; box-shadow:0 10px 24px rgba(34,197,94,.35); }
+  [data-bs="full"] .plink { border-radius:99px; }
+  [data-bs="outline"] .plink { background:transparent !important; border-width:2px !important; }
+  [data-bs="glow"] .plink { box-shadow:0 0 18px rgba(168,85,247,.45); }
   .qrbox { background:#fff; border-radius:22px; padding:18px; display:inline-block; box-shadow:0 0 0 4px rgba(168,85,247,.45), 0 18px 44px rgba(0,0,0,.45); }
 </style>
 </head>
@@ -107,6 +117,7 @@
 <!-- PUBLIC PAGE -->
 <div id="pageView" class="hidden">
   <div class="pwrap">
+    <div id="pCover"></div>
     <div id="pHero"></div>
     <div class="pname" id="pName">...</div>
     <div class="ptag" id="pTag"></div>
@@ -195,7 +206,7 @@
             <option value="🔗">Custom Link</option><option value="📸">Instagram</option><option value="▶️">YouTube</option>
             <option value="✈️">Telegram</option><option value="🌐">Website</option><option value="💬">WhatsApp</option>
             <option value="🐦">X (Twitter)</option><option value="💼">LinkedIn</option><option value="🐙">GitHub</option>
-            <option value="🎵">Music</option><option value="🛒">Shop</option><option value="🎮">Game</option><option value="📱">App</option>
+            <option value="🎵">Music</option><option value="🎬">YouTube Video (page par chalega)</option><option value="🖼">Photo Block (badi photo)</option><option value="📣">Announcement (sirf text)</option><option value="🛒">Shop</option><option value="🎮">Game</option><option value="📱">App</option>
           </select>
           <label>Link URL</label>
           <input type="url" id="aUrl" placeholder="https://example.com">
@@ -214,7 +225,7 @@
         <h2>🔳 QR Code</h2>
         <p class="mut">Scan to visit my profile</p>
         <div style="text-align:center;margin-top:16px;">
-          <div class="qrbox"><div id="qrBox"></div></div>
+          <div class="qrbox" style="position:relative;"><div id="qrBox"></div><img id="qrPhoto" alt="" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid #fff;object-fit:cover;display:none;"></div>
           <p class="mut" id="qrUrl" style="margin-top:12px;word-break:break-all;"></p>
         </div>
         <div style="height:10px"></div>
@@ -245,6 +256,10 @@
           <input type="text" id="eTag" placeholder="Dream Big • Build Bigger 🚀" maxlength="80">
           <label>Photo ka link (Google photo apne aap aati hai)</label>
           <input type="text" id="ePhoto" placeholder="https://...">
+          <label>Cover Photo ka link (page ke upar banner)</label>
+          <input type="text" id="eCover" placeholder="https://...">
+          <label>Button Style</label>
+          <select id="eBstyle"><option value="rounded">Rounded (normal)</option><option value="full">Full Round (gol)</option><option value="outline">Outline (sirf kinara)</option><option value="glow">Glow (chamakta)</option></select>
           <label>Instagram (username ya link)</label>
           <input type="text" id="sInsta" placeholder="@username">
           <label>YouTube (channel link)</label>
@@ -335,7 +350,7 @@ const $ = id => document.getElementById(id);
 const esc = s => (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const qs = new URLSearchParams(location.search);
 const pageUser = (qs.get('u') || '').toLowerCase().trim();
-let fb = null, user = null, myDoc = null, myName = '', confirmRes = null, recap = false;
+let fb = null, user = null, myDoc = null, myName = '', confirmRes = null, recap = false, editIdx = -1;
 async function fbInit(){
   if (fb) return fb;
   const [a, au, fs] = await Promise.all([
@@ -369,10 +384,26 @@ function renderPublic(d, un){
   $('pHero').innerHTML = d.photo ? '<img class="phero" src="' + esc(d.photo) + '" alt="">' : '<div class="pinit">' + esc((d.name||'?').trim().charAt(0).toUpperCase()) + '</div>';
   const s = d.socials || {};
   $('pSocials').innerHTML = SOC.filter(([k]) => s[k]).map(([k, ic]) => '<a href="' + esc(socialUrl(k, s[k])) + '" target="_blank" rel="noopener">' + ic + '</a>').join('');
-  $('pLinks').innerHTML = (d.links || []).filter(l => l[4] !== 0 && l[4] !== false).map((l, i) =>
-    '<a class="plink" data-i="' + i + '" href="' + esc(l[3]) + '" target="_blank" rel="noopener" style="background:' + t.card + ';color:' + t.txt + ';border:1px solid ' + t.bd + '"><div class="ic">' + esc(l[0] || '🔗') + '</div><div><b>' + esc(l[1]) + '</b><span>' + esc(l[2] || '') + '</span></div><div class="arr">›</div></a>'
-  ).join('');
-  document.querySelectorAll('.plink').forEach(a => a.addEventListener('click', () => bump('clicks', un)));
+  $('pCover').innerHTML = d.cover ? '<div class="pcover" style="background-image:url(' + "'" + esc(d.cover) + "'" + ')"></div>' : '';
+  $('pageView').dataset.bs = d.bstyle || 'rounded';
+  const wa = s.whatsapp ? socialUrl('whatsapp', s.whatsapp) : '';
+  let html = wa ? '<a class="wacta" href="' + esc(wa) + '" target="_blank" rel="noopener">💬 WhatsApp par baat karo</a>' : '';
+  html += (d.links || []).map((l, i) => {
+    if (l[4] === 0 || l[4] === false) return '';
+    if (l[0] === '📣') return '<div class="blocktxt" style="background:' + t.card + ';border:1px solid ' + t.bd + '">' + esc(l[1]) + (l[2] ? '<div style="font-weight:400;font-size:13.5px;opacity:.85;margin-top:3px;">' + esc(l[2]) + '</div>' : '') + '</div>';
+    if (l[0] === '🖼') return '<img class="blockimg" src="' + esc(l[3]) + '" alt="' + esc(l[1]) + '">';
+    if (l[0] === '🎬') {
+      const m = (l[3] || '').match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
+      const vid = m ? m[1] : '';
+      if (vid) return '<div class="vidbox" data-vid="' + vid + '"><img src="https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg" alt=""><div class="play">▶</div></div>';
+    }
+    return '<a class="plink" data-i="' + i + '" href="' + esc(l[3]) + '" target="_blank" rel="noopener" style="background:' + t.card + ';color:' + t.txt + ';border:1px solid ' + t.bd + '"><div class="ic">' + esc(l[0] || '🔗') + '</div><div><b>' + esc(l[1]) + '</b><span>' + esc(l[2] || '') + '</span></div><div class="arr">›</div></a>';
+  }).join('');
+  $('pLinks').innerHTML = html;
+  document.querySelectorAll('.plink').forEach(a => a.addEventListener('click', () => bumpLink(un, a.dataset.i)));
+  document.querySelectorAll('.vidbox').forEach(v => v.addEventListener('click', () => {
+    v.innerHTML = '<iframe width="100%" height="230" src="https://www.youtube-nocookie.com/embed/' + v.dataset.vid + '?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen style="display:block;"></iframe>';
+  }));
 }
 async function bump(field, un){
   if (!un || un === 'theajeetbhai') return;
@@ -384,6 +415,18 @@ async function bump(field, un){
     const d = snap.data(); const upd = {};
     upd[field] = (d[field] || 0) + 1;
     await f.fs.updateDoc(ref, upd);
+  } catch(e) {}
+}
+async function bumpLink(un, i){
+  if (!un || un === 'theajeetbhai') return;
+  try {
+    const f = await fbInit();
+    const ref = f.fs.doc(f.db, 'pages', un);
+    const snap = await f.fs.getDoc(ref);
+    if (!snap.exists()) return;
+    const d = snap.data(); const lc = d.lc || {};
+    lc[i] = (lc[i] || 0) + 1;
+    await f.fs.updateDoc(ref, { clicks: (d.clicks || 0) + 1, lc });
   } catch(e) {}
 }
 async function loadPublic(){
@@ -432,9 +475,16 @@ function renderDash(){
     const tg = document.createElement('div'); tg.className = 'tgl' + (l[4] === 0 ? '' : ' on');
     tg.title = 'On/Off';
     tg.onclick = async () => { myDoc.links[i][4] = myDoc.links[i][4] === 0 ? 1 : 0; tg.classList.toggle('on'); await saveDoc(''); };
+    const cnt = document.createElement('span'); cnt.className = 'mut'; cnt.style.flex = '0 0 auto'; cnt.textContent = '👆 ' + ((myDoc.lc || {})[i] || 0);
+    const up = document.createElement('button'); up.className = 'ghost iconbtn'; up.textContent = '⬆';
+    up.onclick = async () => { if (i === 0) return; const t2 = myDoc.links[i-1]; myDoc.links[i-1] = myDoc.links[i]; myDoc.links[i] = t2; await saveDoc(''); renderDash(); };
+    const dn = document.createElement('button'); dn.className = 'ghost iconbtn'; dn.textContent = '⬇';
+    dn.onclick = async () => { if (i >= myDoc.links.length - 1) return; const t2 = myDoc.links[i+1]; myDoc.links[i+1] = myDoc.links[i]; myDoc.links[i] = t2; await saveDoc(''); renderDash(); };
+    const ed = document.createElement('button'); ed.className = 'ghost iconbtn'; ed.textContent = '✏️';
+    ed.onclick = () => { editIdx = i; const l = myDoc.links[i]; $('aType').value = l[0]; $('aUrl').value = l[3]; $('aTitle').value = l[1]; $('aSub').value = l[2] || ''; $('aAdd').textContent = '💾 Link Update Karo'; go('add'); };
     const del = document.createElement('button'); del.className = 'ghost iconbtn'; del.textContent = '🗑';
     del.onclick = async () => { if (confirm('Ye link hata dun?')) { myDoc.links.splice(i, 1); await saveDoc(''); renderDash(); } };
-    div.appendChild(tg); div.appendChild(del);
+    div.appendChild(cnt); div.appendChild(up); div.appendChild(dn); div.appendChild(ed); div.appendChild(tg); div.appendChild(del);
     box.appendChild(div);
   });
 }
@@ -461,6 +511,8 @@ function renderQR(){
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 8, scalable: true });
     const svg = $('qrBox').querySelector('svg'); if (svg) { svg.style.width = '210px'; svg.style.height = '210px'; }
+    const qp = $('qrPhoto'); const ph = (myDoc && myDoc.photo) || (user && user.photoURL) || '';
+    if (ph) { qp.src = ph; qp.style.display = 'block'; } else qp.style.display = 'none';
   } catch(e) { $('qrBox').textContent = 'QR nahi ban paya'; }
 }
 async function saveDoc(msgEl){
@@ -490,9 +542,9 @@ async function onLogin(u){
       if (myDoc.views === undefined) myDoc.views = 0;
       if (myDoc.clicks === undefined) myDoc.clicks = 0;
     } else {
-      myDoc = { name: u.displayName || '', tag: '', photo: u.photoURL || '', theme: 'neon', socials: {}, links: [], views: 0, clicks: 0 };
+      myDoc = { name: u.displayName || '', tag: '', photo: u.photoURL || '', theme: 'neon', socials: {}, links: [], views: 0, clicks: 0, lc: {}, cover: '', bstyle: 'rounded' };
     }
-  } catch(e) { myDoc = { name: '', tag: '', photo: '', theme: 'neon', socials: {}, links: [], views: 0, clicks: 0 }; }
+  } catch(e) { myDoc = { name: '', tag: '', photo: '', theme: 'neon', socials: {}, links: [], views: 0, clicks: 0, lc: {}, cover: '', bstyle: 'rounded' }; }
   fillEditor(); renderDash(); renderThemes(); go('home');
 }
 function fillEditor(){
@@ -501,6 +553,8 @@ function fillEditor(){
   $('eName').value = d.name || '';
   $('eTag').value = d.tag || '';
   $('ePhoto').value = d.photo || '';
+  $('eCover').value = d.cover || '';
+  $('eBstyle').value = d.bstyle || 'rounded';
   const s = d.socials || {};
   $('sInsta').value = s.instagram || ''; $('sYt').value = s.youtube || ''; $('sTg').value = s.telegram || '';
   $('sX').value = s.x || ''; $('sIn').value = s.linkedin || ''; $('sGh').value = s.github || ''; $('sWa').value = s.whatsapp || '';
@@ -555,10 +609,12 @@ $('emailBtn').addEventListener('click', async () => {
 });
 $('aAdd').addEventListener('click', async () => {
   if (!myName) { $('aMsg').textContent = 'Pehle Profile tab me username chun kar page Save karo.'; return; }
-  const url = $('aUrl').value.trim(), title = $('aTitle').value.trim();
-  if (!title || !url) { $('aMsg').textContent = 'Title aur URL dono likho.'; return; }
-  myDoc.links.push([$('aType').value, title, $('aSub').value.trim(), /^https?:\/\//.test(url) ? url : 'https://' + url, 1]);
-  try { await saveDoc(''); $('aMsg').textContent = '✅ Link jud gaya!'; $('aUrl').value = ''; $('aTitle').value = ''; $('aSub').value = ''; }
+  const url = $('aUrl').value.trim(), title = $('aTitle').value.trim(), type = $('aType').value;
+  if (!title || (!url && type !== '📣')) { $('aMsg').textContent = 'Title aur URL dono likho.'; return; }
+  const item = [type, title, $('aSub').value.trim(), !url ? '#' : (/^https?:\/\//.test(url) ? url : 'https://' + url), 1];
+  if (editIdx >= 0) { item[4] = myDoc.links[editIdx][4]; myDoc.links[editIdx] = item; editIdx = -1; $('aAdd').textContent = 'Add Link'; }
+  else myDoc.links.push(item);
+  try { await saveDoc(''); $('aMsg').textContent = '✅ Link save ho gaya!'; $('aUrl').value = ''; $('aTitle').value = ''; $('aSub').value = ''; renderDash(); }
   catch(e) { $('aMsg').textContent = 'Save nahi ho paya: ' + (e.code || e.message); }
 });
 $('eSave').addEventListener('click', async () => {
@@ -575,6 +631,8 @@ $('eSave').addEventListener('click', async () => {
     myDoc.name = $('eName').value.trim() || un;
     myDoc.tag = $('eTag').value.trim();
     myDoc.photo = $('ePhoto').value.trim();
+    myDoc.cover = $('eCover').value.trim();
+    myDoc.bstyle = $('eBstyle').value;
     myDoc.socials = { instagram: $('sInsta').value.trim(), youtube: $('sYt').value.trim(), telegram: $('sTg').value.trim(), x: $('sX').value.trim(), linkedin: $('sIn').value.trim(), github: $('sGh').value.trim(), whatsapp: $('sWa').value.trim() };
     await saveDoc('eMsg');
     fillEditor(); renderThemes();
