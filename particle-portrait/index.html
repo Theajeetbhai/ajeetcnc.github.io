@@ -59,6 +59,10 @@
     <input type="range" id="density" min="3" max="8" value="5">
     <button id="save" class="ghost">⬇ Photo Save Karo</button>
   </div>
+  <div class="row">
+    <button id="share">📤 Kisi Ko Bhi Bhejo (Share)</button>
+    <button id="copylink" class="ghost">🔗 Website Link Copy Karo</button>
+  </div>
 </div>
 
 <p class="hint">Photo bilkul tumhare phone me hi process hoti hai — kahin upload nahi hoti.<br>Behtar result ke liye saaf, akele chehre wali photo use karo.</p>
@@ -83,6 +87,7 @@ let theme = 'violet';
 let particles = [], imgTargets = [], nameTargets = [], phase = 'sphere', phaseT = 0, nameSolid = 0;
 let userName = 'AJEET';
 
+function spherePointCache(p){ return p.home || { x: W/2, y: H*0.42 }; }
 function spherePoint(){
   const u = Math.random()*2-1, a = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
   const R = Math.min(W,H)*0.30;
@@ -98,6 +103,7 @@ class P {
     this.hue = Math.random();
     this.col = null; // photo colour (null = theme colour)
     this.swirl = Math.random()*Math.PI*2;
+    this.home = null;
   }
   step(){
     const dx = this.tx - this.x, dy = this.ty - this.y;
@@ -159,11 +165,18 @@ function sampleName(text){
 
 let loadedImg = null;
 function startShow(){
-  phase='sphere'; phaseT=0; nameSolid=0;
-  particles.forEach(p=>{ const s=spherePoint(); p.tx=s.x; p.ty=s.y; p.col=null; });
-  setTimeout(()=>{ if (loadedImg){ imgTargets = sampleImage(loadedImg); assignTargets(imgTargets); phase='portrait'; } }, 1400);
-  setTimeout(()=>{ nameTargets = sampleName(userName); if (nameTargets.length){ assignTargets(imgTargets.concat(nameTargets)); } phase='name'; }, 3400);
-  setTimeout(()=>{ phase='solid'; }, 5400);
+  phase='stream'; phaseT=0; nameSolid=0;
+  // particles start off-screen right, streaming in like the reel
+  particles.forEach(p=>{ p.x = W + 40 + Math.random()*W*0.5; p.y = Math.random()*H; p.vx = -14 - Math.random()*10; p.vy = 0; p.col=null; });
+  setTimeout(()=>{ particles.forEach(p=>{ const s=spherePoint(); p.home=s; p.tx=s.x; p.ty=s.y; }); phase='sphere'; }, 500);
+  setTimeout(()=>{ phase='pulse'; }, 2300);
+  setTimeout(()=>{ // burst into a swirling cloud
+    particles.forEach(p=>{ const a=Math.random()*6.2832, r=Math.random()*Math.min(W,H)*0.42; p.tx=W/2+Math.cos(a)*r; p.ty=H*0.42+Math.sin(a)*r; p.col=null; });
+    phase='swirl';
+  }, 3300);
+  setTimeout(()=>{ if (loadedImg){ imgTargets = sampleImage(loadedImg); assignTargets(imgTargets); phase='portrait'; } }, 4400);
+  setTimeout(()=>{ nameTargets = sampleName(userName); if (nameTargets.length){ assignTargets(imgTargets.concat(nameTargets)); } phase='name'; }, 6600);
+  setTimeout(()=>{ phase='solid'; }, 8800);
 }
 
 function drawSolidName(alpha){
@@ -186,7 +199,10 @@ function drawCircles(t){
 function loop(t){
   ctx.fillStyle='rgba(4,2,10,0.32)'; ctx.fillRect(0,0,W,H);
   drawCircles(t||0);
+  if (phase==='pulse'){ const s = 1 + Math.sin((t||0)/160)*0.10; particles.forEach(p=>{ const s0=spherePointCache(p); p.tx = W/2 + (s0.x-W/2)*s; p.ty = H*0.42 + (s0.y-H*0.42)*s; }); }
+  ctx.save(); ctx.globalCompositeOperation='lighter';
   particles.forEach(p=>{ p.step(); p.draw(); });
+  ctx.restore();
   if (phase==='solid' && nameSolid<1) nameSolid = Math.min(1, nameSolid+0.02);
   if (nameSolid>0) drawSolidName(nameSolid);
   requestAnimationFrame(loop);
@@ -223,6 +239,25 @@ document.getElementById('applyName').addEventListener('click', ()=>{
 document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click', ()=>{
   document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('on')); s.classList.add('on'); theme=s.dataset.theme;
 }));
+const SITE_URL = 'https://theajeetbhai.github.io/ajeetcnc.github.io/particle-portrait/';
+document.getElementById('share').addEventListener('click', async ()=>{
+  const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
+  const file = new File([blob], 'particle-portrait.png', { type:'image/png' });
+  const text = 'Meri Particle Portrait dekho! ✨ Tum bhi apni photo se banao: ' + SITE_URL;
+  try {
+    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:'Particle Portrait', text }); return; }
+    if (navigator.share) { await navigator.share({ title:'Particle Portrait', text, url: SITE_URL }); return; }
+    throw new Error('no-share');
+  } catch(e) {
+    const a=document.createElement('a'); a.download='particle-portrait.png'; a.href=cv.toDataURL('image/png'); a.click();
+    try { await navigator.clipboard.writeText(text); } catch(_){}
+    alert('Photo save ho gayi aur website ka link copy ho gaya — ab kisi ko bhi bhej do!');
+  }
+});
+document.getElementById('copylink').addEventListener('click', async ()=>{
+  try { await navigator.clipboard.writeText(SITE_URL); alert('Website ka link copy ho gaya — ab kisi ko bhi bhej do!'); }
+  catch(e){ prompt('Link copy karo:', SITE_URL); }
+});
 document.getElementById('save').addEventListener('click', ()=>{
   const a=document.createElement('a'); a.download='particle-portrait.png'; a.href=cv.toDataURL('image/png'); a.click();
 });
