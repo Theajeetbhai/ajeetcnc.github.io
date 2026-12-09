@@ -38,6 +38,9 @@
 
 <div id="stage"><canvas id="cv"></canvas></div>
 
+<div class="panel" id="codepanel" style="border-color:rgba(120,255,150,.35);">
+  <div class="row"><span style="font-size:15px;font-weight:700;">💻 CODE — Khud-Ba-Khud Banta Hai, Koi Bhi Copy Kar Sakta Hai</span></div>
+
 <div class="panel">
   <div class="row">
     <label class="upload" for="file">📷 Photo Upload Karo</label>
@@ -66,8 +69,6 @@
 </div>
 
 
-<div class="panel">
-  <div class="row"><span style="font-size:15px;font-weight:700;">💻 Image Banane Wala Code — Copy Karke Apne Laptop Me Chalao</span></div>
   <div class="row">
     <button id="copycode">📋 Code Copy Karo</button>
     <button id="dlcode" class="ghost">⬇ .py File Download Karo</button>
@@ -197,11 +198,11 @@ document.getElementById('file').addEventListener('change', e=>{
 });
 document.getElementById('replay').addEventListener('click', ()=>{ if (loadedImg) buildCells(loadedImg); });
 document.getElementById('applyName').addEventListener('click', ()=>{
-  userName=(document.getElementById('name').value||'AJEET').toUpperCase().slice(0,14); nameT=0.01;
+  userName=(document.getElementById('name').value||'AJEET').toUpperCase().slice(0,14); nameT=0.01; refreshCode();
 });
-document.getElementById('density').addEventListener('change', ()=>{ if (loadedImg) buildCells(loadedImg); });
-document.getElementById('mBW').addEventListener('click', ()=>{ mode='bw'; mBW.classList.add('on'); mColor.classList.remove('on'); if (loadedImg) buildCells(loadedImg); });
-document.getElementById('mColor').addEventListener('click', ()=>{ mode='color'; mColor.classList.add('on'); mBW.classList.remove('on'); if (loadedImg) buildCells(loadedImg); });
+document.getElementById('density').addEventListener('change', ()=>{ refreshCode(); if (loadedImg) buildCells(loadedImg); });
+document.getElementById('mBW').addEventListener('click', ()=>{ mode='bw'; refreshCode(); mBW.classList.add('on'); mColor.classList.remove('on'); if (loadedImg) buildCells(loadedImg); });
+document.getElementById('mColor').addEventListener('click', ()=>{ mode='color'; refreshCode(); mColor.classList.add('on'); mBW.classList.remove('on'); if (loadedImg) buildCells(loadedImg); });
 
 const SITE_URL = 'https://theajeetbhai.github.io/ajeetcnc.github.io/particle-portrait/';
 document.getElementById('save').addEventListener('click', ()=>{
@@ -226,18 +227,24 @@ document.getElementById('copylink').addEventListener('click', async ()=>{
   catch(e){ prompt('Link copy karo:', SITE_URL); }
 });
 
-const PY_CODE = `# ascii_portrait.py — Photo se ASCII Portrait banane wala code
+function buildCode(){
+  const cell = document.getElementById('density').value;
+  const color = (typeof mode !== 'undefined' && mode === 'color');
+  const naam = (document.getElementById('name').value || 'AJEET').toUpperCase().slice(0,14);
+  return `# ascii_portrait.py — Photo se ASCII Portrait banane wala code
+# Ye code website par khud-ba-khud banta hai — copy karke koi bhi chala sakta hai.
 # Chalane ka tarika:
 #   pip install pillow
 #   python ascii_portrait.py meri-photo.jpg
-#   python ascii_portrait.py meri-photo.jpg AJEET     (neeche naam ke saath)
 # Output: ascii_portrait.png (usi folder me ban jayegi)
 
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 RAMP = " .·:;+*x%#@"          # andhera -> roshni (website wala hi tarika)
-CELL = 7                      # akshar ka size (chhota = zyada detail)
+CELL = ${cell}                        # akshar ka size (website ki Detail setting)
+COLOR = ${color ? 'True' : 'False'}            # True = photo ke rang, False = safed-kaala
+NAAM = "${naam}"                # neeche chhapa naam
 
 def load_font(size):
     for name in ("DejaVuSansMono-Bold.ttf", "consola.ttf", "Courier New"):
@@ -251,21 +258,15 @@ def main():
     if len(sys.argv) < 2:
         print("Pehle photo ka naam do:  python ascii_portrait.py photo.jpg")
         return
-    path = sys.argv[1]
-    naam = sys.argv[2] if len(sys.argv) > 2 else ""
-
-    img = Image.open(path).convert("RGB")
-    # photo ko chhote grid me badlo
+    img = Image.open(sys.argv[1]).convert("RGB")
     gw = 110
     gh = int(gw * img.height / img.width * (CELL / (CELL * 1.9)))
     small = img.resize((gw, max(2, gh)))
     px = small.load()
-
-    W, H = gw * CELL, int(gh * CELL * 1.9) + (90 if naam else 20)
+    W, H = gw * CELL, int(gh * CELL * 1.9) + (90 if NAAM else 20)
     out = Image.new("RGB", (W, H), (0, 0, 0))
     d = ImageDraw.Draw(out)
     font = load_font(int(CELL * 1.55))
-
     for gy in range(gh):
         for gx in range(gw):
             r, g, b = px[gx, gy]
@@ -273,26 +274,29 @@ def main():
             ch = RAMP[min(len(RAMP) - 1, int(bright * len(RAMP)))]
             if ch == " ":
                 continue
-            v = int(120 + bright * 135)
-            d.text((gx * CELL, gy * CELL * 1.9), ch, font=font, fill=(v, v, v))
-
-    if naam:
+            if COLOR:
+                d.text((gx * CELL, gy * CELL * 1.9), ch, font=font, fill=(r, g, b))
+            else:
+                v = int(120 + bright * 135)
+                d.text((gx * CELL, gy * CELL * 1.9), ch, font=font, fill=(v, v, v))
+    if NAAM:
         nf = load_font(44)
-        d.text((W // 2, H - 48), naam.upper(), font=nf, fill=(255, 255, 255), anchor="mm")
-
+        d.text((W // 2, H - 48), NAAM, font=nf, fill=(255, 255, 255), anchor="mm")
     out.save("ascii_portrait.png")
     print("Taiyaar!  ascii_portrait.png ban gayi.")
 
 if __name__ == "__main__":
     main()
 `;
-document.getElementById('codebox').value = PY_CODE;
+}
+function refreshCode(){ document.getElementById('codebox').value = buildCode(); }
+refreshCode();
 document.getElementById('copycode').addEventListener('click', async ()=>{
-  try { await navigator.clipboard.writeText(PY_CODE); alert('Code copy ho gaya — ab koi bhi apne laptop me chala sakta hai!'); }
+  try { await navigator.clipboard.writeText(buildCode()); alert('Code copy ho gaya — ab koi bhi apne laptop me chala sakta hai!'); }
   catch(e){ const b=document.getElementById('codebox'); b.select(); document.execCommand('copy'); alert('Code copy ho gaya!'); }
 });
 document.getElementById('dlcode').addEventListener('click', ()=>{
-  const blob = new Blob([PY_CODE], { type:'text/x-python' });
+  const blob = new Blob([buildCode()], { type:'text/x-python' });
   const a=document.createElement('a'); a.download='ascii_portrait.py'; a.href=URL.createObjectURL(blob); a.click();
 });
 
