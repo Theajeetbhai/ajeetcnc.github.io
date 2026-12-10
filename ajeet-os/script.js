@@ -746,9 +746,11 @@ const APP_INIT = {
     const pv = $('.js-mprev', win); if (pv) pv.addEventListener('click', radioPrev);
     const sh = $('.js-mshuffle', win); if (sh) sh.addEventListener('click', () => { radioShuffle = !radioShuffle; sh.classList.toggle('on', radioShuffle); radioSetShuffle(); toast(radioShuffle ? 'Mix ON \u2014 gaane ulte-seedhe chalenge' : 'Mix OFF \u2014 gaane list ke order me chalenge'); });
     const vb = $('.js-mvideo', win); if (vb) vb.addEventListener('click', () => radioVideoSet(!radioVideoOn));
+    const fb = $('.js-vfs', win); if (fb) fb.addEventListener('click', radioVideoFsToggle);
     if (radioVideoOn){
       const vw = $('.js-video-wrap', win); if (vw) vw.classList.remove('hidden');
       if (vb){ vb.innerHTML = '🎵 Sirf Gaana'; vb.classList.add('on'); }
+      radioVideoFsLabel();
       setTimeout(radioVideoSyncPos, 60);
     }
     const p = $('.js-aud-player', win), nm = $('.js-aud-name', win);
@@ -1993,11 +1995,68 @@ function radioVideoSet(on){
     /* Video dikh raha hai to quality bhi achhi rakho (sirf active player par) */
     if (radioActive && radioActive.player){ try{ radioActive.player.setPlaybackQuality('large'); }catch(e){} }
   } else {
+    radioVideoFsExit();
     clearInterval(radioVideoTimer); radioVideoTimer = null;
     if (host){ host.style.left = ''; host.style.top = ''; host.style.width = ''; host.style.height = ''; }
     radioSetQuality(radioActive);
   }
 }
+/* ---------------- Full Screen (sirf video mode me) ----------------
+   "⛶ Full Screen" button video wrap ke andar, box ke neeche wali bar me hai —
+   isliye wo sirf video ON hone par dikhta hai, aur iframe use dhak bhi nahi
+   sakta (iframe sirf box ke rect ko dhakta hai, bar ko nahi).
+   Fullscreen PURE DOCUMENT par lagta hai, sirf wrap par nahi — wajah: asli
+   iframe (#radioHost) body ka fixed element hai. Agar sirf wrap fullscreen
+   hota, to browser ki top-layer painting me wrap ka kaala box iframe ke
+   UPAR aa jata aur video chhup jata. Document fullscreen me sab ek hi layer
+   me rehta hai: CSS (.radio-fs) wrap ko pure screen par faila deta hai,
+   box ka rect = lagbhag full screen, aur maujooda 200ms wala sync iframe
+   ko usi rect par chipka deta hai — sync bilkul waisa hi chalta rehta hai.
+   Fullscreen API na mile ya reject ho jaye (kuch browsers), tab bhi
+   .radio-fs CSS wrap ko viewport bhar deta hai — wahi bada view fallback hai. */
+let radioFs = false;
+function radioVideoFsLabel(){
+  document.querySelectorAll('.js-vfs').forEach(b => { b.textContent = radioFs ? '⛶ Exit Full Screen' : '⛶ Full Screen'; b.classList.toggle('on', radioFs); });
+}
+function radioVideoFsToggle(){
+  if (!radioVideoOn) return;
+  if (radioFs){ radioVideoFsExit(); return; }
+  radioFs = true;
+  document.body.classList.add('radio-fs');
+  radioVideoFsLabel();
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req){
+    try {
+      const p = req.call(el, { navigationUI: 'hide' });
+      if (p && p.catch) p.catch(() => { try{ req.call(el); }catch(e){} });
+    } catch(e){ try{ req.call(el); }catch(e2){} }
+  }
+  setTimeout(radioVideoSyncPos, 60);
+}
+function radioVideoFsExit(){
+  if (!radioFs) return;
+  radioFs = false;
+  document.body.classList.remove('radio-fs');
+  radioVideoFsLabel();
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex){ try{ ex.call(document); }catch(e){} }
+  }
+  setTimeout(radioVideoSyncPos, 60);
+}
+function radioFsChange(){
+  /* User ne Esc / back dabakar fullscreen band kiya ho to state saaf karo,
+     aur har haal me iframe ko box ke rect par dobara chipka do. */
+  if (radioFs && !document.fullscreenElement && !document.webkitFullscreenElement){
+    radioFs = false;
+    document.body.classList.remove('radio-fs');
+    radioVideoFsLabel();
+  }
+  if (radioVideoOn) setTimeout(radioVideoSyncPos, 60);
+}
+document.addEventListener('fullscreenchange', radioFsChange);
+document.addEventListener('webkitfullscreenchange', radioFsChange);
 /* FAST MODE (owner ne chuna): player hidden hai, sirf audio sunna hai — isliye
    sabse chhoti playback quality ('small', na mile to 'tiny') rakho taaki gaana
    lagbhag turant shuru ho. YouTube har naye video par quality reset kar sakta
@@ -2104,7 +2163,7 @@ function radioCreate(){
   if (radioSlots.A.player || !window.YT || !YT.Player) return;
   const mk = slot => new YT.Player(slot.el, {
     width: '2', height: '2',
-    playerVars: { autoplay: 0, controls: 0, rel: 0, playsinline: 1 },
+    playerVars: { autoplay: 0, controls: 0, rel: 0, playsinline: 1, fs: 1 },
     events: radioWireSlot(slot)
   });
   radioSlots.A.player = mk(radioSlots.A);
