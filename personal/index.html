@@ -20,14 +20,14 @@
     </style>
     <style>
       :root{
-        --bg-deep:#0B0620;
-        --cream:#F4EFE8;
+        --bg-deep:#06293D;
+        --cream:#EAE6DE;
         --cream-dim:rgba(244,239,232,.68);
         --cream-faint:rgba(244,239,232,.42);
-        --gold:#D4AF37;
+        --gold:#BBEC2F;
         --gold-2:#DCAE63;
-        --gold-soft:#e8c65a;
-        --line:rgba(212,175,55,.32);
+        --gold-soft:#D8F771;
+        --line:rgba(187,236,47,.32);
         --line-soft:rgba(255,255,255,.13);
         --glass-brd:rgba(255,255,255,.15);
         --spring:cubic-bezier(.34,1.56,.64,1);
@@ -225,7 +225,7 @@
       }
       .hero h1 span{ display:block; width:max-content; max-width:100%; }
       .grad-silver{ background:linear-gradient(180deg,#fdfbf8 10%,#c9c2b8 55%,#8f887d 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-      .grad-gold{ background:linear-gradient(180deg,#f6dd8d 5%,#D4AF37 55%,#a87f22 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .grad-gold{ background:linear-gradient(180deg,#f6dd8d 5%,#D4AF37 55%,#7CA518 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
       .grad-deep{ background:linear-gradient(180deg,#e0b96a 5%,#C99E5D 50%,#7c5a1c 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
       .hero-sub{
         margin:30px 0 0; font-size:clamp(11px,1.5vw,14px); font-weight:600;
@@ -237,7 +237,7 @@
       }
       .hero-ctas{ margin-top:38px; display:flex; flex-wrap:wrap; gap:16px; }
       .btn-solid{
-        background:linear-gradient(135deg, #eec95e, var(--gold) 55%, #b8912c); color:#1d1503;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 55%, #8FBA1D); color:#1E2A04;
         font-size:11.5px; font-weight:700; letter-spacing:.24em;
         padding:17px 28px; min-height:52px; border-radius:999px;
         display:inline-flex; align-items:center; gap:8px;
@@ -385,7 +385,7 @@
         display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px;
       }
       .btn-edit{
-        background:linear-gradient(135deg, #eec95e, var(--gold) 55%, #b8912c); color:#1d1503;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 55%, #8FBA1D); color:#1E2A04;
         border:none; border-radius:999px; min-height:48px;
         font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase;
         padding:14px 26px; display:inline-flex; align-items:center; gap:9px;
@@ -406,9 +406,9 @@
       .btn-mini:hover{ border-color:var(--gold); color:var(--gold); transform:scale(1.05); }
       .btn-mini:active{ transform:scale(.94); }
       .btn-mini.gold{
-        background:linear-gradient(135deg, #eec95e, var(--gold) 55%, #b8912c); color:#1d1503; border-color:transparent;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 55%, #8FBA1D); color:#1E2A04; border-color:transparent;
       }
-      .btn-mini.gold:hover{ color:#1d1503; }
+      .btn-mini.gold:hover{ color:#1E2A04; }
       .btn-mini.danger:hover{ border-color:#ff7a7a; color:#ff9c9c; }
       .edit-hint{
         margin:16px auto 0; max-width:880px; text-align:center;
@@ -485,7 +485,7 @@
         position:fixed; right:18px; bottom:18px; z-index:120;
         border:none; border-radius:999px; min-height:54px;
         padding:15px 24px; display:inline-flex; align-items:center; gap:9px;
-        background:linear-gradient(135deg, #eec95e, var(--gold) 55%, #b8912c); color:#1d1503;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 55%, #8FBA1D); color:#1E2A04;
         font-size:14.5px; font-weight:700; letter-spacing:.06em;
         box-shadow:0 16px 36px rgba(212,175,55,.38), inset 0 1px 0 rgba(255,255,255,.55);
         transition:transform .35s var(--spring), box-shadow .3s ease;
@@ -510,7 +510,7 @@
       }
       .chat-avatar{
         width:42px; height:42px; flex:none; border-radius:14px;
-        background:linear-gradient(135deg, #eec95e, var(--gold) 60%, #b8912c); color:#1d1503;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 60%, #8FBA1D); color:#1E2A04;
         display:flex; align-items:center; justify-content:center;
         font-family:var(--display); font-size:22px; line-height:1;
         box-shadow:0 8px 18px rgba(212,175,55,.3), inset 0 1px 0 rgba(255,255,255,.5);
@@ -541,7 +541,7 @@
       }
       .msg.user{
         align-self:flex-end; border-bottom-right-radius:6px;
-        background:linear-gradient(135deg, #eec95e, var(--gold) 60%, #c39a33); color:#221a04; font-weight:500;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 60%, #c39a33); color:#221a04; font-weight:500;
       }
       .msg.typing{ color:var(--cream-faint); font-style:italic; }
       .chat-chips{
@@ -568,7 +568,7 @@
       .chat-input input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18); }
       .chat-send{
         flex:none; min-height:48px; padding:12px 20px; border:none; border-radius:999px;
-        background:linear-gradient(135deg, #eec95e, var(--gold) 55%, #b8912c); color:#1d1503;
+        background:linear-gradient(135deg, #D8F771, var(--gold) 55%, #8FBA1D); color:#1E2A04;
         font-size:13px; font-weight:700; letter-spacing:.08em;
         transition:transform .3s var(--spring);
       }
@@ -625,7 +625,7 @@
       /* Scroll progress — thin gold line across the very top (scaleX by JS). */
       .progress{
         position:fixed; top:0; left:0; right:0; height:3px; z-index:150; pointer-events:none;
-        background:linear-gradient(90deg, var(--gold-2), var(--gold), #a87f22);
+        background:linear-gradient(90deg, var(--gold-2), var(--gold), #7CA518);
         transform-origin:0 50%; transform:scaleX(0);
       }
 
