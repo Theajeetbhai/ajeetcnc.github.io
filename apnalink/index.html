@@ -387,6 +387,11 @@ const OWNER_PAGE = { name:'Ajeet Kumar', tag:'TheAjeetBhai • DREAM • PLAN �
   ['🏃','Bhaag Bhai','Endless Chase — bhaagte raho','https://theajeetbhai.github.io/ajeetcnc.github.io/bhaag-bhai/',1],
   ['💻','GitHub','@Theajeetbhai — saara code yahan','https://github.com/Theajeetbhai',1] ], views:0, clicks:0 };
 const $ = id => document.getElementById(id);
+function NL(l){
+  if (!l) return { i: '🔗', t: '', s: '', u: '#', on: 1 };
+  if (Array.isArray(l)) return { i: l[0] || '🔗', t: l[1] || '', s: l[2] || '', u: l[3] || '#', on: (l[4] === 0 || l[4] === false) ? 0 : 1 };
+  return { i: l.i || '🔗', t: l.t || '', s: l.s || '', u: l.u || '#', on: (l.on === 0 || l.on === false) ? 0 : 1 };
+}
 const esc = s => (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const qs = new URLSearchParams(location.search);
 const pageUser = (qs.get('u') || '').toLowerCase().trim();
@@ -431,16 +436,17 @@ function renderPublic(d, un){
   $('pageView').dataset.bs = d.bstyle || 'rounded';
   const wa = s.whatsapp ? socialUrl('whatsapp', s.whatsapp) : '';
   let html = wa ? '<a class="wacta" href="' + esc(wa) + '" target="_blank" rel="noopener">💬 WhatsApp par baat karo</a>' : '';
-  html += (d.links || []).map((l, i) => {
-    if (l[4] === 0 || l[4] === false) return '';
-    if (l[0] === '📣') return '<div class="blocktxt" style="background:' + t.card + ';border:1px solid ' + t.bd + '">' + esc(l[1]) + (l[2] ? '<div style="font-weight:400;font-size:13.5px;opacity:.85;margin-top:3px;">' + esc(l[2]) + '</div>' : '') + '</div>';
-    if (l[0] === '🖼') return '<img class="blockimg" src="' + esc(l[3]) + '" alt="' + esc(l[1]) + '">';
-    if (l[0] === '🎬') {
-      const m = (l[3] || '').match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
+  html += (d.links || []).map((raw, i) => {
+    const l = NL(raw);
+    if (l.on === 0) return '';
+    if (l.i === '📣') return '<div class="blocktxt" style="background:' + t.card + ';border:1px solid ' + t.bd + '">' + esc(l.t) + (l.s ? '<div style="font-weight:400;font-size:13.5px;opacity:.85;margin-top:3px;">' + esc(l.s) + '</div>' : '') + '</div>';
+    if (l.i === '🖼') return '<img class="blockimg" src="' + esc(l.u) + '" alt="' + esc(l.t) + '">';
+    if (l.i === '🎬') {
+      const m = (l.u || '').match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{11})/);
       const vid = m ? m[1] : '';
       if (vid) return '<div class="vidbox" data-vid="' + vid + '"><img src="https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg" alt=""><div class="play">▶</div></div>';
     }
-    return '<a class="plink" data-i="' + i + '" href="' + esc(l[3]) + '" target="_blank" rel="noopener" style="background:' + t.card + ';color:' + t.txt + ';border:1px solid ' + t.bd + '"><div class="ic">' + esc(l[0] || '🔗') + '</div><div><b>' + esc(l[1]) + '</b><span>' + esc(l[2] || '') + '</span></div><div class="arr">›</div></a>';
+    return '<a class="plink" data-i="' + i + '" href="' + esc(l.u) + '" target="_blank" rel="noopener" style="background:' + t.card + ';color:' + t.txt + ';border:1px solid ' + t.bd + '"><div class="ic">' + esc(l.i || '🔗') + '</div><div><b>' + esc(l.t) + '</b><span>' + esc(l.s || '') + '</span></div><div class="arr">›</div></a>';
   }).join('');
   $('pLinks').innerHTML = html;
   document.querySelectorAll('.plink').forEach(a => a.addEventListener('click', () => bumpLink(un, a.dataset.i)));
@@ -518,7 +524,7 @@ function renderAnalytics(){
   const dk = new Date(); const key = dk.getFullYear() + '-' + String(dk.getMonth() + 1).padStart(2, '0') + '-' + String(dk.getDate()).padStart(2, '0');
   $('stToday').textContent = ((d.daily || {})[key] || {}).v || 0;
   const lc = d.lc || {};
-  const tops = (d.links || []).map((l, i) => [l[1], lc[i] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const tops = (d.links || []).map((l, i) => [NL(l).t, lc[i] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const mx = Math.max(1, ...tops.map(x => x[1]));
   $('topLinks').innerHTML = tops.length ? tops.map(x => '<div style="margin:7px 0;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b></div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:3px;"><div style="height:8px;border-radius:99px;background:linear-gradient(90deg,#2563eb,#a855f7);width:' + Math.round(x[1] / mx * 100) + '%;"></div></div></div>').join('') : '<p class="mut">Abhi data nahi hai.</p>';
   let bars = '', mxv = 1; const days = [];
@@ -534,19 +540,19 @@ function renderDash(){
   const box = $('dashLinks');
   if (!(d.links || []).length) { box.innerHTML = '<p class="mut">Abhi koi link nahi hai — neeche ＋ dabakar pehla link jodo.</p>'; return; }
   box.innerHTML = '';
-  d.links.forEach((l, i) => {
+  d.links.forEach((raw, i) => { const l = NL(raw); myDoc.links[i] = l;
     const div = document.createElement('div'); div.className = 'litem';
-    div.innerHTML = '<div class="ic">' + esc(l[0] || '🔗') + '</div><div class="tt"><b>' + esc(l[1]) + '</b><span>' + esc(l[3]) + '</span></div>';
-    const tg = document.createElement('div'); tg.className = 'tgl' + (l[4] === 0 ? '' : ' on');
+    div.innerHTML = '<div class="ic">' + esc(l.i || '🔗') + '</div><div class="tt"><b>' + esc(l.t) + '</b><span>' + esc(l.u) + '</span></div>';
+    const tg = document.createElement('div'); tg.className = 'tgl' + (l.on === 0 ? '' : ' on');
     tg.title = 'On/Off';
-    tg.onclick = async () => { myDoc.links[i][4] = myDoc.links[i][4] === 0 ? 1 : 0; tg.classList.toggle('on'); await saveDoc(''); };
+    tg.onclick = async () => { myDoc.links[i].on = myDoc.links[i].on === 0 ? 1 : 0; tg.classList.toggle('on'); await saveDoc(''); };
     const cnt = document.createElement('span'); cnt.className = 'mut'; cnt.style.flex = '0 0 auto'; cnt.textContent = '👆 ' + ((myDoc.lc || {})[i] || 0);
     const up = document.createElement('button'); up.className = 'ghost iconbtn'; up.textContent = '⬆';
     up.onclick = async () => { if (i === 0) return; const t2 = myDoc.links[i-1]; myDoc.links[i-1] = myDoc.links[i]; myDoc.links[i] = t2; await saveDoc(''); renderDash(); };
     const dn = document.createElement('button'); dn.className = 'ghost iconbtn'; dn.textContent = '⬇';
     dn.onclick = async () => { if (i >= myDoc.links.length - 1) return; const t2 = myDoc.links[i+1]; myDoc.links[i+1] = myDoc.links[i]; myDoc.links[i] = t2; await saveDoc(''); renderDash(); };
     const ed = document.createElement('button'); ed.className = 'ghost iconbtn'; ed.textContent = '✏️';
-    ed.onclick = () => { editIdx = i; const l = myDoc.links[i]; $('aType').value = l[0]; $('aUrl').value = l[3]; $('aTitle').value = l[1]; $('aSub').value = l[2] || ''; $('aAdd').textContent = '💾 Link Update Karo'; go('add'); };
+    ed.onclick = () => { editIdx = i; const l = NL(myDoc.links[i]); $('aType').value = l.i; $('aUrl').value = l.u; $('aTitle').value = l.t; $('aSub').value = l.s || ''; $('aAdd').textContent = '💾 Link Update Karo'; go('add'); };
     const del = document.createElement('button'); del.className = 'ghost iconbtn'; del.textContent = '🗑';
     del.onclick = async () => { if (confirm('Ye link hata dun?')) { myDoc.links.splice(i, 1); await saveDoc(''); renderDash(); } };
     div.appendChild(cnt); div.appendChild(up); div.appendChild(dn); div.appendChild(ed); div.appendChild(tg); div.appendChild(del);
@@ -563,7 +569,7 @@ function renderThemePreview(){
   box.innerHTML = (ph ? '<img src="' + esc(ph) + '" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid ' + t.ac + ';">' : '<div style="width:64px;height:64px;border-radius:50%;background:' + t.ac + ';margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;">' + esc((d.name || 'A').charAt(0).toUpperCase()) + '</div>') +
     '<div style="font-weight:800;font-size:18px;margin-top:8px;">' + esc(d.name || 'Tumhara Naam') + '</div>' +
     '<div style="font-size:12.5px;opacity:.85;">' + esc(d.tag || '') + '</div>' +
-    ((d.links || []).slice(0, 3).map(l => '<div style="background:' + card + ';border:1px solid ' + t.bd + ';border-radius:14px;padding:10px;margin-top:9px;font-size:14px;">' + esc(l[0] || '🔗') + ' ' + esc(l[1]) + '</div>').join('') || '<div style="opacity:.7;font-size:13px;margin-top:9px;">Sample link</div>') +
+    ((d.links || []).slice(0, 3).map(l => { const o = NL(l); return '<div style="background:' + card + ';border:1px solid ' + t.bd + ';border-radius:14px;padding:10px;margin-top:9px;font-size:14px;">' + esc(o.i || '🔗') + ' ' + esc(o.t) + '</div>'; }).join('') || '<div style="opacity:.7;font-size:13px;margin-top:9px;">Sample link</div>') +
     '<div style="font-size:11.5px;opacity:.7;margin-top:9px;">👁 Live Preview — ' + esc(t.n) + '</div>';
 }
 function renderThemes(){
@@ -616,7 +622,7 @@ async function onLogin(u){
     if (!snaps.empty) {
       myName = snaps.docs[0].id;
       myDoc = snaps.docs[0].data();
-      myDoc.links = (myDoc.links || []).map(l => [l[0], l[1], l[2], l[3], l[4] === 0 ? 0 : 1]);
+      myDoc.links = (myDoc.links || []).map(NL);
       myDoc.socials = myDoc.socials || {};
       if (myDoc.views === undefined) myDoc.views = 0;
       if (myDoc.clicks === undefined) myDoc.clicks = 0;
@@ -707,8 +713,8 @@ $('aAdd').addEventListener('click', async () => {
   if (!myName) { $('aMsg').textContent = 'Pehle Profile tab me username chun kar page Save karo.'; return; }
   const url = $('aUrl').value.trim(), title = $('aTitle').value.trim(), type = $('aType').value;
   if (!title || (!url && type !== '📣')) { $('aMsg').textContent = 'Title aur URL dono likho.'; return; }
-  const item = [type, title, $('aSub').value.trim(), !url ? '#' : (/^https?:\/\//.test(url) ? url : 'https://' + url), 1];
-  if (editIdx >= 0) { item[4] = myDoc.links[editIdx][4]; myDoc.links[editIdx] = item; editIdx = -1; $('aAdd').textContent = 'Add Link'; }
+  const item = { i: type, t: title, s: $('aSub').value.trim(), u: !url ? '#' : (/^https?:\/\//.test(url) ? url : 'https://' + url), on: 1 };
+  if (editIdx >= 0) { item.on = NL(myDoc.links[editIdx]).on; myDoc.links[editIdx] = item; editIdx = -1; $('aAdd').textContent = 'Add Link'; }
   else myDoc.links.push(item);
   try { await saveDoc(''); $('aMsg').textContent = '✅ Link save ho gaya!'; $('aUrl').value = ''; $('aTitle').value = ''; $('aSub').value = ''; renderDash(); }
   catch(e) { $('aMsg').textContent = 'Save nahi ho paya: ' + (e.code || e.message); }
