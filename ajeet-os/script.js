@@ -745,6 +745,12 @@ const APP_INIT = {
     const nx = $('.js-mnext', win); if (nx) nx.addEventListener('click', radioNext);
     const pv = $('.js-mprev', win); if (pv) pv.addEventListener('click', radioPrev);
     const sh = $('.js-mshuffle', win); if (sh) sh.addEventListener('click', () => { radioShuffle = !radioShuffle; sh.classList.toggle('on', radioShuffle); radioSetShuffle(); toast(radioShuffle ? 'Mix ON \u2014 gaane ulte-seedhe chalenge' : 'Mix OFF \u2014 gaane list ke order me chalenge'); });
+    const vb = $('.js-mvideo', win); if (vb) vb.addEventListener('click', () => radioVideoSet(!radioVideoOn));
+    if (radioVideoOn){
+      const vw = $('.js-video-wrap', win); if (vw) vw.classList.remove('hidden');
+      if (vb){ vb.innerHTML = '🎵 Sirf Gaana'; vb.classList.add('on'); }
+      setTimeout(radioVideoSyncPos, 60);
+    }
     const p = $('.js-aud-player', win), nm = $('.js-aud-name', win);
     const fi = $('.js-aud-file', win); if (fi) fi.addEventListener('change', e => { const f = e.target.files[0]; if (f){ p.src = URL.createObjectURL(f); nm.textContent = f.name; } });
     setRadioIcon();
@@ -1900,6 +1906,9 @@ const SONGS = [
   { t: "Oonchi Oonchi Deewarein", a: "Hansraj Raghuwanshi • OMG 2", id: "FRdcZKWjJPc" }
 ];
 let radioPlayer = null, radioPlaying = false, radioStarted = false, radioIx = -1, radioPendingIx = 0, radioShuffle = false, radioWantPlay = false, radioLoading = false, radioLoadingIx = -1;
+/* Video mode: by default OFF (sirf gaana bajta hai). Viewer khud "🎬 Video Dekho"
+   dabaye tabhi video dikhta hai — kabhi auto-on nahi hota. */
+let radioVideoOn = false, radioVideoTimer = null;
 /* Dual-player engine (speed fix): ek ACTIVE player gaana chalata hai, dusra STANDBY
    player AGla gaana pehle se cue (pre-buffer) karke rakhta hai. Isliye Next dabane
    par ya gaana khatam hone par agla gaana lagbhag turant shuru hota hai — har baar
@@ -1950,14 +1959,54 @@ function radioNextIx(){
   }
   return radioOrder[0];
 }
-function radioSyncActive(){ radioPlayer = radioActive.player; }
+function radioSyncActive(){
+  radioPlayer = radioActive.player;
+  const host = $('#radioHost'); if (host) host.dataset.active = radioActive.key;
+  if (radioVideoOn) radioVideoSyncPos();
+}
+/* ---------------- Video mode (optional toggle) ----------------
+   Koi doosra player NAHI banta: jo chhupa hua ACTIVE player gaana baja raha hai,
+   usi ka iframe Music window ke video box ke upar dikhaya jata hai (position sync).
+   Isliye video aur awaaz hamesha ek hi source se — sync kabhi bigad hi nahi sakta.
+   Standby player chhupa rehta hai aur agla gaana pehle ki tarah cue karta rehta hai;
+   swap hote hi dataset.active badalta hai aur dikhne wala iframe bhi badal jata hai. */
+function radioVideoBox(){ return document.querySelector('.js-video-box'); }
+function radioVideoSyncPos(){
+  if (!radioVideoOn) return;
+  const box = radioVideoBox(), host = $('#radioHost');
+  if (!box || !host){ radioVideoSet(false); return; }
+  const r = box.getBoundingClientRect();
+  if (r.width < 10){ radioVideoSet(false); return; }
+  host.style.left = r.left + 'px'; host.style.top = r.top + 'px';
+  host.style.width = r.width + 'px'; host.style.height = r.height + 'px';
+}
+function radioVideoSet(on){
+  radioVideoOn = !!on;
+  document.body.classList.toggle('radio-video-on', radioVideoOn);
+  document.querySelectorAll('.js-video-wrap').forEach(w => w.classList.toggle('hidden', !radioVideoOn));
+  document.querySelectorAll('.js-mvideo').forEach(b => { b.innerHTML = radioVideoOn ? '🎵 Sirf Gaana' : '🎬 Video Dekho'; b.classList.toggle('on', radioVideoOn); });
+  const host = $('#radioHost');
+  if (radioVideoOn){
+    if (host) host.dataset.active = radioActive.key;
+    radioVideoSyncPos();
+    clearInterval(radioVideoTimer); radioVideoTimer = setInterval(radioVideoSyncPos, 200);
+    /* Video dikh raha hai to quality bhi achhi rakho (sirf active player par) */
+    if (radioActive && radioActive.player){ try{ radioActive.player.setPlaybackQuality('large'); }catch(e){} }
+  } else {
+    clearInterval(radioVideoTimer); radioVideoTimer = null;
+    if (host){ host.style.left = ''; host.style.top = ''; host.style.width = ''; host.style.height = ''; }
+    radioSetQuality(radioActive);
+  }
+}
 /* FAST MODE (owner ne chuna): player hidden hai, sirf audio sunna hai — isliye
    sabse chhoti playback quality ('small', na mile to 'tiny') rakho taaki gaana
    lagbhag turant shuru ho. YouTube har naye video par quality reset kar sakta
    hai, isliye ready / cue / load / state-change — har jagah dobara set karte hain. */
 function radioSetQuality(slot){
   if (!slot || !slot.player) return;
-  try{ slot.player.setPlaybackQuality('small'); }
+  /* Video ON ho to active player par achhi quality, warna data bachane ke liye 'small' */
+  const want = (radioVideoOn && slot === radioActive) ? 'large' : 'small';
+  try{ slot.player.setPlaybackQuality(want); }
   catch(err){ try{ slot.player.setPlaybackQuality('tiny'); }catch(e2){} }
 }
 function radioCueStandby(){
