@@ -1,0 +1,16 @@
+{
+  "name": "ApnaLink \u2013 Your Links, One Place",
+  "short_name": "ApnaLink",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0620",
+  "theme_color": "#0b0620",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

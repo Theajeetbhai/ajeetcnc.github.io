@@ -6,6 +6,8 @@
 <title>ApnaLink — All Your Links in One Place</title>
 <meta name="description" content="ApnaLink — Linktree jaisi apni link page banao, bilkul free. Google, Phone OTP aur Email login, 20 themes, QR code aur analytics ke saath.">
 <meta name="theme-color" content="#0b0620">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle' fill='white'%3E🔗%3C/text%3E%3C/svg%3E">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -186,6 +188,17 @@
           <button data-go="qr"><span>🔳</span>QR Code</button>
           <button data-go="profile"><span>👤</span>Profile</button>
         </div>
+        <div class="card" style="margin-top:14px;">
+          <h3>📊 Analytics</h3>
+          <div class="row" style="margin-top:8px;">
+            <div class="stat" style="background:linear-gradient(135deg,#4a1042,#9333ea);"><small>🎯 CTR (Click Rate)</small><b id="stCtr">0%</b></div>
+            <div class="stat" style="background:linear-gradient(135deg,#134e4a,#0d9488);"><small>📅 Aaj ke Views</small><b id="stToday">0</b></div>
+          </div>
+          <div class="sect" style="font-size:12px;letter-spacing:2px;color:var(--mut);margin:14px 0 4px;">🏆 TOP LINKS</div>
+          <div id="topLinks"></div>
+          <div class="sect" style="font-size:12px;letter-spacing:2px;color:var(--mut);margin:14px 0 4px;">📅 PICHLE 7 DIN — VIEWS</div>
+          <div id="weekBars" style="display:flex;gap:6px;align-items:flex-end;height:74px;margin-top:6px;"></div>
+        </div>
         <h3 style="margin:18px 0 4px;">Your Links</h3>
         <div id="dashLinks"></div>
       </div>
@@ -194,6 +207,7 @@
       <div class="tabPage hidden" id="tab-themes">
         <h2>🎨 Choose Theme</h2>
         <p class="mut">20 stunning templates — sab free. Jo pasand aaye, Use dabao.</p>
+        <div id="themePreview" style="border-radius:20px;padding:18px;text-align:center;margin-top:12px;border:1px solid var(--line);"></div>
         <div class="tgrid" id="themeGrid" style="margin-top:12px;"></div>
       </div>
 
@@ -229,6 +243,14 @@
           <p class="mut" id="qrUrl" style="margin-top:12px;word-break:break-all;"></p>
         </div>
         <div style="height:10px"></div>
+        <label>QR ka Rang</label>
+        <div class="row" id="qrColors">
+          <button class="ghost" data-qc="#000000">⚫ Kaala</button>
+          <button class="ghost" data-qc="#4c1d95">🟣 Jamuni</button>
+          <button class="ghost" data-qc="#1d4ed8">🔵 Neela</button>
+          <button class="ghost" data-qc="#b45309">🟠 Sunehra</button>
+        </div>
+        <div style="height:8px"></div>
         <button id="qrDl">⬇ Download QR</button>
         <div style="height:8px"></div>
         <button class="ghost" id="qrShare">📤 Share QR</button>
@@ -258,6 +280,16 @@
           <input type="text" id="ePhoto" placeholder="https://...">
           <label>Cover Photo ka link (page ke upar banner)</label>
           <input type="text" id="eCover" placeholder="https://...">
+          <label>Apna Rang — Background (khaali = theme ka rang)</label>
+          <input type="color" id="eCbg" value="#0b0620" style="height:48px;padding:4px;">
+          <label>Apna Rang — Button/Card</label>
+          <input type="color" id="eCbtn" value="#312e81" style="height:48px;padding:4px;">
+          <div class="row">
+            <button class="ghost" id="eCbgClear" type="button">Background Theme Wala</button>
+            <button class="ghost" id="eCbtnClear" type="button">Button Theme Wala</button>
+          </div>
+          <label>Font Style</label>
+          <select id="eFont"><option value="">Default</option><option value="serif">Serif (kitabi, elegant)</option><option value="mono">Mono (coder wala)</option><option value="rounded">Rounded (naram)</option></select>
           <label>Button Style</label>
           <select id="eBstyle"><option value="rounded">Rounded (normal)</option><option value="full">Full Round (gol)</option><option value="outline">Outline (sirf kinara)</option><option value="glow">Glow (chamakta)</option></select>
           <label>Instagram (username ya link)</label>
@@ -282,6 +314,7 @@
           <div class="setrow" data-go="themes"><div class="si">🎨</div><div><b>Appearance</b><span>Themes & Style</span></div><div class="arr">›</div></div>
           <div class="setrow" id="setShare"><div class="si">🔗</div><div><b>Share Profile</b><span>Share your link</span></div><div class="arr">›</div></div>
           <div class="setrow" id="setPrivacy"><div class="si">🔒</div><div><b>Privacy & Security</b><span>Your data & privacy</span></div><div class="arr">›</div></div>
+          <div class="setrow" id="setInstall"><div class="si">📲</div><div><b>Install App</b><span>Home screen par ApnaLink lagao</span></div><div class="arr">›</div></div>
           <div class="setrow" id="setAbout"><div class="si">👑</div><div><b>About ApnaLink</b><span>Version 2.0 • by TheAjeetBhai</span></div><div class="arr">›</div></div>
           <div class="setrow" id="setLogout" style="border-bottom:none;"><div class="si">🚪</div><div><b>Logout</b><span>Sign out of this device</span></div><div class="arr">›</div></div>
         </div>
@@ -350,7 +383,7 @@ const $ = id => document.getElementById(id);
 const esc = s => (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const qs = new URLSearchParams(location.search);
 const pageUser = (qs.get('u') || '').toLowerCase().trim();
-let fb = null, user = null, myDoc = null, myName = '', confirmRes = null, recap = false, editIdx = -1;
+let fb = null, user = null, myDoc = null, myName = '', confirmRes = null, recap = false, editIdx = -1, qrColor = '#000000';
 async function fbInit(){
   if (fb) return fb;
   const [a, au, fs] = await Promise.all([
@@ -377,8 +410,11 @@ function applyTheme(el, t){
   el.style.background = t.bg; el.style.color = t.txt; el.style.setProperty('--pac', t.ac);
 }
 function renderPublic(d, un){
-  const t = THEMES[d.theme] || THEMES.neon;
+  const t = Object.assign({}, THEMES[d.theme] || THEMES.neon);
+  if (d.cbg) t.bg = d.cbg;
+  if (d.cbtn) t.card = d.cbtn;
   const pv = $('pageView'); applyTheme(pv, t);
+  pv.style.fontFamily = d.font === 'serif' ? "Georgia,'Times New Roman',serif" : d.font === 'mono' ? "ui-monospace,Menlo,Consolas,monospace" : d.font === 'rounded' ? "'Trebuchet MS',Verdana,sans-serif" : '';
   $('pName').innerHTML = esc(d.name || un) + ' <span style="color:' + t.ac + ';font-size:19px;">✔</span>';
   $('pTag').textContent = d.tag || '';
   $('pHero').innerHTML = d.photo ? '<img class="phero" src="' + esc(d.photo) + '" alt="">' : '<div class="pinit">' + esc((d.name||'?').trim().charAt(0).toUpperCase()) + '</div>';
@@ -414,6 +450,10 @@ async function bump(field, un){
     if (!snap.exists()) return;
     const d = snap.data(); const upd = {};
     upd[field] = (d[field] || 0) + 1;
+    const dk = new Date(); const key = dk.getFullYear() + '-' + String(dk.getMonth() + 1).padStart(2, '0') + '-' + String(dk.getDate()).padStart(2, '0');
+    const daily = d.daily || {}; const dd = daily[key] || { v: 0, c: 0 };
+    if (field === 'views') dd.v += 1; else dd.c += 1;
+    daily[key] = dd; upd.daily = daily;
     await f.fs.updateDoc(ref, upd);
   } catch(e) {}
 }
@@ -426,7 +466,9 @@ async function bumpLink(un, i){
     if (!snap.exists()) return;
     const d = snap.data(); const lc = d.lc || {};
     lc[i] = (lc[i] || 0) + 1;
-    await f.fs.updateDoc(ref, { clicks: (d.clicks || 0) + 1, lc });
+    const dk = new Date(); const key = dk.getFullYear() + '-' + String(dk.getMonth() + 1).padStart(2, '0') + '-' + String(dk.getDate()).padStart(2, '0');
+    const daily = d.daily || {}; const dd = daily[key] || { v: 0, c: 0 }; dd.c += 1; daily[key] = dd;
+    await f.fs.updateDoc(ref, { clicks: (d.clicks || 0) + 1, lc, daily });
   } catch(e) {}
 }
 async function loadPublic(){
@@ -462,8 +504,24 @@ function go(tab){
   window.scrollTo(0, 0);
 }
 /* ---------- Dashboard ---------- */
+function renderAnalytics(){
+  const d = myDoc || {};
+  const v = d.views || 0, c = d.clicks || 0;
+  $('stCtr').textContent = v ? (Math.round(c / v * 1000) / 10) + '%' : '0%';
+  const dk = new Date(); const key = dk.getFullYear() + '-' + String(dk.getMonth() + 1).padStart(2, '0') + '-' + String(dk.getDate()).padStart(2, '0');
+  $('stToday').textContent = ((d.daily || {})[key] || {}).v || 0;
+  const lc = d.lc || {};
+  const tops = (d.links || []).map((l, i) => [l[1], lc[i] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const mx = Math.max(1, ...tops.map(x => x[1]));
+  $('topLinks').innerHTML = tops.length ? tops.map(x => '<div style="margin:7px 0;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b></div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:3px;"><div style="height:8px;border-radius:99px;background:linear-gradient(90deg,#2563eb,#a855f7);width:' + Math.round(x[1] / mx * 100) + '%;"></div></div></div>').join('') : '<p class="mut">Abhi data nahi hai.</p>';
+  let bars = '', mxv = 1; const days = [];
+  for (let k = 6; k >= 0; k--) { const dt = new Date(Date.now() - k * 86400000); const kk = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); const val = ((d.daily || {})[kk] || {}).v || 0; days.push([dt.getDate(), val]); if (val > mxv) mxv = val; }
+  bars = days.map(x => '<div style="flex:1;text-align:center;"><div style="height:' + Math.max(4, Math.round(x[1] / mxv * 52)) + 'px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#a855f7,#2563eb);"></div><div style="font-size:10.5px;color:var(--mut);margin-top:4px;">' + x[0] + '</div><div style="font-size:10.5px;">' + x[1] + '</div></div>').join('');
+  $('weekBars').innerHTML = bars;
+}
 function renderDash(){
   const d = myDoc || { links: [], views: 0, clicks: 0 };
+  renderAnalytics();
   $('stViews').textContent = d.views || 0;
   $('stClicks').textContent = d.clicks || 0;
   const box = $('dashLinks');
@@ -488,7 +546,21 @@ function renderDash(){
     box.appendChild(div);
   });
 }
+function renderThemePreview(){
+  const box = $('themePreview'); if (!box) return;
+  const d = myDoc || {};
+  const t = THEMES[d.theme] || THEMES.neon;
+  const bg = d.cbg || t.bg, card = d.cbtn || t.card;
+  box.style.background = bg; box.style.color = t.txt;
+  const ph = d.photo || (user && user.photoURL) || '';
+  box.innerHTML = (ph ? '<img src="' + esc(ph) + '" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid ' + t.ac + ';">' : '<div style="width:64px;height:64px;border-radius:50%;background:' + t.ac + ';margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;">' + esc((d.name || 'A').charAt(0).toUpperCase()) + '</div>') +
+    '<div style="font-weight:800;font-size:18px;margin-top:8px;">' + esc(d.name || 'Tumhara Naam') + '</div>' +
+    '<div style="font-size:12.5px;opacity:.85;">' + esc(d.tag || '') + '</div>' +
+    ((d.links || []).slice(0, 3).map(l => '<div style="background:' + card + ';border:1px solid ' + t.bd + ';border-radius:14px;padding:10px;margin-top:9px;font-size:14px;">' + esc(l[0] || '🔗') + ' ' + esc(l[1]) + '</div>').join('') || '<div style="opacity:.7;font-size:13px;margin-top:9px;">Sample link</div>') +
+    '<div style="font-size:11.5px;opacity:.7;margin-top:9px;">👁 Live Preview — ' + esc(t.n) + '</div>';
+}
 function renderThemes(){
+  renderThemePreview();
   const g = $('themeGrid'); g.innerHTML = '';
   const photo = (myDoc && myDoc.photo) || (user && user.photoURL) || '';
   Object.keys(THEMES).forEach(id => {
@@ -509,7 +581,7 @@ function renderQR(){
   $('qrUrl').textContent = url;
   try {
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-    $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 8, scalable: true });
+    $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 8, scalable: true }).split('#000000').join(qrColor).split('black').join(qrColor);
     const svg = $('qrBox').querySelector('svg'); if (svg) { svg.style.width = '210px'; svg.style.height = '210px'; }
     const qp = $('qrPhoto'); const ph = (myDoc && myDoc.photo) || (user && user.photoURL) || '';
     if (ph) { qp.src = ph; qp.style.display = 'block'; } else qp.style.display = 'none';
@@ -554,6 +626,9 @@ function fillEditor(){
   $('eTag').value = d.tag || '';
   $('ePhoto').value = d.photo || '';
   $('eCover').value = d.cover || '';
+  if (d.cbg) $('eCbg').value = d.cbg;
+  if (d.cbtn) $('eCbtn').value = d.cbtn;
+  $('eFont').value = d.font || '';
   $('eBstyle').value = d.bstyle || 'rounded';
   const s = d.socials || {};
   $('sInsta').value = s.instagram || ''; $('sYt').value = s.youtube || ''; $('sTg').value = s.telegram || '';
@@ -633,6 +708,9 @@ $('eSave').addEventListener('click', async () => {
     myDoc.photo = $('ePhoto').value.trim();
     myDoc.cover = $('eCover').value.trim();
     myDoc.bstyle = $('eBstyle').value;
+    myDoc.cbg = window._cbg !== undefined ? window._cbg : (myDoc.cbg || '');
+    myDoc.cbtn = window._cbtn !== undefined ? window._cbtn : (myDoc.cbtn || '');
+    myDoc.font = $('eFont').value;
     myDoc.socials = { instagram: $('sInsta').value.trim(), youtube: $('sYt').value.trim(), telegram: $('sTg').value.trim(), x: $('sX').value.trim(), linkedin: $('sIn').value.trim(), github: $('sGh').value.trim(), whatsapp: $('sWa').value.trim() };
     await saveDoc('eMsg');
     fillEditor(); renderThemes();
@@ -640,9 +718,19 @@ $('eSave').addEventListener('click', async () => {
 });
 $('pfCopy').addEventListener('click', async () => { if (!myName) return; try { await navigator.clipboard.writeText(pageUrl(myName)); alert('Link copy ho gaya!'); } catch(e){} });
 $('pfShare').addEventListener('click', async () => { if (!myName) return; const url = pageUrl(myName); if (navigator.share) { try { await navigator.share({ title: 'Meri ApnaLink Page', url }); } catch(e){} } else { try { await navigator.clipboard.writeText(url); alert('Link copy ho gaya!'); } catch(e){} } });
+$('eCbg').addEventListener('input', e => { window._cbg = e.target.value; });
+$('eCbtn').addEventListener('input', e => { window._cbtn = e.target.value; });
+$('eCbgClear').addEventListener('click', () => { window._cbg = ''; $('eMsg').textContent = 'Background theme wala ho jayega — Save karo.'; });
+$('eCbtnClear').addEventListener('click', () => { window._cbtn = ''; $('eMsg').textContent = 'Button theme wala ho jayega — Save karo.'; });
 $('setShare').addEventListener('click', () => $('pfShare').click());
 $('setPrivacy').addEventListener('click', () => alert('🔒 Privacy & Security\n\n• Login Google/Firebase ki suraksha se hota hai\n• Tumhari page sirf tum badal sakte ho — koi aur nahi\n• Password hum kabhi nahi dekhte\n• Page public hai — jo link kholega, use dikhegi'));
 $('setAbout').addEventListener('click', () => alert('👑 ApnaLink v2.0\nAll Your Links in One Place\nBanaya: TheAjeetBhai • Sabke liye bilkul free ❤️'));
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+$('setInstall').addEventListener('click', async () => {
+  if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+  else alert('📲 Install karne ke liye:\n\nChrome menu (⋮) → "Add to Home screen" ya "Install app" dabao. ApnaLink tumhare phone me app ki tarah aa jayega.');
+});
 $('setLogout').addEventListener('click', async () => { const f = await fbInit(); await f.au.signOut(f.auth); location.reload(); });
 $('qrDl').addEventListener('click', () => {
   const svg = $('qrBox').querySelector('svg'); if (!svg) return;
@@ -651,6 +739,7 @@ $('qrDl').addEventListener('click', () => {
   img.onload = () => { const c = document.createElement('canvas'); c.width = 640; c.height = 640; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 640, 640); x.drawImage(img, 40, 40, 560, 560); const a = document.createElement('a'); a.download = 'apnalink-qr.png'; a.href = c.toDataURL('image/png'); a.click(); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
 });
+document.querySelectorAll('#qrColors button').forEach(b => b.addEventListener('click', () => { qrColor = b.dataset.qc; renderQR(); }));
 $('qrShare').addEventListener('click', async () => { if (!myName) return; const url = pageUrl(myName); if (navigator.share) { try { await navigator.share({ title: 'Meri ApnaLink Page', url }); } catch(e){} } });
 init();
 
