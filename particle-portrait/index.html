@@ -383,6 +383,18 @@ document.getElementById('glogin').addEventListener('click', async ()=>{
   try { lmsg('Google login khul raha hai...'); const a = await fbInit(); const p = new a._m.GoogleAuthProvider(); await a._m.signInWithPopup(a, p); }
   catch(e){ lmsg('Login nahi ho paya: ' + (e.code || e.message)); }
 });
+const AUTH_ERR = {
+  'auth/captcha-check-failed': 'reCAPTCHA check fail ho gaya — page ko dobara load karke phir OTP bhejo. Agar phir bhi na ho, Chrome browser me kholo.',
+  'auth/invalid-phone-number': 'Phone number sahi nahi hai — 10 number wala mobile likho.',
+  'auth/quota-exceeded': 'Aaj ke free OTP ki limit khatm ho gayi hai — kal phir try karo, ya Google login use karo.',
+  'auth/too-many-requests': 'Bahut baar try ho gaya — thodi der ruk kar phir try karo.',
+  'auth/network-request-failed': 'Net slow/band hai — net check karke phir try karo.',
+  'auth/code-expired': 'OTP ka time khatm ho gaya — naya OTP bhejo.',
+  'auth/invalid-verification-code': 'OTP galat hai — SMS wala sahi code likho.',
+  'auth/missing-phone-number': 'Pehle mobile number likho.',
+  'auth/app-not-authorized': 'Ye domain abhi allowed nahi hai — thodi der me phir try karo.'
+};
+function authErr(e){ return (AUTH_ERR[e.code] || ('Kuch gadbad hui: ' + (e.code || e.message))); }
 document.getElementById('sendotp').addEventListener('click', async ()=>{
   try {
     let ph = document.getElementById('phone').value.trim().replace(/\s/g,'');
@@ -390,11 +402,13 @@ document.getElementById('sendotp').addEventListener('click', async ()=>{
     if (!/^\+\d{10,15}$/.test(ph)) { lmsg('Sahi mobile number likho (jaise 9876543210)'); return; }
     lmsg('OTP bheja ja raha hai...');
     const a = await fbInit();
-    if (!recapDone){ window._recap = new a._m.RecaptchaVerifier(a, 'recaptcha', { size:'invisible' }); recapDone = true; }
+    document.getElementById('recaptcha').innerHTML = '';
+    window._recap = new a._m.RecaptchaVerifier(a, 'recaptcha', { size:'invisible' });
+    try { await window._recap.render(); } catch(e2) {}
     confirmResult = await a._m.signInWithPhoneNumber(a, ph, window._recap);
     document.getElementById('otprow').style.display='flex';
     lmsg('OTP bhej diya gaya hai — SMS dekh kar neeche likho.');
-  } catch(e){ lmsg('OTP nahi gaya: ' + (e.code || e.message)); }
+  } catch(e){ lmsg('OTP nahi gaya — ' + authErr(e)); }
 });
 document.getElementById('verifyotp').addEventListener('click', async ()=>{
   try { if (!confirmResult) { lmsg('Pehle OTP bhejo.'); return; } await confirmResult.confirm(document.getElementById('otp').value.trim()); lmsg(''); }
