@@ -656,6 +656,18 @@ $('gBtn').addEventListener('click', async () => {
   try { $('authMsg').textContent = 'Google login khul raha hai...'; const f = await fbInit(); await f.au.signInWithPopup(f.auth, new f.au.GoogleAuthProvider()); }
   catch(e) { $('authMsg').textContent = 'Login nahi ho paya: ' + (e.code || e.message); }
 });
+const AUTH_ERR = {
+  'auth/captcha-check-failed': 'reCAPTCHA check fail ho gaya — page ko dobara load karke phir OTP bhejo. Agar phir bhi na ho, Chrome browser me kholo.',
+  'auth/invalid-phone-number': 'Phone number sahi nahi hai — 10 number wala mobile likho.',
+  'auth/quota-exceeded': 'Aaj ke free OTP ki limit khatm ho gayi hai — kal phir try karo, ya Google login use karo.',
+  'auth/too-many-requests': 'Bahut baar try ho gaya — thodi der ruk kar phir try karo.',
+  'auth/network-request-failed': 'Net slow/band hai — net check karke phir try karo.',
+  'auth/code-expired': 'OTP ka time khatm ho gaya — naya OTP bhejo.',
+  'auth/invalid-verification-code': 'OTP galat hai — SMS wala sahi code likho.',
+  'auth/missing-phone-number': 'Pehle mobile number likho.',
+  'auth/app-not-authorized': 'Ye domain abhi allowed nahi hai — thodi der me phir try karo.'
+};
+function authErr(e){ return (AUTH_ERR[e.code] || ('Kuch gadbad hui: ' + (e.code || e.message))); }
 $('otpBtn').addEventListener('click', async () => {
   try {
     let ph = $('phoneIn').value.trim().replace(/\s/g, '');
@@ -663,11 +675,13 @@ $('otpBtn').addEventListener('click', async () => {
     if (!/^\+\d{10,15}$/.test(ph)) { $('authMsg').textContent = 'Sahi mobile number likho.'; return; }
     $('authMsg').textContent = 'OTP bheja ja raha hai...';
     const f = await fbInit();
-    if (!recap) { window._rc = new f.au.RecaptchaVerifier(f.auth, 'recaptcha', { size: 'invisible' }); recap = true; }
+    document.getElementById('recaptcha').innerHTML = '';
+    window._rc = new f.au.RecaptchaVerifier(f.auth, 'recaptcha', { size: 'invisible' });
+    try { await window._rc.render(); } catch(e2) {}
     confirmRes = await f.au.signInWithPhoneNumber(f.auth, ph, window._rc);
     $('otpRow').classList.remove('hidden');
     $('authMsg').textContent = 'OTP bhej diya — SMS dekh kar likho.';
-  } catch(e) { $('authMsg').textContent = 'OTP nahi gaya: ' + (e.code || e.message); }
+  } catch(e) { $('authMsg').textContent = 'OTP nahi gaya — ' + authErr(e); }
 });
 $('otpGo').addEventListener('click', async () => {
   try { if (!confirmRes) { $('authMsg').textContent = 'Pehle OTP bhejo.'; return; } await confirmRes.confirm($('otpIn').value.trim()); }
