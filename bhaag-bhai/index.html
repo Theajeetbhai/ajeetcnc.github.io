@@ -276,7 +276,30 @@
         .ctl-btn { height: 3rem; }
       }
     </style>
-  </head>
+  
+<style id="glass-layer">
+/* smoked-glass-layer v1 — MENU/HUD only; gameplay/canvas/controls untouched */
+
+/* Cream/orange identity kept in light mode; smoked glass in dark mode via vars */
+.hud .stat,.gap-track{background:rgba(255,255,255,.72);background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25) 45%,rgba(0,0,0,.05)),var(--panel);border:1px solid rgba(29,26,18,.22);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 10px 22px rgba(29,26,18,.16)}
+.gap-track{border-radius:999px}
+.overlay .card{background:rgba(255,252,244,.94);background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,252,244,.9) 42%,rgba(245,168,0,.14)),var(--panel);border:1px solid rgba(255,255,255,.9);outline:2px solid rgba(29,26,18,.75);outline-offset:-3px;border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.12),0 24px 48px rgba(29,26,18,.32);backdrop-filter:blur(10px) saturate(1.12);-webkit-backdrop-filter:blur(10px) saturate(1.12)}
+.final-stats .fs{background:rgba(255,255,255,.5);border:1px solid rgba(29,26,18,.14);border-radius:18px;padding:.45rem .8rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.big-btn,.icon-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease;will-change:transform}
+.big-btn{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25),0 14px 28px rgba(232,73,15,.32)}
+.icon-btn{background:rgba(255,255,255,.72);background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25)),var(--panel);border:1px solid rgba(29,26,18,.22);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 10px 22px rgba(29,26,18,.18)}
+.big-btn:active,.icon-btn:active{transform:scale(.94);transition-duration:.12s}
+@media (prefers-color-scheme: dark){
+ .hud .stat,.gap-track,.icon-btn{background:rgba(18,20,24,.72);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(0,0,0,.25)),rgba(24,27,38,.78);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 26px rgba(0,0,0,.4)}
+ .overlay .card{background:rgba(18,20,24,.9);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 40%,rgba(0,0,0,.28)),rgba(24,27,38,.9);border-color:rgba(255,255,255,.16);outline-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 24px 48px rgba(0,0,0,.55)}
+ .final-stats .fs{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+}
+@media (hover:hover){.big-btn:hover,.icon-btn:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion: reduce){.big-btn,.icon-btn{transition:none!important}}
+
+
+</style>
+</head>
   <body>
     <div class="hud">
       <div class="stat">
