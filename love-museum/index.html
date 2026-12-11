@@ -130,7 +130,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <p class="sub">Ek poora museum, sirf hamari kahani ke liye.<br>Har yaad, har pal, har woh wajah — jo tumhe khaas banati hai.</p>
     <button class="gbtn gold" id="enterBtn">🚪 Andar Aao</button>
     <div class="row2">
-      <button class="gbtn" id="entEditBtn">✏️ Apni Kahani Banao</button>
+      <button class="gbtn" id="entEditBtn">🔐 Owner Login</button>
       <button class="gbtn" id="entTourBtn">▶ Auto Tour</button>
     </div>
   </div>
@@ -143,7 +143,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <span class="ttl">❤️ <span id="hudTitle">Love Museum</span></span>
     <button class="gbtn" id="tourBtn">▶ Tour</button>
     <button class="gbtn" id="musicBtn">🎵 Gaane</button>
-    <button class="gbtn" id="editBtn">✏️ Edit</button>
+    <button class="gbtn" id="ownerBtn">🔐 Owner</button>
     <button class="gbtn" id="helpBtn">?</button>
   </div>
   <div id="roomChip" class="glass">🏛️ Entrance Hall</div>
@@ -166,6 +166,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
       <button class="gbtn" id="zoomPrev">⬅ Pichhla</button>
       <span id="zoomCount"></span>
       <button class="gbtn" id="zoomNext">Agla ➡</button>
+      <button class="gbtn gold" id="zoomPhotoBtn" style="display:none">📷 Photo Badlo</button>
       <button class="gbtn on" id="zoomClose">✕ Band</button>
     </div>
   </div>
@@ -212,6 +213,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     </div>
     <div class="btnrow">
       <button class="gbtn danger" id="resetBtn">↺ Sab Reset Karo</button>
+      <button class="gbtn" id="logoutBtn">🔓 Logout</button>
     </div>
   </div>
 </div>
@@ -227,12 +229,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
       <li>🖼️ Frame par <b>tap/click</b> = badi photo + kahani</li>
       <li>▶ <b>Tour</b> = museum apne aap ghumayega</li>
       <li>🎵 <b>Music</b> = halki piano dhun</li>
-      <li>✏️ <b>Edit</b> = naam, photos aur kahani apni banao</li>
+      <li>🔐 <b>Owner Login</b> = sirf owner naam, photos aur kahani badal sakta hai</li>
     </ul>
     <div class="btnrow"><button class="gbtn on" id="helpCloseBtn">Samajh Gaya ❤️</button></div>
   </div>
 </div>
 
+<input type="file" id="zoomPhotoInput" accept="image/*" style="display:none">
 <div id="toast" class="glass"></div>
 
 <script>
@@ -1002,24 +1005,18 @@ document.querySelectorAll("#editTabs button").forEach(btn=>{
   };
 });
 document.querySelector('#editTabs button').classList.add("on");
-function openEdit(){fillEdit();$("editOverlay").classList.add("show");requestAnimationFrame(movePill);}
-$("editBtn").onclick=openEdit;
-$("entEditBtn").onclick=openEdit;
+function openEdit(){if(!isOwner){toast("🙏 Ye museum sirf owner edit kar sakta hai");return;}fillEdit();$("editOverlay").classList.add("show");requestAnimationFrame(movePill);}
+$("entEditBtn").onclick=ownerAction;
 $("editCloseBtn").onclick=()=>$("editOverlay").classList.remove("show");
 $("editOverlay").addEventListener("click",e=>{if(e.target.id==="editOverlay")e.target.classList.remove("show");});
 $("inFPhoto").onchange=e=>{
-  const file=e.target.files[0];if(!file)return;
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-    const max=900,s=Math.min(1,max/Math.max(img.width,img.height));
-    const c=mkCanvas(Math.round(img.width*s),Math.round(img.height*s));
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    state.frames[editFrameId].photo=c.toDataURL("image/jpeg",0.82);
-    URL.revokeObjectURL(url);
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  resizePhoto(file,512,dataUrl=>{
+    state.frames[editFrameId].photo=dataUrl;
     refreshFrame(FRAME_DEFS.find(d=>d.id===editFrameId));
     toast("🖼️ Photo lag gayi! Save dabao 💾");
-  };
-  img.src=url;e.target.value="";
+  });
 };
 $("removePhotoBtn").onclick=()=>{
   delete state.frames[editFrameId].photo;
@@ -1178,6 +1175,101 @@ function animate(){
   mapT+=dt;if(mapT>0.25&&entered){mapT=0;drawMinimap();roomChip();}
 
   renderer.render(scene,camera);
+}
+
+
+/* ---------- Owner login (Firebase, ApnaLink wala hi project) ---------- */
+const FB_CONFIG={"apiKey": "AIzaSyBeCKylKhH2c6-3rq2gtIyh2EegdI9YrzA", "authDomain": "theajeetbhai-apps.firebaseapp.com", "projectId": "theajeetbhai-apps", "storageBucket": "theajeetbhai-apps.firebasestorage.app", "messagingSenderId": "482955231517", "appId": "1:482955231517:web:b417771fa9bab0f4e961f4"};
+const OWNER_HASHES=["c27a7d4a360ced0664d90c3c8fa7da84e0b85fb58088e112c44b6d58b7fed7bc", "057c4d33c2124b9e4a66ffbea0fc6ab6654d5451d72cb199c928a0517e2843e7"];
+let isOwner=false,authUser=null,fbAuth=null,fbMod=null,authInitPromise=null;
+async function sha256hex(str){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function ensureAuth(){
+  if(authInitPromise)return authInitPromise;
+  authInitPromise=(async()=>{
+    const appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const authMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    fbMod=authMod;
+    const app=appMod.initializeApp(FB_CONFIG);
+    fbAuth=authMod.getAuth(app);
+    await new Promise(res=>{
+      let first=true;
+      authMod.onAuthStateChanged(fbAuth,async user=>{
+        authUser=user;
+        if(user&&user.email){
+          const h=await sha256hex(user.email.toLowerCase());
+          isOwner=OWNER_HASHES.includes(h);
+        }else isOwner=false;
+        updateOwnerUI();
+        if(first){first=false;res();}
+      });
+    });
+  })();
+  return authInitPromise;
+}
+function updateOwnerUI(){
+  const btn=$("ownerBtn"),ent=$("entEditBtn");
+  if(isOwner){btn.textContent="✏️ Edit";btn.classList.add("on");ent.textContent="✏️ Apni Kahani Banao";}
+  else{btn.textContent="🔐 Owner";btn.classList.remove("on");ent.textContent="🔐 Owner Login";}
+  $("zoomPhotoBtn").style.display=isOwner?"":"none";
+}
+async function ownerAction(){
+  toast("🔐 Login check ho raha hai…");
+  try{await ensureAuth();}
+  catch(e){toast("⚠️ Login load nahi hua, internet check karo");return;}
+  if(isOwner){openEdit();return;}
+  if(authUser){
+    toast("🙏 Ye museum sirf owner edit kar sakta hai");
+    if(confirm("Ye account owner ka nahi hai. Logout karke owner account se login karein?")){
+      await fbMod.signOut(fbAuth);authUser=null;isOwner=false;updateOwnerUI();
+      ownerAction();
+    }
+    return;
+  }
+  try{
+    const res=await fbMod.signInWithPopup(fbAuth,new fbMod.GoogleAuthProvider());
+    authUser=res.user;
+    const h=await sha256hex((authUser.email||"").toLowerCase());
+    isOwner=OWNER_HASHES.includes(h);
+    updateOwnerUI();
+    if(isOwner){toast("✅ Welcome Owner! Ab diwar par photo laga sakte ho ❤️");openEdit();}
+    else toast("🙏 Ye museum sirf owner edit kar sakta hai");
+  }catch(e){
+    if(e&&e.code!=="auth/popup-closed-by-user")toast("⚠️ Login nahi hua, phir try karo");
+  }
+}
+$("ownerBtn").onclick=ownerAction;
+$("logoutBtn").onclick=async()=>{
+  try{await ensureAuth();await fbMod.signOut(fbAuth);}catch(e){}
+  authUser=null;isOwner=false;updateOwnerUI();
+  $("editOverlay").classList.remove("show");
+  toast("🔓 Logout ho gaya. Museum ab sirf dekhne ke liye hai");
+};
+/* zoom card se seedha photo badlo (sirf owner) */
+$("zoomPhotoBtn").onclick=()=>{if(isOwner)$("zoomPhotoInput").click();};
+$("zoomPhotoInput").onchange=e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file||!isOwner)return;
+  const def=FRAME_DEFS[zoomIdx];
+  resizePhoto(file,512,dataUrl=>{
+    state.frames[def.id].photo=dataUrl;
+    refreshFrame(def);saveState();showZoom();
+    toast("📷 Photo diwar par lag gayi ❤️");
+  });
+};
+function resizePhoto(file,max,cb){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const s=Math.min(1,max/Math.max(img.width,img.height));
+    const c=mkCanvas(Math.max(1,Math.round(img.width*s)),Math.max(1,Math.round(img.height*s)));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL("image/jpeg",0.82));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("⚠️ Photo khul nahi payi");};
+  img.src=url;
 }
 
 /* ---------- Init ---------- */
