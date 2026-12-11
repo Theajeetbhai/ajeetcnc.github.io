@@ -472,7 +472,60 @@
         * { transition: none !important; }
       }
     </style>
-  </head>
+  
+    <style id="glass-layer">
+      /* smoked-glass-layer v1 */
+      :root{--glass-fill:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38) 42%,rgba(120,140,170,.10)),rgba(255,255,255,.66);--glass-rim:rgba(255,255,255,.85);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(60,60,67,.10),0 18px 42px rgba(23,43,77,.16);--spring:cubic-bezier(.34,1.56,.64,1)}
+      @media (prefers-color-scheme: dark){:root{--glass-fill:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(0,0,0,.22)),rgba(18,20,24,.78);--glass-rim:rgba(255,255,255,.15);--glass-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.38),0 20px 44px rgba(0,0,0,.55)}}
+      body{background:radial-gradient(560px 320px at 88% -70px,rgba(0,113,227,.14),transparent 65%),radial-gradient(560px 360px at -12% 300px,rgba(52,199,89,.10),transparent 65%),linear-gradient(180deg,var(--bg-tint) 0%,var(--bg) 380px);background-color:var(--bg)}
+      .logo{border-radius:20px;border:1px solid var(--glass-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 26px rgba(0,0,0,.30)}
+      .card{background:var(--glass-fill);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--glass-rim);border-radius:28px;box-shadow:var(--glass-shadow)}
+      .dropzone{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,113,227,.05)),rgba(0,113,227,.05);border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transition:transform .5s var(--spring),background-color .25s ease,border-color .25s ease}
+      .dropzone:active{transform:scale(.985)}
+      .dropzone.dragging{transform:scale(1.015)}
+      .dropzone .up-icon{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.05) 45%,rgba(0,0,0,.16)),var(--accent);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 24px rgba(0,113,227,.38)}
+      /* buttons — smoked sheen + spring press, accent identity kept */
+      .btn{border-radius:20px;border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 26px rgba(0,0,0,.20);transition:transform .5s var(--spring),background-color .2s ease,opacity .2s ease;will-change:transform}
+      .btn:active{transform:scale(.96)}
+      .btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 42%,rgba(0,0,0,.18)),var(--accent)}
+      .btn.success{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 42%,rgba(0,0,0,.18)),var(--green)}
+      .btn.dark{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 42%,rgba(0,0,0,.25)),#1c1c1e}
+      @media (prefers-color-scheme: dark){.btn.dark{background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.25) 42%,rgba(0,0,0,.08)),#f5f5f7}}
+      .btn.secondary{background:var(--glass-fill);border:1px solid var(--glass-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px rgba(0,0,0,.14)}
+      .btn.small-btn{border-radius:999px}
+      /* Live Download polish — sheen sweep while export runs (visual only) */
+      #downloadPhotoBtn,#spinBtn,#videoBtn,#videoDownload{position:relative;overflow:hidden}
+      #downloadPhotoBtn::after,#spinBtn::after,#videoBtn::after,#videoDownload::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.45) 50%,transparent 80%);transform:translateX(-110%);opacity:0;pointer-events:none}
+      .glass-working::after{opacity:1!important;animation:glass-sheen 1.15s ease-in-out infinite}
+      @keyframes glass-sheen{to{transform:translateX(110%)}}
+      .ba,.story-wrap{border-radius:26px;border:1px solid var(--glass-rim);box-shadow:var(--glass-shadow)}
+      .ba-handle{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(0,0,0,.42)}
+      .ba-label{background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+      .ctl-val{border:1px solid rgba(0,113,227,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+      input[type="range"]::-webkit-slider-thumb{border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(0,0,0,.32)}
+      input[type="range"]::-moz-range-thumb{border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(0,0,0,.32)}
+      /* liquid pill preset selector */
+      .segmented{position:relative;background:linear-gradient(180deg,rgba(120,120,128,.20),rgba(120,120,128,.10));border:1px solid var(--glass-rim);border-radius:999px;padding:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 2px 6px rgba(0,0,0,.10)}
+      .glass-pill{position:absolute;left:0;top:0;width:100px;height:40px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 45%,rgba(160,175,200,.28)),var(--seg-active);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;transform-origin:0 0;transition:transform .5s var(--spring),opacity .3s ease;z-index:0}
+      @media (prefers-color-scheme: dark){.glass-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.08) 45%,rgba(0,0,0,.25)),#4a4a52;border-color:rgba(255,255,255,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px rgba(0,0,0,.5)}}
+      .segmented button{position:relative;z-index:1;border-radius:999px;transition:transform .45s var(--spring),color .25s ease}
+      .segmented button.active{background:transparent;box-shadow:none}
+      .segmented button:active{transform:scale(.93)}
+      .ios-switch .track-ui{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 2px 5px rgba(0,0,0,.16);transition:background-color .3s ease}
+      .ios-switch .track-ui::after{box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(0,0,0,.32);transition:transform .5s var(--spring)}
+      .note-box,.ai-answer{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+      .text-input{background:var(--glass-fill);border:1px solid var(--glass-rim);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 2px 6px rgba(0,0,0,.06);transition:border-color .25s ease,transform .45s var(--spring)}
+      .text-input:focus{outline:none;border-color:var(--accent);transform:scale(1.008)}
+      .chip{background:var(--glass-fill);border:1px solid rgba(0,113,227,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.10);transition:transform .45s var(--spring),background-color .2s ease}
+      .chip:active{transform:scale(.93)}
+      .note-item,.tool-card{background:var(--glass-fill);border:1px solid var(--glass-rim);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 22px rgba(0,0,0,.10)}
+      .note-del{border-radius:14px;border:1px solid rgba(255,59,48,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .45s var(--spring)}
+      .note-del:active{transform:scale(.9)}
+      @media(hover:hover){.btn:hover,.chip:hover{transform:translateY(-2px)}.card:hover{transform:translateY(-1px)}.card{transition:transform .5s var(--spring)}}
+      @media(max-width:380px){.card{border-radius:24px}}
+      @media(prefers-reduced-motion:reduce){.glass-pill,.btn,.chip,.segmented button,.dropzone,.text-input,.note-del,.ios-switch .track-ui::after{transition:none!important}.glass-working::after{animation:none!important;opacity:0!important}}
+    </style>
+</head>
   <body>
     <div class="column">
       <header class="app-header">
@@ -1613,5 +1666,41 @@
       setBA(55);
       speedVal.textContent = "1.0×";
     </script>
-  </body>
+  
+    <script id="glass-layer-js">
+      /* smoked-glass-layer v1 — liquid pill + download sheen only, no processing logic touched */
+      (function () {
+        "use strict";
+        var seg = document.querySelector(".segmented");
+        if (seg) {
+          var p = document.createElement("span");
+          p.className = "glass-pill";
+          p.setAttribute("aria-hidden", "true");
+          seg.insertBefore(p, seg.firstChild);
+          var move = function () {
+            var on = seg.querySelector("button.active");
+            if (!on || !on.offsetWidth) { p.style.opacity = "0"; return; }
+            var w = on.offsetWidth, h = on.offsetHeight;
+            p.style.borderRadius = ((h / 2) / (w / 100)) + "px / 20px";
+            p.style.opacity = "1";
+            p.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px) scale(" + (w / 100) + "," + (h / 40) + ")";
+          };
+          new MutationObserver(function () { requestAnimationFrame(move); })
+            .observe(seg, { attributes: true, subtree: true, attributeFilter: ["class"] });
+          seg.addEventListener("click", function () { setTimeout(move, 0); });
+          window.addEventListener("resize", move);
+          requestAnimationFrame(move);
+          setTimeout(move, 350);
+        }
+        ["downloadPhotoBtn", "spinBtn", "videoBtn", "videoDownload"].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (!b) return;
+          b.addEventListener("click", function () {
+            b.classList.add("glass-working");
+            setTimeout(function () { b.classList.remove("glass-working"); }, 2600);
+          });
+        });
+      })();
+    </script>
+</body>
 </html>
