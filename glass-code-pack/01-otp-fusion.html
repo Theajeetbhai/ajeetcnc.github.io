@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · OTP Fusion — TheAjeetBhai Glass Code Pack</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f5f7fa;
+ background:radial-gradient(900px 520px at 50% -10%,#1b2530 0%,transparent 60%),
+ radial-gradient(700px 500px at 90% 110%,#141a22 0%,transparent 55%),#050607}
+.wrap{max-width:880px;margin:0 auto;padding:26px 18px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;letter-spacing:.02em}.brand span{color:#fcb923}
+.back{color:#dbe6f0;text-decoration:none;padding:9px 16px;border-radius:999px;font-size:14px}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.02em;margin:26px 0 6px;text-align:center}
+.sub{color:#9aa7b4;text-align:center;margin:0 0 24px;line-height:1.55}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05) 45%,rgba(255,255,255,.02));
+ border:1px solid rgba(255,255,255,.22);border-radius:28px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -18px 30px rgba(0,0,0,.35),0 24px 50px rgba(0,0,0,.55);
+ backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.stage{min-height:350px;display:grid;place-items:center;padding:34px 20px;position:relative;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.press{transition:transform .4s cubic-bezier(.34,1.9,.4,1)}
+.press:active{transform:scale(.93)}
+.bigbtn{padding:16px 34px;border-radius:999px;font-weight:800;font-size:17px}
+.hint{color:#8b98a5;text-align:center;margin-top:16px;font-size:14px;line-height:1.5}
+.codewin{margin-top:22px;border-radius:20px;overflow:hidden}
+.codehead{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px;color:#aebccb}
+.dot{width:11px;height:11px;border-radius:50%}
+.fps{margin-left:auto;color:#7e8fa0;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;padding:15px 17px;overflow:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#c9d6e2}
+.ln{color:#54646f;user-select:none}
+.foot{text-align:center;color:#66788a;font-size:13px;margin-top:26px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.otp{display:flex;gap:16px;transition:gap .7s cubic-bezier(.34,1.6,.4,1)}
+.otp input{width:72px;height:88px;text-align:center;font-size:34px;font-weight:800;color:#fff;outline:none;
+ background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 55%,rgba(255,255,255,.02));
+ border:1px solid rgba(255,255,255,.28);border-radius:24px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -16px 26px rgba(0,0,0,.4),0 18px 36px rgba(0,0,0,.5);
+ backdrop-filter:blur(14px);transition:border-radius .7s cubic-bezier(.34,1.6,.4,1),border-color .3s,transform .4s cubic-bezier(.34,1.9,.4,1)}
+.otp input:focus{border-color:rgba(252,185,35,.85);transform:translateY(-3px)}
+.otp.fused{gap:2px}
+.otp.fused input{border-radius:10px;border-color:rgba(80,255,170,.75)}
+.otp.fused input:first-child{border-radius:44px 10px 10px 44px}
+.otp.fused input:last-child{border-radius:10px 44px 44px 10px}
+.msg{text-align:center;margin-top:22px;color:#9aa7b4;font-weight:700;min-height:24px}
+.msg.ok{color:#5dffa8}
+@media(max-width:430px){.otp input{width:60px;height:76px;font-size:29px}.otp{gap:11px}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand">The<span>Ajeet</span>Bhai</div><a class="back glass press" href="index.html">← Saare demos</a></div>
+<h1>01 · OTP Fusion</h1><p class="sub">Chaar smoked-glass OTP dabbe — code pura hote hi pighal kar ek capsule ban jate hain.</p>
+<div class="stage glass"><div><div class="otp" id="otp">
+   <input inputmode="numeric" maxlength="1" aria-label="OTP digit 1"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+  </div><div class="msg" id="msg">4 digit ka code daalo</div>
+  <div style="text-align:center;margin-top:18px"><button class="glass press bigbtn" id="reset">Dobara karo</button></div></div></div>
+<p class="hint">Khud try karo: koi bhi 4 digit daalo, ya pura code paste kar do — dabbe pighal kar jud jayenge.</p>
+<div class="codewin glass"><div class="codehead"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span>01-otp-fusion.js</span><span class="fps">60 fps · spring</span></div><pre><span class="ln"> 1</span>  // 4 smoked-glass tiles melting into 1 capsule
+<span class="ln"> 2</span>  const boxes = $$(&#x27;#otp input&#x27;);
+<span class="ln"> 3</span>  function check() {
+<span class="ln"> 4</span>    const full = boxes.every(b =&gt; b.value);
+<span class="ln"> 5</span>    otp.classList.toggle(&#x27;fused&#x27;, full);   // gap + radius melt
+<span class="ln"> 6</span>    if (full) spring(1, 1.06, { k: 220, c: 11, on: pop });
+<span class="ln"> 7</span>  }
+<span class="ln"> 8</span>  // typing auto-advances, backspace goes back,
+<span class="ln"> 9</span>  // paste fills all four boxes at once</pre></div>
+<p class="foot">Smoked Optical Glass · spring physics · bina kisi framework ke<br>TheAjeetBhai Glass Code Pack</p>
+</div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function spring(from,to,opt){opt=opt||{};let x=from,v=0,last=performance.now();
+ const k=opt.k||180,c=opt.c||15;
+ function fr(now){const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;
+  v+=(-k*(x-to)-c*v)*dt;x+=v*dt;opt.on&&opt.on(x);
+  if(Math.abs(x-to)>.002||Math.abs(v)>.002)requestAnimationFrame(fr);else opt.on&&opt.on(to);}
+ requestAnimationFrame(fr);}
+
+const boxes=$$('#otp input'),otp=$('#otp'),msg=$('#msg');
+function check(){const full=boxes.every(b=>b.value);
+ otp.classList.toggle('fused',full);
+ msg.textContent=full?'✓ OTP mil gaya — dabbe ek capsule ban gaye!':'4 digit ka code daalo';
+ msg.classList.toggle('ok',full);
+ if(full)spring(1,1.06,{k:220,c:11,on:v=>otp.style.transform='scale('+Math.min(v,2-v)+')'});}
+boxes.forEach((b,i)=>{
+ b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'').slice(-1);
+  if(b.value&&i<3)boxes[i+1].focus();check();});
+ b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value='';check();}});
+ b.addEventListener('paste',e=>{e.preventDefault();
+  const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,4);
+  t.split('').forEach((ch,j)=>boxes[j].value=ch);
+  boxes[Math.min(t.length,3)].focus();check();});
+});
+$('#reset').onclick=()=>{boxes.forEach(b=>b.value='');check();boxes[0].focus();};
+boxes[0].focus();
+</script></body></html>

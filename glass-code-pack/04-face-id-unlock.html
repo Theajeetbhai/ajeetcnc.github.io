@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · Face ID Unlock — TheAjeetBhai Glass Code Pack</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f5f7fa;
+ background:radial-gradient(900px 520px at 50% -10%,#1b2530 0%,transparent 60%),
+ radial-gradient(700px 500px at 90% 110%,#141a22 0%,transparent 55%),#050607}
+.wrap{max-width:880px;margin:0 auto;padding:26px 18px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;letter-spacing:.02em}.brand span{color:#fcb923}
+.back{color:#dbe6f0;text-decoration:none;padding:9px 16px;border-radius:999px;font-size:14px}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.02em;margin:26px 0 6px;text-align:center}
+.sub{color:#9aa7b4;text-align:center;margin:0 0 24px;line-height:1.55}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.05) 45%,rgba(255,255,255,.02));
+ border:1px solid rgba(255,255,255,.22);border-radius:28px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -18px 30px rgba(0,0,0,.35),0 24px 50px rgba(0,0,0,.55);
+ backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.stage{min-height:350px;display:grid;place-items:center;padding:34px 20px;position:relative;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.press{transition:transform .4s cubic-bezier(.34,1.9,.4,1)}
+.press:active{transform:scale(.93)}
+.bigbtn{padding:16px 34px;border-radius:999px;font-weight:800;font-size:17px}
+.hint{color:#8b98a5;text-align:center;margin-top:16px;font-size:14px;line-height:1.5}
+.codewin{margin-top:22px;border-radius:20px;overflow:hidden}
+.codehead{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px;color:#aebccb}
+.dot{width:11px;height:11px;border-radius:50%}
+.fps{margin-left:auto;color:#7e8fa0;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;padding:15px 17px;overflow:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#c9d6e2}
+.ln{color:#54646f;user-select:none}
+.foot{text-align:center;color:#66788a;font-size:13px;margin-top:26px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.face{position:relative;width:210px;height:210px;border-radius:52px;display:grid;place-items:center;overflow:hidden;
+ transition:transform .45s cubic-bezier(.34,1.9,.4,1)}
+.face:active{transform:scale(.95)}
+.face.open{border-color:rgba(93,255,168,.8)}
+.scan{position:absolute;left:14%;right:14%;height:4px;border-radius:4px;top:16%;opacity:0;
+ background:linear-gradient(90deg,transparent,#7dd8ff,transparent);box-shadow:0 0 18px #7dd8ff}
+.scan.go{opacity:1;animation:scan 1.15s ease-in-out}
+@keyframes scan{0%{top:16%}50%{top:80%}100%{top:16%}}
+.msg{margin-top:24px;color:#9aa7b4;font-weight:700;min-height:24px}
+.msg.ok{color:#5dffa8}
+#features,#tick{transition:opacity .35s}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand">The<span>Ajeet</span>Bhai</div><a class="back glass press" href="index.html">← Saare demos</a></div>
+<h1>04 · Face ID Unlock</h1><p class="sub">Glass wale chehre par tap karo — scan line ghoomegi aur taala khul jayega.</p>
+<div class="stage glass"><div style="text-align:center">
+  <button class="face glass" id="face" aria-label="Face ID se unlock karo">
+   <svg viewBox="0 0 120 120" width="150" height="150" fill="none" stroke="#e8f1f8" stroke-width="5" stroke-linecap="round">
+    <path d="M14 38 V26 Q14 14 26 14 H38"/><path d="M82 14 H94 Q106 14 106 26 V38"/>
+    <path d="M106 82 V94 Q106 106 94 106 H82"/><path d="M38 106 H26 Q14 106 14 94 V82"/>
+    <g id="features"><circle cx="43" cy="50" r="3.5" fill="#e8f1f8" stroke="none"/>
+    <circle cx="77" cy="50" r="3.5" fill="#e8f1f8" stroke="none"/>
+    <path d="M60 52 V68 Q60 73 54 73"/><path d="M42 84 Q60 97 78 84"/></g>
+    <path id="tick" d="M38 62 L55 79 L84 44" stroke="#5dffa8" stroke-width="8" opacity="0"/>
+   </svg><span class="scan" id="scan"></span></button>
+  <div class="msg" id="msg">Unlock karne ke liye tap karo</div>
+  <button class="glass press bigbtn" id="reset" style="margin-top:16px;display:none">Phir se lock karo</button></div></div>
+<p class="hint">Chehre wale glass dabbe par tap karo — bilkul phone wale Face ID jaisa ehsaas.</p>
+<div class="codewin glass"><div class="codehead"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span>04-face-id-unlock.js</span><span class="fps">60 fps · spring</span></div><pre><span class="ln"> 1</span>  // tap -&gt; scan line -&gt; spring pop + green tick
+<span class="ln"> 2</span>  face.onclick = () =&gt; {
+<span class="ln"> 3</span>    scan.classList.add(&#x27;go&#x27;);            // CSS scan sweep
+<span class="ln"> 4</span>    setTimeout(() =&gt; {
+<span class="ln"> 5</span>      face.classList.add(&#x27;open&#x27;);
+<span class="ln"> 6</span>      spring(1, 1.08, { k: 230, c: 11, on: pop });
+<span class="ln"> 7</span>      msg.textContent = &#x27;✓ Unlock ho gaya!&#x27;;
+<span class="ln"> 8</span>    }, 1250);
+<span class="ln"> 9</span>  };</pre></div>
+<p class="foot">Smoked Optical Glass · spring physics · bina kisi framework ke<br>TheAjeetBhai Glass Code Pack</p>
+</div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function spring(from,to,opt){opt=opt||{};let x=from,v=0,last=performance.now();
+ const k=opt.k||180,c=opt.c||15;
+ function fr(now){const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;
+  v+=(-k*(x-to)-c*v)*dt;x+=v*dt;opt.on&&opt.on(x);
+  if(Math.abs(x-to)>.002||Math.abs(v)>.002)requestAnimationFrame(fr);else opt.on&&opt.on(to);}
+ requestAnimationFrame(fr);}
+
+const face=$('#face'),scan=$('#scan'),msg=$('#msg'),reset=$('#reset');
+let busy=false;
+face.onclick=()=>{if(busy||face.classList.contains('open'))return;busy=true;
+ msg.textContent='Chehra pehchana ja raha hai…';msg.classList.remove('ok');
+ scan.classList.remove('go');void scan.offsetWidth;scan.classList.add('go');
+ setTimeout(()=>{face.classList.add('open');
+  $('#features').style.opacity=0;$('#tick').style.opacity=1;
+  msg.textContent='✓ Unlock ho gaya — swagat hai!';msg.classList.add('ok');
+  reset.style.display='inline-block';busy=false;
+  spring(1,1.08,{k:230,c:11,on:v=>face.style.transform='scale('+Math.min(v,2-v)+')'});},1250);};
+reset.onclick=()=>{face.classList.remove('open');
+ $('#features').style.opacity=1;$('#tick').style.opacity=0;
+ msg.textContent='Unlock karne ke liye tap karo';msg.classList.remove('ok');
+ reset.style.display='none';};
+</script></body></html>
