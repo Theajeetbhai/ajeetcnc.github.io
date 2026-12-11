@@ -124,6 +124,30 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b1026;font-family:
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style id="glass-layer">
+/* smoked-glass-layer v1 — MENU/HUD only; gameplay/canvas/controls untouched */
+
+/* Dark identity kept: smoked glass, gold #ffc21c accent unchanged */
+.glass{background:rgba(14,18,26,.72);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 40%,rgba(0,0,0,.2)),rgba(16,22,34,.72);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 32px rgba(0,0,0,.42)}
+.chip,.meta-chip{border-radius:999px}
+.panel-card{border-radius:26px}
+#over-stats div{background:rgba(14,18,26,.72);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(0,0,0,.22)),rgba(16,22,34,.75);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 26px rgba(0,0,0,.38)}
+.car-card{background:rgba(14,18,26,.66);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 42%,rgba(0,0,0,.2)),rgba(20,26,40,.7);border:1px solid rgba(255,255,255,.15);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 26px rgba(0,0,0,.34);transition:transform .45s cubic-bezier(.34,1.56,.64,1),border-color .25s ease,box-shadow .3s ease}
+.car-card.selected{border-color:rgba(255,194,28,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(255,194,28,.55),0 16px 34px rgba(0,0,0,.42)}
+.set-row select{background:rgba(14,18,26,.85);border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.mbtn,.panel-close,.swatch{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease,border-color .25s ease;will-change:transform}
+.mbtn{background:rgba(14,18,26,.72);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(0,0,0,.22)),rgba(18,26,42,.74);border:1px solid rgba(255,255,255,.18);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.4)}
+.mbtn.small{border-radius:999px}
+.mbtn.primary{background:linear-gradient(180deg,#ffd34d,#ffc21c 55%,#e8a200);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.22),0 16px 34px rgba(255,194,28,.32)}
+.mbtn.sel{border-color:rgba(255,194,28,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px rgba(255,194,28,.6),0 14px 30px rgba(0,0,0,.42)}
+.panel-close{background:rgba(14,18,26,.72);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(20,26,40,.75);border:1px solid rgba(255,255,255,.24);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px rgba(0,0,0,.36)}
+.mbtn:active,.panel-close:active,.swatch:active{transform:scale(.94);transition-duration:.12s}
+@media (hover:hover){.mbtn:hover,.panel-close:hover,.car-card:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion: reduce){.mbtn,.panel-close,.swatch,.car-card{transition:none!important}}
+
+
+</style>
 </head>
 <body>
 <div id="game-wrap"></div>
