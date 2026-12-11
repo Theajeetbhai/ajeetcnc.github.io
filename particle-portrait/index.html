@@ -28,12 +28,13 @@
   .seg { flex:1; display:flex; border:1px solid rgba(255,255,255,.2); border-radius:12px; overflow:hidden; }
   .seg button { flex:1; border:none; border-radius:0; background:transparent; padding:12px 6px; font-size:14px; }
   .seg button.on { background:rgba(255,255,255,.85); color:#000; }
+  #tabHeart.on { background:linear-gradient(180deg,#ff7eb0,#ff2e7e); color:#fff; }
 </style>
 </head>
 <body>
 <header>
   <h1>ASCII PORTRAIT</h1>
-  <p>Photo upload karo — bikhre hue bindu (dots) jud kar aksharon se tumhari tasveer banayenge, bilkul reel jaisi</p>
+  <p id="subhead">Photo upload karo — bikhre hue bindu (dots) jud kar aksharon se tumhari tasveer banayenge, bilkul reel jaisi</p>
 </header>
 
 <div id="stage"><canvas id="cv"></canvas></div>
@@ -76,21 +77,27 @@
 
 <div class="panel">
   <div class="row">
+    <div class="seg">
+      <button id="tabPhoto" class="on">🖼️ Photo</button>
+      <button id="tabHeart">❤️ Heart</button>
+    </div>
+  </div>
+  <div class="row" id="rowUpload">
     <label class="upload" for="file">📷 Photo Upload Karo</label>
     <button id="replay" class="ghost">↻ Dobara Chalao</button>
   </div>
-  <div class="row">
+  <div class="row" id="rowName">
     <input type="text" id="name" placeholder="NAAM LIKHO" maxlength="14" value="AJEET">
     <button id="applyName">Naam Lagao</button>
   </div>
-  <div class="row">
+  <div class="row" id="rowStyle">
     <span class="lbl">Style</span>
     <div class="seg">
       <button id="mBW" class="on">Safed (Reel Jaisa)</button>
       <button id="mColor">Rangin</button>
     </div>
   </div>
-  <div class="row">
+  <div class="row" id="rowDensity">
     <span class="lbl">Safai (Detail)</span>
     <input type="range" id="density" min="5" max="11" value="7">
   </div>
@@ -110,7 +117,7 @@
   <div class="row">
     <textarea id="codebox" readonly spellcheck="false" style="width:100%;height:240px;background:#0a0a0a;color:#b5ffb5;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;"></textarea>
   </div>
-  <p style="font-size:12.5px;color:#cfe8cf;line-height:1.8;background:rgba(120,255,150,.07);border:1px solid rgba(120,255,150,.25);border-radius:10px;padding:10px 12px;">
+  <p id="codeTeach" style="font-size:12.5px;color:#cfe8cf;line-height:1.8;background:rgba(120,255,150,.07);border:1px solid rgba(120,255,150,.25);border-radius:10px;padding:10px 12px;">
     📁 <b>File ke naam (dhyaan do):</b><br>
     • Code wali file ka naam: <b>ascii_portrait.py</b> (download isi naam se hogi — naam mat badalna)<br>
     • Photo wali file: naam kuch bhi chalega, jaise <b>meri-photo.jpg</b> — bas dono files <b>ek hi folder</b> me rakho<br>
@@ -137,6 +144,141 @@ let userName = 'AJEET';
 let nameT = 0;                         // 0..1 name reveal
 let animStart = 0;
 let loadedImg = null;
+
+/* ---------- ❤️ Heart Mode — reel jaisa ASCII heart ---------- */
+let appMode = 'photo';                 // 'photo' | 'heart'
+const HEART_RAMP = " .·:;+x?%$#@";     // halka -> ghana
+const LOVE_WORDS = [
+  ["T'estimo","Catalan"],["Ti amo","Italian"],["Ami tomake bhalobashi","Bengali"],
+  ["Je t'aime","French"],["Te amo","Spanish"],["Ich liebe dich","German"],
+  ["Aishiteru","Japanese"],["Saranghae","Korean"],["Ya tebya lyublyu","Russian"],
+  ["Mujhe tumse mohabbat hai","Hindi"],["I love you","English"]
+];
+let heartStart = 0, heartWords = [], heartWordIdx = 0, heartNextWord = 0;
+let heartWordsShown = 0; const heartLangs = new Set();
+let heartBg = [];
+function startHeart(){
+  heartStart = performance.now();
+  heartWords = []; heartWordIdx = 0; heartNextWord = 0.35;
+  heartWordsShown = 0; heartLangs.clear();
+  heartBg = [];
+  const bgChars = "·:;+x?%$#@";
+  for (let i=0;i<110;i++) heartBg.push({ x:Math.random(), y:Math.random(),
+    ch:bgChars[Math.floor(Math.random()*bgChars.length)],
+    ph:Math.random()*6.283, sp:0.4+Math.random()*1.1 });
+}
+function heartCol(b){                  // 0..1 : gehra laal -> gulabi -> safed-gulabi
+  const stops = [[110,6,30],[200,16,64],[255,45,110],[255,120,170],[255,205,228]];
+  const x = Math.max(0, Math.min(0.999, b)) * (stops.length-1);
+  const i = Math.floor(x), f = x - i, a = stops[i], c = stops[i+1];
+  return `rgb(${Math.round(a[0]+(c[0]-a[0])*f)},${Math.round(a[1]+(c[1]-a[1])*f)},${Math.round(a[2]+(c[2]-a[2])*f)})`;
+}
+function drawHeart(now){
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  const t = (now - heartStart)/1000;
+  const period = 60/72, p = (t % period)/period;      // 72 bpm
+  const pulse = 1 + 0.05*Math.exp(-Math.pow(p-0.10,2)/0.0035)
+                  + 0.03*Math.exp(-Math.pow(p-0.30,2)/0.005);   // dhak-dhak
+  const cx = W/2, cy = H*0.43, s = Math.min(W,H)*0.355*pulse;
+  const step = W/68;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  // peeche bikhre halke akshar
+  ctx.font = `700 ${Math.round(step*1.15)}px ui-monospace, Menlo, Consolas, monospace`;
+  for (const g of heartBg){
+    const px = g.x*W, py = g.y*H;
+    const nx = (px-cx)/s, ny = -(py-cy)/s;
+    if (Math.pow(nx*nx+ny*ny-1,3) - nx*nx*ny*ny*ny <= 0.15) continue;
+    const tw = 0.5 + 0.5*Math.sin(t*g.sp + g.ph);
+    ctx.globalAlpha = 0.05 + tw*0.13;
+    ctx.fillStyle = '#c98aa5';
+    ctx.fillText(g.ch, px, py + Math.sin(t*0.35+g.ph)*3);
+  }
+  ctx.globalAlpha = 1;
+  // dil ke akshar
+  let glyphs = 0;
+  const fs = Math.round(step*1.3);
+  ctx.font = `700 ${fs}px ui-monospace, Menlo, Consolas, monospace`;
+  for (let py = step/2; py < H*0.80; py += step*1.12){
+    for (let px = step/2; px < W; px += step){
+      const x = (px-cx)/s, y = -(py-cy)/s;
+      if (Math.pow(x*x+y*y-1,3) - x*x*y*y*y > 0) continue;
+      const r = Math.sqrt(x*x + (y-0.12)*(y-0.12));
+      let b = 1.08 - r*0.62 + 0.10*Math.sin(t*2.6 + x*7 + y*5)
+                           + 0.05*Math.sin(t*5.1 + px*0.11 + py*0.07);
+      b = Math.max(0.04, Math.min(1, b));
+      const ch = HEART_RAMP[Math.min(HEART_RAMP.length-1, Math.floor(b*HEART_RAMP.length))];
+      if (ch === ' ') continue;
+      glyphs++;
+      ctx.globalAlpha = 0.35 + b*0.65;
+      ctx.fillStyle = heartCol(b);
+      ctx.fillText(ch, px, py);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // beech ki chamak (glow)
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.font = `700 ${Math.round(fs*1.7)}px ui-monospace, Menlo, Consolas, monospace`;
+  for (let py = step; py < H*0.80; py += step*2.24){
+    for (let px = step; px < W; px += step*2){
+      const x = (px-cx)/s, y = -(py-cy)/s;
+      if (Math.pow(x*x+y*y-1,3) - x*x*y*y*y > 0) continue;
+      const r = Math.sqrt(x*x + (y-0.12)*(y-0.12));
+      const b = 1.08 - r*0.62;
+      if (b < 0.55) continue;
+      ctx.globalAlpha = (b-0.55)*0.16;
+      ctx.fillStyle = '#ff4d8f';
+      ctx.fillText('@', px, py);
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  // mohabbat ke shabd — ek ek karke dil me bharte hain
+  if (t >= heartNextWord && heartWords.length < 3){
+    const pair = LOVE_WORDS[heartWordIdx % LOVE_WORDS.length];
+    heartWordIdx++; heartWordsShown++; heartLangs.add(pair[1]);
+    const spots = [[0.30,0.30],[0.68,0.26],[0.50,0.52],[0.26,0.55],
+                   [0.72,0.50],[0.50,0.16],[0.38,0.68],[0.64,0.66]];
+    const sp = spots[Math.floor(Math.random()*spots.length)];
+    heartWords.push({ txt: pair[0],
+      x:(sp[0]+(Math.random()-0.5)*0.08)*W, y:(sp[1]+(Math.random()-0.5)*0.06)*H,
+      born:t, life:5.2, col: heartWordsShown % 2 ? '#ff5c9e' : '#ffe3f0' });
+    heartNextWord = t + 2.1;
+  }
+  heartWords = heartWords.filter(w => t - w.born < w.life);
+  for (const w of heartWords){
+    const age = t - w.born;
+    const a = Math.min(1, age/0.6) * Math.min(1, (w.life-age)/0.9);
+    let size = Math.round(W*0.054);
+    ctx.font = `800 ${size}px system-ui, sans-serif`;
+    while (ctx.measureText(w.txt).width > W*0.86 && size > 12){
+      size -= 2; ctx.font = `800 ${size}px system-ui, sans-serif`;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.shadowColor = 'rgba(255,60,130,.95)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = w.col;
+    ctx.fillText(w.txt, w.x, w.y - age*4);
+    ctx.restore();
+  }
+  // HUD — reel jaisa, photo save me bhi aayega
+  const hud = Math.max(10, Math.round(W*0.0215));
+  ctx.font = `${hud}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.fillStyle = 'rgba(226,175,196,.85)';
+  ctx.textAlign = 'right';
+  ctx.fillText('● t ' + t.toFixed(2) + 's', W-14, 20);
+  ctx.textAlign = 'left';
+  const ly = H - hud*4.6;
+  ctx.strokeStyle = 'rgba(226,175,196,.28)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(14, ly - hud*1.15); ctx.lineTo(W-14, ly - hud*1.15); ctx.stroke();
+  ctx.fillText('TheAjeetBhai · 2026', 14, ly);
+  ctx.fillText(`words ${heartWordsShown}    languages ${heartLangs.size}    bpm 72`, 14, ly + hud*1.35);
+  ctx.fillText(`glyphs ${glyphs.toLocaleString('en-US')}    scene love`, 14, ly + hud*2.7);
+  ctx.fillText('$ py heart.py', 14, ly + hud*4.05);
+  ctx.textAlign = 'right';
+  ctx.fillText('running · 60 fps', W-14, ly + hud*4.05);
+  ctx.textAlign = 'center';
+}
+
 
 function buildCells(img){
   const cell = parseInt(document.getElementById('density').value, 10);
@@ -201,6 +343,7 @@ function drawName(){
 }
 
 function loop(now){
+  if (appMode === 'heart'){ drawHeart(now); requestAnimationFrame(loop); return; }
   ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
   const t = Math.min(1, (now-animStart)/2600);           // 2.6s assemble
   const ease = x => 1-Math.pow(1-x,3);
@@ -237,7 +380,7 @@ document.getElementById('file').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
   const img=new Image(); img.onload=()=>{ loadedImg=img; buildCells(img); }; img.src=URL.createObjectURL(f);
 });
-document.getElementById('replay').addEventListener('click', ()=>{ if (loadedImg) buildCells(loadedImg); });
+document.getElementById('replay').addEventListener('click', ()=>{ if (appMode==='heart') startHeart(); else if (loadedImg) buildCells(loadedImg); });
 document.getElementById('applyName').addEventListener('click', ()=>{
   userName=(document.getElementById('name').value||'AJEET').toUpperCase().slice(0,14); nameT=0.01; refreshCode();
 });
@@ -247,12 +390,12 @@ document.getElementById('mColor').addEventListener('click', ()=>{ mode='color'; 
 
 const SITE_URL = 'https://theajeetbhai.github.io/ajeetcnc.github.io/particle-portrait/';
 document.getElementById('save').addEventListener('click', ()=>{
-  const a=document.createElement('a'); a.download='ascii-portrait.png'; a.href=cv.toDataURL('image/png'); a.click();
+  const a=document.createElement('a'); a.download = appMode==='heart' ? 'heart-ascii.png' : 'ascii-portrait.png'; a.href=cv.toDataURL('image/png'); a.click();
 });
 document.getElementById('share').addEventListener('click', async ()=>{
   const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
-  const file = new File([blob], 'ascii-portrait.png', { type:'image/png' });
-  const text = 'Meri ASCII Portrait dekho! ✨ Tum bhi apni photo se banao: ' + SITE_URL;
+  const file = new File([blob], appMode==='heart' ? 'heart-ascii.png' : 'ascii-portrait.png', { type:'image/png' });
+  const text = (appMode==='heart' ? 'Mera ASCII Heart dekho! ❤️ Tum bhi banao: ' : 'Meri ASCII Portrait dekho! ✨ Tum bhi apni photo se banao: ') + SITE_URL;
   try {
     if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:'ASCII Portrait', text }); return; }
     if (navigator.share) { await navigator.share({ title:'ASCII Portrait', text, url: SITE_URL }); return; }
@@ -336,18 +479,106 @@ if __name__ == "__main__":
     main()
 `;
 }
-function refreshCode(){ document.getElementById('codebox').value = buildCode(); }
+
+function buildHeartCode(){
+  return `# heart.py — Terminal me dhadakta hua ASCII Heart
+# Ye code website par milta hai — copy karke koi bhi chala sakta hai.
+#
+# FILE KA NAAM:  heart.py   (isi naam se save karo, naam mat badalna)
+# Chalane ka tarika:
+#   python heart.py
+# Band karne ke liye:  Ctrl + C
+# (Kuch install nahi karna — sirf Python chahiye)
+
+import math
+import os
+import time
+
+RAMP = " .·:;+x?%$#@"        # halka -> ghana akshar
+WORDS = ["T'estimo", "Ti amo", "Je t'aime", "Te amo",
+         "Ich liebe dich", "Aishiteru", "Saranghae",
+         "Mujhe tumse mohabbat hai", "I love you"]
+BPM = 72                      # dil ki dhadkan (beats per minute)
+
+def heart_row(y, scale, t):
+    line = []
+    x = -1.45
+    while x <= 1.45:
+        v = (x*x + y*y - 1) ** 3 - x*x * y**3   # dil wala formula
+        if v <= 0:
+            r = math.hypot(x, y - 0.12)
+            b = 1.08 - r * 0.62 + 0.10 * math.sin(t * 2.6 + x * 7 + y * 5)
+            b = max(0.04, min(1.0, b))
+            line.append(RAMP[min(len(RAMP) - 1, int(b * len(RAMP)))])
+        else:
+            line.append(" ")
+        x += 0.045 / scale
+    return "".join(line)
+
+def main():
+    start = time.time()
+    try:
+        while True:
+            t = time.time() - start
+            period = 60 / BPM
+            p = (t % period) / period
+            pulse = (1 + 0.05 * math.exp(-((p - 0.10) ** 2) / 0.0035)
+                     + 0.03 * math.exp(-((p - 0.30) ** 2) / 0.005))
+            os.system("cls" if os.name == "nt" else "clear")
+            y = 1.35
+            while y >= -1.25:
+                print(heart_row(y / pulse, pulse, t))
+                y -= 0.085 / pulse
+            shown = min(len(WORDS), int(t // 2.1) + 1)
+            print()
+            print("   " + "   ·   ".join(WORDS[:shown]))
+            print("   t %.2fs    bpm %d    scene love" % (t, BPM))
+            time.sleep(0.05)
+    except KeyboardInterrupt:
+        print("\\nDil ruk gaya. Phir milenge!")
+
+if __name__ == "__main__":
+    main()
+`;
+}
+function currentCode(){ return appMode === 'heart' ? buildHeartCode() : buildCode(); }
+function refreshCode(){ document.getElementById('codebox').value = currentCode(); }
 refreshCode();
 document.getElementById('copycode').addEventListener('click', async ()=>{
-  try { await navigator.clipboard.writeText(buildCode()); alert('Code copy ho gaya — ab koi bhi apne laptop me chala sakta hai!'); }
+  try { await navigator.clipboard.writeText(currentCode()); alert('Code copy ho gaya — ab koi bhi apne laptop me chala sakta hai!'); }
   catch(e){ const b=document.getElementById('codebox'); b.select(); document.execCommand('copy'); alert('Code copy ho gaya!'); }
 });
 document.getElementById('dlcode').addEventListener('click', ()=>{
-  const blob = new Blob([buildCode()], { type:'text/x-python' });
-  const a=document.createElement('a'); a.download='ascii_portrait.py'; a.href=URL.createObjectURL(blob); a.click();
+  const blob = new Blob([currentCode()], { type:'text/x-python' });
+  const a=document.createElement('a'); a.download = appMode==='heart' ? 'heart.py' : 'ascii_portrait.py'; a.href=URL.createObjectURL(blob); a.click();
 });
 
 document.getElementById('gocode').addEventListener('click', ()=>{ document.getElementById('codepanel').scrollIntoView({ behavior:'smooth' }); });
+
+
+/* ---------- Mode switch: 🖼️ Photo | ❤️ Heart ---------- */
+const PHOTO_TEACH = document.getElementById('codeTeach').innerHTML;
+const HEART_TEACH = '📁 <b>File ka naam (dhyaan do):</b><br>'
+  + '• Code wali file ka naam: <b>heart.py</b> (download isi naam se hogi — naam mat badalna)<br>'
+  + '• Chalane ki command: <b>python heart.py</b><br>'
+  + '• Kuch install nahi karna — sirf Python chahiye<br>'
+  + '• Band karne ke liye: <b>Ctrl + C</b>';
+function setAppMode(m){
+  appMode = m;
+  document.getElementById('tabPhoto').classList.toggle('on', m === 'photo');
+  document.getElementById('tabHeart').classList.toggle('on', m === 'heart');
+  ['rowName','rowStyle','rowDensity'].forEach(id => {
+    document.getElementById(id).style.display = (m === 'photo') ? '' : 'none';
+  });
+  document.getElementById('subhead').textContent = (m === 'heart')
+    ? 'Dil dhadak raha hai — aksharon se bana ASCII heart, har bhasha me mohabbat ke shabd ke saath'
+    : 'Photo upload karo — bikhre hue bindu (dots) jud kar aksharon se tumhari tasveer banayenge, bilkul reel jaisi';
+  document.getElementById('codeTeach').innerHTML = (m === 'heart') ? HEART_TEACH : PHOTO_TEACH;
+  if (m === 'heart') startHeart(); else if (loadedImg) buildCells(loadedImg);
+  refreshCode();
+}
+document.getElementById('tabPhoto').addEventListener('click', ()=> setAppMode('photo'));
+document.getElementById('tabHeart').addEventListener('click', ()=> setAppMode('heart'));
 
 /* ---------- Firebase Login (Google + Phone OTP) — SDK lazily load hota hai ---------- */
 const FB_CONFIG = { apiKey: "AIzaSyBeCKylKhH2c6-3rq2gtIyh2EegdI9YrzA", authDomain: "theajeetbhai-apps.firebaseapp.com", projectId: "theajeetbhai-apps", storageBucket: "theajeetbhai-apps.firebasestorage.app", messagingSenderId: "482955231517", appId: "1:482955231517:web:b417771fa9bab0f4e961f4" };
@@ -427,7 +658,7 @@ document.getElementById('savecloud').addEventListener('click', ()=>{
 });
 fbInit().catch(()=>{ /* bina login ke bhi site chalti rahegi */ });
 
-window.addEventListener('resize', ()=>{ fit(); if (loadedImg) buildCells(loadedImg); });
+window.addEventListener('resize', ()=>{ fit(); if (appMode==='photo' && loadedImg) buildCells(loadedImg); });
 </script>
 </body>
 </html>
