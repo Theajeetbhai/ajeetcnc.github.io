@@ -857,7 +857,185 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Riya AI Studio">
-</head>
+
+    <style id="glass-layer">
+      /* smoked-glass-layer v1 — Smoked Optical Glass over the Avatar Studio.
+         Identity kept: purple/fuchsia accent, centred column, one 20px radius.
+         Light mode = light-glass variant; dark mode = smoked dark glass. */
+      :root{
+        --sg-spring:cubic-bezier(.34,1.56,.64,1);
+        --sg-fill:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42) 42%,rgba(147,51,234,.07)),rgba(250,247,255,.66);
+        --sg-rim:rgba(255,255,255,.92);
+        --sg-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(88,28,135,.10),0 18px 40px rgba(76,29,149,.16);
+        --sg-chip:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.40)),rgba(255,255,255,.45);
+        --sg-field:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.52)),rgba(255,255,255,.55);
+        --sg-accent-grad:linear-gradient(135deg,#c026d3,#9333ea 55%,#7c3aed);
+        --sg-glow:rgba(192,38,211,.45);
+      }
+      @media (prefers-color-scheme:dark){
+        :root{
+          --sg-fill:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 40%,rgba(0,0,0,.20)),rgba(24,14,44,.74);
+          --sg-rim:rgba(216,180,254,.30);
+          --sg-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.38),0 18px 40px rgba(0,0,0,.48);
+          --sg-chip:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(46,26,88,.62);
+          --sg-field:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(20,10,42,.72);
+          --sg-glow:rgba(217,70,239,.55);
+        }
+      }
+      /* Panels / cards / sheets */
+      .glass{
+        background:var(--sg-fill);
+        border:1px solid var(--sg-rim);
+        border-radius:var(--r);
+        box-shadow:var(--sg-shadow);
+        -webkit-backdrop-filter:blur(10px) saturate(1.3);
+        backdrop-filter:blur(10px) saturate(1.3);
+      }
+      .stage-viewport{
+        border:1px solid var(--sg-rim);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14),0 18px 42px rgba(30,8,70,.34),0 0 26px var(--sg-glow);
+      }
+      #stage[data-state="listening"] .stage-viewport{
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px rgba(232,121,249,.65),0 18px 42px rgba(30,8,70,.34),0 0 38px var(--sg-glow);
+      }
+      .cam-btn,.stage-name-chip{
+        background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(26,10,54,.62);
+        border:1px solid rgba(255,255,255,.38);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.35);
+      }
+      /* Buttons / chips / thumbs — smoked glass + spring press */
+      .toggle,.vbtn,.qbtn,.chip,.icon-btn,.mainnav button,.cam-grid button,
+      .studio-actions .ghost-btn,.thumb,.notes li{
+        background:var(--sg-chip);
+        border:1px solid var(--sg-rim);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08),0 8px 20px rgba(30,8,70,.12);
+        transition:transform .45s var(--sg-spring),box-shadow .35s ease,background .25s ease,border-color .25s ease;
+      }
+      .toggle:active,.vbtn:active,.qbtn:active,.chip:active,.icon-btn:active,
+      .mainnav button:active,.cam-grid button:active,.studio-actions .ghost-btn:active,
+      .thumb:active,.cam-btn:active,.bg-sw:active{transform:scale(.96)}
+      .test-btn,.icon-btn.send,.brand-chip{
+        background:var(--sg-accent-grad);
+        border:1px solid rgba(255,255,255,.35);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.22),0 10px 24px rgba(147,51,234,.38);
+        transition:transform .45s var(--sg-spring),box-shadow .35s ease;
+      }
+      .test-btn:active{transform:scale(.96)}
+      .vbtn[aria-pressed="true"]{
+        background:var(--sg-accent-grad);color:#fff;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(147,51,234,.38),0 0 18px var(--sg-glow);
+      }
+      .thumb.active{border-color:#e879f9;box-shadow:0 0 0 2px rgba(232,121,249,.45),0 10px 24px rgba(147,51,234,.28)}
+      .toggle .sw{transition:background .3s ease;box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
+      .toggle .sw::after{transition:left .45s var(--sg-spring);box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 1px 0 #fff}
+      @media (hover:hover){
+        .qbtn:hover,.vbtn:hover,.chip:hover,.mainnav button:hover,.thumb:hover,.cam-grid button:hover{transform:translateY(-2px)}
+        .qbtn:active,.vbtn:active,.chip:active,.mainnav button:active,.thumb:active,.cam-grid button:active{transform:scale(.96)}
+      }
+      /* Inputs / selects */
+      .input-row input,.gate-input,.admin-input,.field-box select{
+        background:var(--sg-field);
+        border:1px solid var(--sg-rim);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 2px 6px rgba(30,8,70,.08);
+        transition:border-color .25s ease,box-shadow .35s ease;
+      }
+      .input-row input:focus,.gate-input:focus,.admin-input:focus,.field-box select:focus{
+        border-color:#c084fc;box-shadow:0 0 0 3px rgba(192,132,252,.32),0 0 18px var(--sg-glow);
+      }
+      /* Chat bubbles */
+      .msg{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(30,8,70,.10)}
+      .msg.ai{background:var(--sg-chip);border:1px solid var(--sg-rim)}
+      .msg.me{background:var(--sg-accent-grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(147,51,234,.32)}
+      /* 02 Liquid Tabs — sliding pill behind Poses|Emotions|Gestures|Motion|Camera.
+         Pill is added by glass-layer-js; without JS the original selected
+         gradient stays, so tabs never lose their active state. */
+      .studio-tabs{
+        background:var(--sg-chip);border:1px solid var(--sg-rim);border-radius:var(--r);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 2px 8px rgba(30,8,70,.10);
+      }
+      .studio-tabs button{position:relative;z-index:1;transition:color .3s ease,transform .45s var(--sg-spring)}
+      .studio-tabs button:active{transform:scale(.95)}
+      .glass-tab-pill{
+        position:absolute;left:0;top:5px;bottom:5px;width:0;z-index:0;pointer-events:none;
+        border-radius:var(--r);opacity:0;
+        background:var(--sg-accent-grad);
+        border:1px solid rgba(255,255,255,.35);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.2),0 8px 20px rgba(147,51,234,.42),0 0 16px var(--sg-glow);
+        transition:transform .5s var(--sg-spring),width .5s var(--sg-spring),opacity .3s ease;
+        will-change:transform;
+      }
+      .studio-tabs.glass-tabs-ready button[aria-selected="true"]{background:transparent;box-shadow:none;color:#fff}
+      /* 09 Dynamic Call — mic/input glass capsule springs open while listening.
+         Hooks existing state only: #stage[data-state] + #micBtn.rec. */
+      .input-row{
+        padding:6px;border-radius:999px;
+        background:var(--sg-chip);border:1px solid var(--sg-rim);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(30,8,70,.16);
+        transition:transform .55s var(--sg-spring),box-shadow .4s ease;
+        will-change:transform;
+      }
+      .input-row input{border-radius:999px}
+      .input-row .icon-btn{border-radius:999px}
+      .wrap:has(#stage[data-state="listening"]) .input-row,
+      .input-row:has(#micBtn.rec){
+        transform:scale(1.02);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 2px rgba(232,121,249,.55),0 14px 34px rgba(147,51,234,.34),0 0 28px var(--sg-glow);
+      }
+      .wrap:has(#stage[data-state="listening"]) #micBtn,
+      #micBtn.rec{transform:scale(1.12)}
+      .wrap:has(#stage[data-state="speaking"]) .input-row{
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(192,132,252,.5),0 12px 28px rgba(147,51,234,.28);
+      }
+      .orb-btn{transition:transform .5s var(--sg-spring)}
+      .orb-btn:active{transform:scale(.94)}
+      /* 04 Face ID style — glass login card + subtle ring pulse (visual only) */
+      .gate-card{border-radius:26px}
+      .gate-card::after{
+        content:"";position:absolute;inset:9px;border-radius:20px;pointer-events:none;
+        border:1px solid rgba(192,132,252,.55);
+        box-shadow:inset 0 0 22px rgba(192,38,211,.14);
+        animation:sgFaceRing 2.6s ease-in-out infinite;
+      }
+      @keyframes sgFaceRing{0%,100%{opacity:.35;transform:scale(.992)}50%{opacity:.95;transform:scale(1)}}
+      /* Motion sliders — glass track, springy thumb */
+      .mrow input[type="range"]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+      .mrow input[type="range"]::-webkit-slider-runnable-track{
+        height:10px;border-radius:999px;border:1px solid var(--sg-rim);
+        background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(147,51,234,.18)),rgba(147,51,234,.22);
+        box-shadow:inset 0 2px 5px rgba(30,8,70,.28),inset 0 -1px 0 rgba(255,255,255,.4);
+      }
+      .mrow input[type="range"]::-webkit-slider-thumb{
+        -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;
+        background:var(--sg-accent-grad);border:2px solid rgba(255,255,255,.85);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(147,51,234,.45),0 0 12px var(--sg-glow);
+        transition:transform .45s var(--sg-spring);
+      }
+      .mrow input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.28)}
+      .mrow input[type="range"]::-moz-range-track{
+        height:10px;border-radius:999px;border:1px solid var(--sg-rim);
+        background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(147,51,234,.18)),rgba(147,51,234,.22);
+        box-shadow:inset 0 2px 5px rgba(30,8,70,.28);
+      }
+      .mrow input[type="range"]::-moz-range-thumb{
+        width:22px;height:22px;border-radius:50%;
+        background:var(--sg-accent-grad);border:2px solid rgba(255,255,255,.85);
+        box-shadow:0 6px 16px rgba(147,51,234,.45),0 0 12px var(--sg-glow);
+        transition:transform .45s var(--sg-spring);
+      }
+      .mrow input[type="range"]:active::-moz-range-thumb{transform:scale(1.28)}
+      @media (max-width:700px){
+        .glass{-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+      }
+      @media (prefers-reduced-motion:reduce){
+        .glass-tab-pill,.input-row,.orb-btn,.toggle .sw::after,
+        .toggle,.vbtn,.qbtn,.chip,.icon-btn,.mainnav button,.cam-grid button,
+        .studio-actions .ghost-btn,.thumb,.test-btn,.studio-tabs button{transition:none!important}
+        .gate-card::after{animation:none!important}
+        .wrap:has(#stage[data-state="listening"]) .input-row,.input-row:has(#micBtn.rec),
+        .wrap:has(#stage[data-state="listening"]) #micBtn,#micBtn.rec{transform:none}
+      }
+    </style>
+  </head>
   <body>
 
     <!-- Admin login gate — sirf owner -->
@@ -2312,6 +2490,36 @@
         /* Baki photos background me preload — pehla crossfade bhi turant hoga */
         if ("requestIdleCallback" in window) requestIdleCallback(function () { RS.preload(); }, { timeout: 2500 });
         else setTimeout(function () { RS.preload(); }, 1200);
+      })();
+    </script>
+  
+    <script id="glass-layer-js">
+      /* smoked-glass-layer v1 — Liquid Tabs pill only. Presentational;
+         no-ops if the studio tab bar is absent. Tab logic untouched. */
+      (function () {
+        var bar = document.querySelector(".studio-tabs");
+        if (!bar || !bar.querySelectorAll) return;
+        var pill = document.createElement("span");
+        pill.className = "glass-tab-pill";
+        pill.setAttribute("aria-hidden", "true");
+        bar.insertBefore(pill, bar.firstChild);
+        function place() {
+          var active = bar.querySelector('button[aria-selected="true"]');
+          if (!active || !active.offsetWidth) { pill.style.opacity = "0"; return; }
+          pill.style.width = active.offsetWidth + "px";
+          pill.style.transform = "translateX(" + active.offsetLeft + "px)";
+          pill.style.opacity = "1";
+          bar.classList.add("glass-tabs-ready");
+        }
+        function soon() { if (window.requestAnimationFrame) requestAnimationFrame(place); else place(); }
+        bar.addEventListener("click", soon);
+        window.addEventListener("resize", soon);
+        window.addEventListener("orientationchange", soon);
+        if (window.MutationObserver) {
+          new MutationObserver(soon).observe(bar, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+        }
+        if (window.ResizeObserver) new ResizeObserver(soon).observe(bar);
+        place(); setTimeout(place, 350); setTimeout(place, 1200);
       })();
     </script>
   </body>
