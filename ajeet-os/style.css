@@ -525,3 +525,247 @@ body.radio-fs .radio-video-bar{flex:none;margin-top:10px}
   .widget{transition:transform .2s ease,box-shadow .2s ease}
   .widget:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(2,8,24,.40)}
 }
+
+/* ============================================================
+   /* smoked-glass-layer v1 */
+   Smoked Optical Glass layer (2026-12-11) — graphite #1A1C20 +
+   sunshine #FCB923 identity rakhi hai. Sirf visual layer:
+   koi ID/class/save-key/logic nahi badla. Transform/opacity only.
+   backdrop-filter SIRF taskbar + topbar + modals/panels + window
+   titlebar par; baaki surfaces par solid smoked fill (phone-smooth).
+   ============================================================ */
+:root{
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --radius:24px;
+  --smoked:rgba(26,28,32,.78);
+  --smoked-sheen:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(0,0,0,.20));
+  --rim:rgba(255,255,255,.16);
+  --rim-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.38),0 18px 42px rgba(0,0,0,.46);
+}
+
+/* ---- smoked-glass surface recipe (solid fallback pehle) ---- */
+.glass{
+  background:var(--smoked);
+  background:var(--smoked-sheen),var(--smoked);
+  border:1px solid var(--rim);
+  border-radius:var(--radius);
+  box-shadow:var(--rim-shadow),0 0 0 1px rgba(252,185,35,.07);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.glass-pill{
+  background:rgba(26,28,32,.72);
+  background:var(--smoked-sheen),rgba(26,28,32,.72);
+  border:1px solid var(--rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.38);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+/* blur sirf in key surfaces par */
+#taskbar,#topbar,.login-card,#startPanel,#notifPanel,#searchResults,#riyaPanel{
+  backdrop-filter:blur(16px) saturate(1.3);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);
+}
+body.light .glass{
+  background:rgba(240,246,255,.82);
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 45%,rgba(30,90,160,.08)),rgba(240,246,255,.82);
+  border-color:rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(30,90,160,.14),0 18px 42px rgba(30,60,110,.28);
+}
+body.light .glass-pill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.7)}
+
+/* ---- bade radii + chrome ---- */
+#topbar{border-radius:26px}
+#taskbar{border-radius:28px}
+#iconPanel,#widgets .widget{border-radius:26px}
+#startPanel,#notifPanel,#riyaPanel{border-radius:28px}
+#searchResults{border-radius:20px;padding:8px}
+#socialBar{border-radius:999px}
+#radioPill{border-radius:999px}
+#wpPhoto{border-radius:34px;border-color:rgba(255,255,255,.28);
+  box-shadow:0 26px 56px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.25),0 0 0 6px rgba(255,255,255,.04)}
+
+/* ---- windows: smoked glass, rim-light, top sheen ---- */
+.win{
+  background:rgba(26,28,32,.96);
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 30%,rgba(0,0,0,.16)),linear-gradient(165deg,rgba(38,41,48,.97),rgba(20,22,27,.96));
+  border:1px solid var(--rim);
+  border-radius:26px;
+  box-shadow:var(--rim-shadow),0 0 0 1px rgba(252,185,35,.08);
+  animation:glassWinIn .48s var(--spring);
+}
+body.light .win{
+  background:rgba(242,247,255,.97);
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 35%,rgba(30,90,160,.06)),linear-gradient(165deg,rgba(244,249,255,.98),rgba(226,238,252,.97));
+  border-color:rgba(255,255,255,.7);
+}
+@keyframes glassWinIn{
+  0%{opacity:0;transform:scale(.90) translateY(16px)}
+  60%{opacity:1;transform:scale(1.018) translateY(-2px)}
+  100%{opacity:1;transform:none}
+}
+/* minimise se wapas aane par (JS .glass-restore jodta hai) */
+.win.glass-restore{animation:glassWinIn .44s var(--spring)}
+/* close/minimise ka ghost (JS banata hai, logic untouched) */
+.glass-win-ghost{
+  position:fixed;z-index:590;pointer-events:none;border-radius:26px;
+  background:var(--smoked-sheen),rgba(26,28,32,.88);
+  border:1px solid var(--rim);
+  box-shadow:var(--rim-shadow);
+  display:flex;align-items:flex-start;padding:12px 16px;
+  font-weight:700;font-size:.9rem;color:var(--txt);
+  animation:glassWinOut .34s cubic-bezier(.5,0,.75,0) forwards;
+}
+.glass-win-ghost.min{animation-name:glassWinMin}
+@keyframes glassWinOut{to{opacity:0;transform:scale(.86) translateY(10px)}}
+@keyframes glassWinMin{to{opacity:0;transform:scale(.55) translateY(46vh)}}
+.win-head{
+  background:rgba(255,255,255,.05);
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.02));
+  border-bottom:1px solid rgba(255,255,255,.10);
+  padding:11px 14px;
+  backdrop-filter:blur(10px) saturate(1.25);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);
+}
+.win.dragging .win-head{backdrop-filter:none;-webkit-backdrop-filter:none}
+.win-btns button{width:29px;height:29px;border-radius:50%;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  transition:transform .35s var(--spring),background .15s ease}
+.win-btns button:active{transform:scale(.88)}
+
+/* ---- panels / menus / search: spring entry ---- */
+@keyframes glassRise{
+  0%{opacity:0;transform:translateY(14px) scale(.965)}
+  60%{opacity:1;transform:translateY(-2px) scale(1.006)}
+  100%{opacity:1;transform:none}
+}
+#startPanel,#riyaPanel,#notifPanel{animation:glassRise .46s var(--spring)}
+#searchResults{animation:glassRise .38s var(--spring)}
+.toast{border-radius:18px;border-color:var(--rim);
+  background:rgba(26,28,32,.94);
+  background:var(--smoked-sheen),rgba(26,28,32,.94);
+  box-shadow:var(--rim-shadow);animation:glassRise .42s var(--spring)}
+.msg{border-radius:18px;animation:glassRise .36s var(--spring)}
+.msg.riya{border-bottom-left-radius:6px}
+.msg.user{border-bottom-right-radius:6px}
+#searchResults button,.sp-nav button{border-radius:13px;transition:background .15s ease,transform .3s var(--spring)}
+#searchResults button:active,.sp-nav button:active{transform:scale(.97)}
+
+/* ---- liquid tabs: topbar nav (workspace switcher) ---- */
+.tb-nav{position:relative}
+.tb-nav button{position:relative;z-index:1;border-radius:999px;
+  transition:color .2s ease,transform .35s var(--spring)}
+.tb-nav button:active{transform:scale(.94)}
+.glass-pill-indicator{
+  position:absolute;top:4px;left:0;height:calc(100% - 8px);width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(252,185,35,.35);
+  transform:translateX(0);opacity:0;pointer-events:none;z-index:0;
+  transition:transform .5s var(--spring),width .5s var(--spring),opacity .25s ease;
+}
+body.glass-pill-on .tb-nav button.active{background:transparent;color:#101215}
+body.glass-pill-on .tb-nav button:hover{background:transparent}
+/* start-menu nav par bhi naram liquid hover */
+.sp-nav button:hover{background:rgba(252,185,35,.14)}
+
+/* ---- reaction dock (taskbar icons; JS sirf hover-capable par) ---- */
+.task-pins button,#startBtn,#bellBtn{transform-origin:50% 100%}
+.task-pins button{border-radius:14px;transition:background .15s ease}
+#startBtn{border-radius:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(252,185,35,.35)}
+.chip{border-radius:999px;border-color:var(--rim);
+  background:rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.task-search{border-radius:999px;border-color:var(--rim);
+  background:rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  transition:box-shadow .25s ease,border-color .25s ease}
+.task-search:focus-within{border-color:rgba(252,185,35,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px rgba(252,185,35,.22)}
+
+/* ---- spring press har button/icon par ---- */
+.btn,.login-btn,.sp-owner-btn,.rctl,.chip,.sb-chip,.dicon,.store-item,
+.sp-quick button,.sp-socials button,.ls-ico,.calc-grid button,
+#radioNext,#radioPrev,#radioList,.riya-quick button,.br-links button,
+.fm-item .fi-act button,.social-item .fi-act button,.task-item button,
+.riya-head-btns button,#spPower,.accent{
+  transition:transform .38s var(--spring),background .15s ease,box-shadow .2s ease;
+}
+.btn:active,.login-btn:active,.sp-owner-btn:active,.rctl:active,
+.chip:active,.sb-chip:active,.store-item:active,.sp-quick button:active,
+.sp-socials button:active,.ls-ico:active,.riya-quick button:active,
+.br-links button:active{transform:scale(.96)}
+.dicon:active{transform:scale(.93)}
+.calc-grid button:active{transform:scale(.92)}
+.btn,.login-btn,.sp-owner-btn{border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(252,185,35,.28)}
+.rctl{border-radius:999px;border-color:var(--rim);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.sb-chip{border-color:var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+
+/* ---- inputs / cards andar ke ---- */
+.fld,.txt,.np-text,.riya-input input{border-radius:16px;border-color:var(--rim)}
+.fld{background:rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+  transition:border-color .25s ease,box-shadow .25s ease}
+.fld:focus-within{border-color:rgba(252,185,35,.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 3px rgba(252,185,35,.22)}
+.txt:focus,.np-text:focus,.riya-input input:focus{outline:none;
+  border-color:rgba(252,185,35,.7);box-shadow:0 0 0 3px rgba(252,185,35,.20)}
+.store-item,.fm-item,.task-item,.social-item,.pc-stats div,.switch-row,
+.notif-item,.song-row,.calc-display,.cal-grid .day,.sp-quick button,
+.sp-socials button,.media-view,.radio-video-box{
+  border-radius:18px;
+}
+.store-item,.fm-item,.task-item,.social-item,.pc-stats div,.switch-row,
+.notif-item,.song-row,.sp-quick button,.sp-socials button{
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+.song-row.playing{border-color:rgba(252,185,35,.75);background:rgba(252,185,35,.13)}
+.dicon{border-radius:18px}
+.login-error{border-radius:16px}
+.gauge-ring span{background:rgba(26,28,32,.9)}
+
+/* ---- owner login: Face-ID style (visual only) ---- */
+.login-card{border-radius:30px;padding:28px 26px 22px;animation:glassRise .52s var(--spring)}
+#lockScreen{background:radial-gradient(70% 55% at 50% 38%,rgba(252,185,35,.10),transparent 70%),rgba(10,11,14,.42)}
+.glass-faceid{position:relative;display:inline-block;margin-bottom:14px;border-radius:50%}
+.glass-faceid .login-avatar{margin-bottom:0;display:block}
+.glass-faceid::before,.glass-faceid::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+  border:2px solid transparent;
+  border-top-color:rgba(252,185,35,.85);border-right-color:rgba(252,185,35,.35);
+  opacity:.55;transform:rotate(-30deg);
+  transition:opacity .3s ease;
+}
+.glass-faceid::after{inset:-16px;border-width:1.5px;
+  border-top-color:transparent;border-bottom-color:rgba(255,255,255,.4);
+  border-left-color:rgba(255,255,255,.18);transform:rotate(140deg)}
+.login-card.scanning .glass-faceid::before{opacity:1;animation:glassScanSpin 1.15s linear infinite}
+.login-card.scanning .glass-faceid::after{opacity:1;animation:glassScanSpinR 1.7s linear infinite}
+.login-card.scanning .login-avatar{
+  box-shadow:0 0 0 4px rgba(252,185,35,.30),0 0 38px rgba(252,185,35,.45),0 8px 22px rgba(0,0,0,.4)}
+@keyframes glassScanSpin{to{transform:rotate(330deg)}}
+@keyframes glassScanSpinR{to{transform:rotate(-220deg)}}
+.login-avatar{border-color:var(--accent)}
+
+/* ---- hover lift (sirf asli hover par) ---- */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .store-item:hover,.widget:hover{transform:translateY(-2px)}
+  .sb-chip:hover,.sp-quick button:hover{transform:translateY(-1px)}
+  .dicon:hover{transform:translateY(-1px)}
+  .btn:hover,.login-btn:hover{transform:translateY(-1px)}
+  .win-btns button:hover{transform:scale(1.12)}
+  .ls-ico:hover{transform:translateY(-2px) scale(1.05)}
+}
+
+/* ---- reduced motion: spring/liquid band ---- */
+@media (prefers-reduced-motion:reduce){
+  .win,.win.glass-restore,#startPanel,#riyaPanel,#notifPanel,#searchResults,
+  .login-card,.toast,.msg{animation:none}
+  .glass-pill-indicator{transition:none}
+  .login-card.scanning .glass-faceid::before,
+  .login-card.scanning .glass-faceid::after{animation:none}
+  .glass-win-ghost{display:none}
+}
