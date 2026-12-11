@@ -200,6 +200,31 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
   #videoBtn{padding:8px 8px}
 }
 @media (prefers-reduced-motion: reduce){#emoteWheel{transition:none}}
+
+/* ---------- Character select + partner hint ---------- */
+.charPick{position:relative;z-index:3;margin:2px auto 18px}
+.charPickTitle{font-size:16px;font-weight:800;color:#ffe3ec;margin-bottom:10px;text-shadow:0 4px 22px rgba(255,94,138,.45)}
+.charRow{display:flex;gap:12px;justify-content:center}
+.charCard{width:138px;padding:14px 10px 12px;border-radius:24px;cursor:pointer;color:#fff;font-family:inherit;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .25s,border-color .25s,box-shadow .25s}
+.charCard .face{font-size:42px;display:block;line-height:1.1;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.charCard b{display:block;font-size:18px;margin-top:5px}
+.charCard small{display:block;color:rgba(255,255,255,.72);font-size:11.5px;margin-top:3px;line-height:1.35}
+.charCard.sel{background:linear-gradient(180deg,rgba(255,179,201,.92),rgba(255,94,138,.88) 58%,rgba(216,27,96,.92));border-color:rgba(255,255,255,.75);transform:translateY(-4px) scale(1.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 18px 42px rgba(255,94,138,.48)}
+.charCard:active{transform:scale(.96)}
+#partnerHint{position:absolute;left:50%;bottom:calc(154px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px) scale(.92);padding:9px 17px;border-radius:999px;font-size:calc(13.5px*var(--ui));font-weight:800;color:#ffe3ec;opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;z-index:6}
+#partnerHint.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+@media (max-width:640px){
+  .charPick{margin-bottom:14px}.charPickTitle{font-size:14px;margin-bottom:8px}
+  .charRow{gap:9px}.charCard{width:118px;padding:10px 7px 9px;border-radius:20px}
+  .charCard .face{font-size:34px}.charCard b{font-size:16px}.charCard small{font-size:10.5px}
+  #entrance .sub{margin-bottom:14px}
+  #partnerHint{bottom:calc(132px + env(safe-area-inset-bottom));font-size:12px;padding:7px 13px;max-width:94vw}
+}
+@media (max-height:700px){
+  #entrance h1{font-size:clamp(32px,9vw,52px)}
+  #entrance .sub{display:none}.charCard{padding:8px 7px}.charCard .face{font-size:30px}
+  .charPick{margin-bottom:10px}#enterBtn{padding:12px 32px}
+}
 </style>
 </head>
 <body>
@@ -215,6 +240,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <h1 id="entTitle">Love Museum</h1>
     <div class="names" id="entNames">Ajeet ❤️ Hamari Kahani</div>
     <p class="sub">Ek poora museum, sirf hamari kahani ke liye.<br>Har yaad, har pal, har woh wajah — jo tumhe khaas banati hai.</p>
+    <div class="charPick" aria-label="Character chuno">
+      <div class="charPickTitle">👩‍❤️‍👨 Tum kaun bankar ghumoge?</div>
+      <div class="charRow">
+        <button type="button" class="charCard glass sel" id="selectBoy" aria-pressed="true"><span class="face">👦</span><b>Ladka</b><small>Ladki ke saath love emote</small></button>
+        <button type="button" class="charCard glass" id="selectGirl" aria-pressed="false"><span class="face">👧</span><b>Ladki</b><small>Ladke ke saath love emote</small></button>
+      </div>
+    </div>
     <button class="gbtn gold" id="enterBtn">🚪 Andar Aao</button>
     <div class="row2">
       <button class="gbtn" id="entEditBtn">🔐 Owner Login</button>
@@ -238,6 +270,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
   <div id="roomChip" class="glass">🏛️ Entrance Hall</div>
   <div id="cross"></div>
   <div id="hint" class="glass"></div>
+  <div id="partnerHint" class="glass">💖 Paas aa gaye — 😍 Emote dabao</div>
   <canvas id="minimap" class="glass" width="128" height="264"></canvas>
   <div id="joyLbl">Chalne ke liye</div>
   <div id="joy" class="glass"><div id="joyKnob"></div></div>
@@ -337,7 +370,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
       <li>🖼️ Frame par <b>tap/click</b> = badi photo + kahani</li>
       <li>▶ <b>Tour</b> = museum apne aap ghumayega</li>
       <li>🎵 <b>Gaane</b> = Hindi love songs, player pakad kar kahin bhi ghumao, 🎵 List se order badlo</li>
-      <li>😍 <b>Emote</b> = couple ke love pose (Free Fire style wheel)</li>
+      <li>👦👧 <b>Character</b> = ladka ya ladki bankar khud museum ghumo</li>
+      <li>😍 <b>Emote</b> = partner ke paas jaakar propose, kiss, hug aur love pose</li>
       <li>⚙️ <b>Options</b> = camera angle, unchai aur button size apne hisaab se</li>
       <li>🔐 <b>Owner Login</b> = sirf owner naam, photos aur kahani badal sakta hai</li>
     </ul>
@@ -356,6 +390,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <div class="optRow"><label>👆 Dekhne ki speed</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"><span class="optVal" id="optSensVal"></span></div>
     <div class="optRow"><label>👀 Nazar (view)</label>
       <select id="optView">
+        <option value="third">Character ke peeche (third-person)</option>
         <option value="first">Apni aankhon se (first-person)</option>
         <option value="upar">Upar se (third-person)</option>
       </select></div>
@@ -465,12 +500,58 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 
 
 /* ---------- Settings (camera / UI — owner ke hisaab se) ---------- */
-const SETTINGS_DEFAULT={height:1.7,fov:68,sens:1,view:"first",ui:1,autoEmote:true,hearts:true};
+const SETTINGS_DEFAULT={height:1.7,fov:68,sens:1,view:"third",ui:1,autoEmote:true,hearts:true};
 let SETTINGS=Object.assign({},SETTINGS_DEFAULT);
 try{const sv=JSON.parse(localStorage.getItem("loveMuseum.settings.v1")||"null");
   if(sv)SETTINGS=Object.assign({},SETTINGS_DEFAULT,sv);}catch(e){}
 function saveSettings(){try{localStorage.setItem("loveMuseum.settings.v1",JSON.stringify(SETTINGS));}catch(e){}}
-function eyeY(){return SETTINGS.view==="upar"?SETTINGS.height+1.7:SETTINGS.height;}
+try{
+  if(!localStorage.getItem("loveMuseum.playable.v1")){
+    SETTINGS.view="third";
+    localStorage.setItem("loveMuseum.playable.v1","1");saveSettings();
+  }
+}catch(e){}
+function eyeY(){return SETTINGS.view==="upar"?SETTINGS.height+1.7:(SETTINGS.view==="third"?SETTINGS.height+1.25:SETTINGS.height);}
+
+/* ---------- Playable character choice ---------- */
+let playerGender="boy";
+try{
+  const savedGender=localStorage.getItem("loveMuseum.character.v1");
+  if(savedGender==="boy"||savedGender==="girl")playerGender=savedGender;
+}catch(e){}
+let playerPerson=null,partnerPerson=null,partnerNear=false;
+let playerHeading=Math.PI,partnerHeading=0,playerSpeed=0,walkPhase=0;
+let emotePartnerMode=false,emoteStart=null,camPos=null,tourLook=null,tourCamPos=null;
+const PARTNER_HOME={x:0,z:-2.8,y:0.18};
+function partnerGender(){return playerGender==="boy"?"girl":"boy";}
+function updateCharacterVisibility(){
+  if(playerPerson&&playerPerson.root)playerPerson.root.visible=SETTINGS.view!=="first";
+  const cross=$("cross");if(cross)cross.style.display=SETTINGS.view==="first"?"block":"none";
+}
+function applyCharacterChoice(save){
+  const boyBtn=$("selectBoy"),girlBtn=$("selectGirl");
+  if(boyBtn){boyBtn.classList.toggle("sel",playerGender==="boy");boyBtn.setAttribute("aria-pressed",playerGender==="boy"?"true":"false");}
+  if(girlBtn){girlBtn.classList.toggle("sel",playerGender==="girl");girlBtn.setAttribute("aria-pressed",playerGender==="girl"?"true":"false");}
+  if(save!==false){try{localStorage.setItem("loveMuseum.character.v1",playerGender);}catch(e){}}
+  if(typeof couple!=="undefined"&&couple){
+    playerPerson=playerGender==="boy"?couple.boy:couple.girl;
+    partnerPerson=playerGender==="boy"?couple.girl:couple.boy;
+    if(partnerPerson&&partnerPerson.root){
+      partnerPerson.root.position.set(PARTNER_HOME.x,PARTNER_HOME.y,PARTNER_HOME.z);
+      partnerPerson.root.rotation.y=partnerHeading;
+    }
+    if(playerPerson&&playerPerson.root&&typeof P!=="undefined"){
+      playerPerson.root.position.set(P.x,0,P.z);
+      playerPerson.root.rotation.y=playerHeading;
+    }
+  }
+  updateCharacterVisibility();
+}
+function chooseCharacter(gender){
+  if(gender!=="boy"&&gender!=="girl")return;
+  playerGender=gender;applyCharacterChoice(true);
+  toast(gender==="boy"?"👦 Ladka bankar ghumoge — ladki tumhara intezaar kar rahi hai 💖":"👧 Ladki bankar ghumogi — ladka tumhara intezaar kar raha hai 💖");
+}
 function applySettings(){
   document.documentElement.style.setProperty("--ui",SETTINGS.ui);
   if(typeof particles!=="undefined"&&particles)particles.visible=!!SETTINGS.hearts;
@@ -484,6 +565,7 @@ function applySettings(){
   lab("optFovVal",Math.round(SETTINGS.fov)+"°");
   lab("optSensVal",Number(SETTINGS.sens).toFixed(1)+"x");
   lab("optUiVal",Math.round(SETTINGS.ui*100)+"%");
+  updateCharacterVisibility();
   if(typeof resize==="function")resize();
 }
 
@@ -983,9 +1065,12 @@ function buildCouple(){
   rim.rotation.x=Math.PI/2;rim.position.y=0.18;g.add(rim);
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.34,36),cmat(0x7d1230));
   disc.rotation.x=-Math.PI/2;disc.position.y=0.185;g.add(disc);
+
   const boy=makePerson({skin:0xf2c49b,hair:0x2a1a12,top:0x1f7a8c,bottom:0x27355e,shoe:0xffffff});
   const girl=makePerson({skin:0xf7cfae,hair:0x3a1c10,top:0xff5e8a,dress:0xff8fb0,shoe:0xe83e72,girl:true,scale:0.94});
-  g.add(boy.root);g.add(girl.root);
+  scene.add(boy.root);scene.add(girl.root);
+
+  const fx=new THREE.Group();scene.add(fx);
   const ring=new THREE.Group();
   const band=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.024,10,26),
     new THREE.MeshPhongMaterial({color:0xffd98a,shininess:100,specular:0xffffff}));
@@ -993,22 +1078,24 @@ function buildCouple(){
   const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.055),
     new THREE.MeshPhongMaterial({color:0xff5e8a,shininess:100,emissive:0x881133}));
   gem.position.y=0.10;ring.add(gem);
-  ring.visible=false;g.add(ring);
+  ring.visible=false;fx.add(ring);
+
   const hCanvas=mkCanvas(64,64),hx=hCanvas.getContext("2d");
   hx.fillStyle="rgba(255,110,160,.98)";heartPath(hx,32,14,26);hx.fill();
   const hTex=tex(hCanvas),hearts=[];
   for(let i=0;i<10;i++){
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hTex,transparent:true,depthWrite:false,opacity:0.9}));
-    sp.scale.set(0.20,0.20,1);g.add(sp);
+    sp.scale.set(0.20,0.20,1);fx.add(sp);
     hearts.push({sp,ph:i/10,off:(i%3-1)*0.42});
   }
   const burst=[];
   for(let i=0;i<26;i++){
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hTex,transparent:true,depthWrite:false,opacity:0}));
-    sp.scale.set(0.16,0.16,1);sp.visible=false;g.add(sp);
+    sp.scale.set(0.16,0.16,1);sp.visible=false;fx.add(sp);
     burst.push({sp,life:0,vx:0,vy:0,vz:0});
   }
-  couple={g,boy,girl,ring,hearts,burst,stageY:0.18};
+  couple={g,fx,boy,girl,ring,hearts,burst,stageY:0.18};
+  applyCharacterChoice(false);
 }
 function heartBurst(n,spread){
   if(!couple)return;let c=0;
@@ -1022,44 +1109,131 @@ function heartBurst(n,spread){
   }
 }
 function playEmote(name){
-  if(!EMOTES[name])return;
+  if(!EMOTES[name]||!couple||!playerPerson||!partnerPerson)return;
+  if(typeof touring!=="undefined"&&touring&&typeof stopTour==="function")stopTour();
+  const pp=partnerPerson.root.position;
+  partnerNear=Math.hypot(P.x-pp.x,P.z-pp.z)<=2.5;
+  emotePartnerMode=partnerNear;
+  emoteStart={
+    player:{x:playerPerson.root.position.x,y:playerPerson.root.position.y,z:playerPerson.root.position.z,heading:playerHeading},
+    partner:{x:pp.x,y:pp.y,z:pp.z,heading:partnerHeading}
+  };
   emoteName=name;emoteT=0;emoteDur=EMOTES[name].dur;autoEmoteT=0;
-  toast(EMOTES[name].label+" ❤️");
-  if(name==="kiss")setTimeout(()=>heartBurst(16,1.6),650);
-  if(name==="heart")setTimeout(()=>heartBurst(12,2.2),800);
-  if(name==="propose")setTimeout(()=>heartBurst(14,1.8),1500);
+  toast(EMOTES[name].label+(emotePartnerMode?" — partner ke saath ❤️":" ❤️"));
+  const burstLater=(delay,n,spread)=>setTimeout(()=>{if(emoteName===name)heartBurst(n,spread);},delay);
+  if(name==="kiss")burstLater(650,16,1.6);
+  if(name==="heart")burstLater(800,12,2.2);
+  if(name==="propose")burstLater(1500,14,1.8);
+}
+function cancelEmote(){
+  if(!emoteName)return;
+  if(emotePartnerMode&&playerPerson){
+    P.x=playerPerson.root.position.x;P.z=playerPerson.root.position.z;P.vx=0;P.vz=0;
+    if(partnerPerson){
+      PARTNER_HOME.x=partnerPerson.root.position.x;
+      PARTNER_HOME.z=partnerPerson.root.position.z;
+      PARTNER_HOME.y=partnerPerson.root.position.y;
+    }
+  }
+  emoteName=null;emotePartnerMode=false;emoteStart=null;
+  if(couple)couple.ring.visible=false;
 }
 const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-function resetPerson(p,x){
-  p.root.position.set(x,couple.stageY,0);p.root.rotation.set(0,0,0);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function lerpAngle(a,b,t){
+  let d=(b-a)%(Math.PI*2);
+  if(d>Math.PI)d-=Math.PI*2;
+  if(d<-Math.PI)d+=Math.PI*2;
+  return a+d*t;
+}
+function resetPerson(p){
   p.hips.rotation.set(0,0,0);p.headG.rotation.set(0,0,0);
   p.armL.rotation.set(0,0,0.14);p.armR.rotation.set(0,0,-0.14);
   p.foreL.rotation.set(0,0,0);p.foreR.rotation.set(0,0,0);
   p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);
   if(p.dress)p.dress.scale.set(1,1,1);
 }
+function idlePose(p,t,phase,lean){
+  const sway=reduced?0:Math.sin(t*1.7+phase);
+  p.hips.rotation.z=sway*0.045;
+  p.root.position.y+=reduced?0:Math.abs(Math.sin(t*1.7+phase))*0.022;
+  p.armL.rotation.x=sway*0.16;p.armR.rotation.x=-sway*0.16;
+  p.headG.rotation.z=lean;
+}
+function walkPose(p,phase,amount){
+  const swing=Math.sin(phase)*Math.min(1,amount);
+  p.legL.rotation.x=swing*0.78;p.legR.rotation.x=-swing*0.78;
+  p.armL.rotation.x=-swing*0.68;p.armR.rotation.x=swing*0.68;
+  p.foreL.rotation.x=-0.28-Math.max(0,-swing)*0.25;
+  p.foreR.rotation.x=-0.28-Math.max(0,swing)*0.25;
+  p.hips.rotation.z=Math.sin(phase)*0.055;
+  p.hips.rotation.y=Math.sin(phase)*0.08;
+  p.headG.rotation.z=Math.sin(phase)*0.035;
+  p.root.position.y+=reduced?0:Math.abs(Math.cos(phase))*0.045;
+}
 function updateCouple(dt,t){
-  if(!couple)return;
+  if(!couple||!playerPerson||!partnerPerson)return;
   const{boy,girl}=couple;
-  resetPerson(boy,-0.42);resetPerson(girl,0.42);
-  couple.ring.visible=false;
-  /* idle: halka sway, ek dusre ki taraf jhukav */
-  const sway=reduced?0:Math.sin(t*1.7);
-  boy.hips.rotation.z=sway*0.045;girl.hips.rotation.z=-sway*0.045;
-  boy.root.position.y+=reduced?0:Math.abs(Math.sin(t*1.7))*0.022;
-  girl.root.position.y+=reduced?0:Math.abs(Math.sin(t*1.7+0.6))*0.022;
-  boy.armL.rotation.x=sway*0.16;boy.armR.rotation.x=-sway*0.16;
-  girl.armL.rotation.x=-sway*0.16;girl.armR.rotation.x=sway*0.16;
-  boy.headG.rotation.z=-0.10;girl.headG.rotation.z=0.10;
-  boy.root.rotation.y=0.14;girl.root.rotation.y=-0.14;
-  /* floating hearts */
-  for(const h of couple.hearts){
-    const ph=(t*0.14+h.ph)%1;
-    h.sp.position.set(h.off+Math.sin(t*1.3+h.ph*9)*0.16,2.0+ph*1.15,0.1);
-    h.sp.material.opacity=SETTINGS.hearts?(1-ph)*0.9:0;
-    const sc=0.15+ph*0.14;h.sp.scale.set(sc,sc,1);
+  const partnerPos=partnerPerson.root.position;
+  partnerNear=!!entered&&Math.hypot(P.x-partnerPos.x,P.z-partnerPos.z)<=2.5;
+  const ph=$("partnerHint");
+  if(ph)ph.classList.toggle("show",!!(entered&&partnerNear&&!emoteName&&!touring));
+
+  /* auto emote sirf partner ke paas hone par */
+  if(entered&&SETTINGS.autoEmote&&!emoteName&&partnerNear&&!touring){
+    autoEmoteT+=dt;
+    if(autoEmoteT>20){
+      const names=Object.keys(EMOTES);
+      playEmote(names[(Math.random()*names.length)|0]);
+    }
+  }else if(!partnerNear)autoEmoteT=0;
+
+  let p=0,e=0;
+  if(emoteName){
+    emoteT+=dt;p=emoteT/emoteDur;
+    e=ss(0,0.16,p)*ss(1,0.84,p);
   }
-  /* burst particles */
+
+  /* base positions */
+  const playerSlotX=playerGender==="boy"?-0.42:0.42;
+  const partnerSlotX=partnerGender()==="boy"?-0.42:0.42;
+  if(emoteName&&emotePartnerMode&&emoteStart){
+    const blend=ss(0,0.18,p);
+    playerPerson.root.position.set(
+      lerp(emoteStart.player.x,playerSlotX,blend),
+      lerp(emoteStart.player.y,couple.stageY,blend),
+      lerp(emoteStart.player.z,-2.8,blend));
+    playerPerson.root.rotation.y=lerpAngle(emoteStart.player.heading,0,blend);
+    partnerPerson.root.position.set(
+      lerp(emoteStart.partner.x,partnerSlotX,blend),
+      lerp(emoteStart.partner.y,couple.stageY,blend),
+      lerp(emoteStart.partner.z,-2.8,blend));
+    partnerPerson.root.rotation.y=lerpAngle(emoteStart.partner.heading,0,blend);
+  }else{
+    const onStage=Math.hypot(P.x,P.z+2.8)<1.5;
+    playerPerson.root.position.set(P.x,onStage?couple.stageY:0,P.z);
+    playerPerson.root.rotation.y=playerHeading;
+    partnerPerson.root.position.set(PARTNER_HOME.x,PARTNER_HOME.y,PARTNER_HOME.z);
+    partnerPerson.root.rotation.y=partnerHeading;
+  }
+  updateCharacterVisibility();
+
+  /* hearts / burst anchor */
+  if(emoteName&&emotePartnerMode){
+    couple.fx.position.set(0,0,-2.8);couple.fx.rotation.y=0;
+  }else if(emoteName){
+    couple.fx.position.set(playerPerson.root.position.x,0,playerPerson.root.position.z);
+    couple.fx.rotation.y=playerHeading;
+  }else{
+    couple.fx.position.set(partnerPerson.root.position.x,0,partnerPerson.root.position.z);
+    couple.fx.rotation.y=0;
+  }
+  for(const h of couple.hearts){
+    const ph2=(t*0.14+h.ph)%1;
+    h.sp.position.set(h.off+Math.sin(t*1.3+h.ph*9)*0.16,2.0+ph2*1.15,0.1);
+    h.sp.material.opacity=SETTINGS.hearts?(1-ph2)*0.9:0;
+    const sc=0.15+ph2*0.14;h.sp.scale.set(sc,sc,1);
+  }
   for(const b of couple.burst){
     if(b.life<=0)continue;
     b.life-=dt;
@@ -1068,20 +1242,77 @@ function updateCouple(dt,t){
     b.sp.material.opacity=Math.max(0,Math.min(0.95,b.life));
     if(b.life<=0)b.sp.visible=false;
   }
-  /* auto emote */
-  if(entered&&SETTINGS.autoEmote&&!emoteName){
-    autoEmoteT+=dt;
-    if(autoEmoteT>20){
-      const names=Object.keys(EMOTES);
-      playEmote(names[(Math.random()*names.length)|0]);
-    }
+
+  resetPerson(boy);resetPerson(girl);
+  couple.ring.visible=false;
+
+  if(!emoteName){
+    idlePose(partnerPerson,t,0.6,partnerGender()==="boy"?-0.10:0.10);
+    if((entered||touring)&&playerSpeed>0.35)walkPose(playerPerson,walkPhase,playerSpeed/3.3);
+    else idlePose(playerPerson,t,0,playerGender==="boy"?-0.06:0.06);
+    return;
   }
-  if(!emoteName)return;
-  emoteT+=dt;
-  const p=emoteT/emoteDur;
-  if(p>=1){emoteName=null;return;}
-  const e=ss(0,0.16,p)*ss(1,0.84,p); /* envelope in/out */
+  if(p>=1){
+    if(emotePartnerMode){
+      P.x=playerSlotX;P.z=-2.8;P.vx=0;P.vz=0;playerHeading=0;
+      PARTNER_HOME.x=partnerSlotX;PARTNER_HOME.z=-2.8;PARTNER_HOME.y=couple.stageY;
+    }
+    emoteName=null;emotePartnerMode=false;emoteStart=null;
+    idlePose(partnerPerson,t,0.6,0);
+    idlePose(playerPerson,t,0,0);
+    return;
+  }
+
   const osc=Math.sin(t*7),bounce=Math.abs(Math.sin(t*6));
+  if(!emotePartnerMode){
+    /* solo emote: sirf player character, partner stage se dekhta hai */
+    idlePose(partnerPerson,t,0.6,partnerGender()==="boy"?-0.10:0.10);
+    const pp=playerPerson;
+    if(emoteName==="heart"){
+      pp.armL.rotation.z=(-2.45)*e+0.14;pp.armR.rotation.z=(2.45)*e-0.14;
+      pp.foreL.rotation.z=0.95*e;pp.foreR.rotation.z=-0.95*e;
+      pp.root.position.y+=bounce*0.05*e;pp.headG.rotation.z=0.16*e;
+    }else if(emoteName==="hug"){
+      pp.armL.rotation.x=-1.05*e;pp.armR.rotation.x=-1.05*e;
+      pp.armL.rotation.z=0.85*e;pp.armR.rotation.z=-0.85*e;
+      pp.foreL.rotation.z=1.05*e;pp.foreR.rotation.z=-1.05*e;
+      pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
+      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
+    }else if(emoteName==="dance"){
+      pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*4;
+      pp.root.position.y+=bounce*0.11*e;pp.hips.rotation.z=osc*0.22*e;
+      pp.armL.rotation.z=(-0.4-1.9*Math.max(0,osc))*e;
+      pp.armR.rotation.z=(0.4+1.9*Math.max(0,-osc))*e;
+      pp.foreL.rotation.x=-0.6*e;pp.foreR.rotation.x=-0.6*e;
+      pp.legL.rotation.x=Math.max(0,osc)*0.55*e;
+      pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
+      pp.headG.rotation.z=osc*0.18*e;
+    }else if(emoteName==="kiss"){
+      const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
+      pp.armR.rotation.x=-2.15*ph2;pp.foreR.rotation.x=-0.5*ph2;
+      pp.armL.rotation.z=(-0.9)*e;pp.headG.rotation.z=0.24*e;
+      pp.headG.rotation.x=-0.12*e;pp.hips.rotation.x=0.16*e;
+      pp.root.position.y+=bounce*0.04*e;
+    }else if(emoteName==="propose"){
+      pp.root.position.y-=0.40*e;
+      pp.legL.rotation.x=-1.45*e;pp.legR.rotation.x=0.55*e;
+      pp.hips.rotation.x=0.18*e;pp.headG.rotation.x=-0.28*e;
+      pp.armL.rotation.x=-1.15*e;pp.armR.rotation.x=-1.15*e;
+      pp.foreL.rotation.x=-0.35*e;pp.foreR.rotation.x=-0.35*e;
+      couple.ring.visible=e>0.25;
+      couple.ring.position.set(0,1.02,0.48);
+      couple.ring.rotation.y=t*1.5;
+    }else if(emoteName==="twirl"){
+      pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*6;
+      pp.armL.rotation.z=(-1.55)*e;pp.armR.rotation.z=(1.55)*e;
+      pp.root.position.y+=bounce*0.06*e;
+      if(pp.dress)pp.dress.scale.set(1+0.38*e,1,1+0.38*e);
+      pp.headG.rotation.z=0.18*e;
+    }
+    return;
+  }
+
+  /* partner emote: dono saath, stage par side-by-side */
   const both=fn=>{fn(boy,-1);fn(girl,1);};
   if(emoteName==="heart"){
     both((pp,side)=>{
@@ -1091,7 +1322,7 @@ function updateCouple(dt,t){
       pp.headG.rotation.z=side*0.16*e;
     });
   }else if(emoteName==="hug"){
-    boy.root.position.x=-0.42+0.15*e;girl.root.position.x=0.42-0.15*e;
+    boy.root.position.x+=0.15*e;girl.root.position.x-=0.15*e;
     boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
     both(pp=>{
       pp.armL.rotation.x=-1.30*e;pp.armR.rotation.x=-1.30*e;
@@ -1114,6 +1345,8 @@ function updateCouple(dt,t){
       pp.headG.rotation.z=osc*0.18*e;
     });
   }else if(emoteName==="kiss"){
+    boy.root.position.x+=0.10*e;girl.root.position.x-=0.10*e;
+    boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
     both((pp,side)=>{
       const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
       pp.armR.rotation.x=-2.15*ph2;pp.foreR.rotation.x=-0.5*ph2;
@@ -1123,14 +1356,14 @@ function updateCouple(dt,t){
       pp.root.position.y+=bounce*0.04*e;
     });
   }else if(emoteName==="propose"){
-    boy.root.position.x=-0.42-0.10*e;
-    boy.root.position.y=couple.stageY-0.40*e;
+    boy.root.position.x-=0.10*e;
+    boy.root.position.y-=0.40*e;
     boy.root.rotation.y=0.85*e;
     boy.legL.rotation.x=-1.45*e;boy.legR.rotation.x=0.55*e;
     boy.hips.rotation.x=0.18*e;boy.headG.rotation.x=-0.28*e;
     boy.armL.rotation.x=-1.15*e;boy.armR.rotation.x=-1.15*e;
     boy.foreL.rotation.x=-0.35*e;boy.foreR.rotation.x=-0.35*e;
-    girl.root.position.x=0.42+0.06*e;
+    girl.root.position.x+=0.06*e;
     girl.armL.rotation.z=(-1.85)*e;girl.armR.rotation.z=(1.85)*e;
     girl.foreL.rotation.x=-2.35*e;girl.foreR.rotation.x=-2.35*e;
     girl.headG.rotation.z=0.20*e;girl.headG.rotation.x=0.14*e;
@@ -1153,89 +1386,153 @@ function updateCouple(dt,t){
 }
 
 /* ---------- Love songs player (YouTube, AJEET OS radio jaisa) ---------- */
+/* Sirf Hindi love songs — koi English/Punjabi/other-language track nahi */
 const SONGS=[
-  {t:"Tum Hi Ho",a:"Arijit Singh • Aashiqui 2",id:"Umqb9KENgmk"},
-  {t:"Kesariya",a:"Arijit Singh • Brahmastra",id:"BddP6PYo2gs"},
-  {t:"Raataan Lambiyan",a:"Jubin Nautiyal • Shershaah",id:"GLGuLXKT9Ng"},
-  {t:"Apna Bana Le",a:"Arijit Singh • Bhediya",id:"ElZfdU54Cp8"},
-  {t:"Saiyaara",a:"Faheem Abdullah • Saiyaara",id:"BSJa1UytM8w"},
-  {t:"Tere Vaaste",a:"Varun Jain • Zara Hatke Zara Bachke",id:"g5WZLO8BAC8"},
-  {t:"Heeriye",a:"Jasleen Royal & Arijit Singh",id:"RLzC55ai0eo"},
-  {t:"Pehle Bhi Main",a:"Vishal Mishra • Animal",id:"iAIBF2ngbWY"},
-  {t:"Lag Ja Gale",a:"Lata Mangeshkar • Woh Kaun Thi",id:"ZtpjCx7bJgw"},
-  {t:"Tujhe Dekha To Yeh Jana Sanam",a:"Kumar Sanu & Lata • DDLJ",id:"H0_dJqZLugE"},
-  {t:"Pehla Nasha",a:"Udit Narayan & Sadhana Sargam",id:"ZYotlBxpM3Q"},
-  {t:"Chura Liya Hai Tumne",a:"Asha Bhosle & Mohammed Rafi",id:"0vTmfTTGJZA"}
+  {t:"Tum Hi Ho",h:"तुम ही हो",a:"Arijit Singh • Aashiqui 2",id:"Umqb9KENgmk"},
+  {t:"Kesariya",h:"केसरिया",a:"Arijit Singh • Brahmastra",id:"BddP6PYo2gs"},
+  {t:"Tum Kya Mile",h:"तुम क्या मिले",a:"Arijit Singh & Shreya Ghoshal • Rocky Aur Rani",id:"hacByYwJ_a4"},
+  {t:"Apna Bana Le",h:"अपना बना ले",a:"Arijit Singh • Bhediya",id:"ElZfdU54Cp8"},
+  {t:"Saiyaara",h:"सैयारा",a:"Faheem Abdullah • Saiyaara",id:"BSJa1UytM8w"},
+  {t:"Tere Vaaste",h:"तेरे वास्ते",a:"Varun Jain • Zara Hatke Zara Bachke",id:"g5WZLO8BAC8"},
+  {t:"Maan Meri Jaan",h:"मान मेरी जान",a:"King",id:"VuG7ge_8I2Y"},
+  {t:"Pehle Bhi Main",h:"पहले भी मैं",a:"Vishal Mishra • Animal",id:"iAIBF2ngbWY"},
+  {t:"Lag Ja Gale",h:"लग जा गले",a:"Lata Mangeshkar • Woh Kaun Thi",id:"ZtpjCx7bJgw"},
+  {t:"Tujhe Dekha To Yeh Jana Sanam",h:"तुझे देखा तो ये जाना सनम",a:"Kumar Sanu & Lata • DDLJ",id:"H0_dJqZLugE"},
+  {t:"Pehla Nasha",h:"पहला नशा",a:"Udit Narayan & Sadhana Sargam",id:"ZYotlBxpM3Q"},
+  {t:"Chura Liya Hai Tumne",h:"चुरा लिया है तुमने",a:"Asha Bhosle & Mohammed Rafi",id:"0vTmfTTGJZA"}
 ];
-
 const ORIGINAL_SONGS=SONGS.slice();
 const EXTRA_SONGS=[
-  {t:"Sahiba",a:"Aditya Rikhari",id:"n2dVFdqMYGA"},
-  {t:"Jo Tum Mere Ho",a:"Anuv Jain",id:"ilNt2bikxDI"},
-  {t:"Ve Haaniyaan",a:"Avvy Sra",id:"E_SbwSe15y0"},
-  {t:"Raanjhan",a:"Sachet-Parampara • Do Patti",id:"lBvbNxiVmZA"},
-  {t:"O Maahi",a:"Arijit Singh • Dunki",id:"Etkd-07gnxM"},
-  {t:"Chaleya",a:"Arijit Singh • Jawan",id:"VAdGW7QDJiU"},
-  {t:"Husn",a:"Anuv Jain",id:"gJLVTKhTnog"},
-  {t:"Pal Pal Dil Ke Paas",a:"Kishore Kumar • Blackmail",id:"RNLpGbjuhnw"}
+  {t:"Sahiba",h:"साहिबा",a:"Aditya Rikhari",id:"n2dVFdqMYGA"},
+  {t:"Jo Tum Mere Ho",h:"जो तुम मेरे हो",a:"Anuv Jain",id:"ilNt2bikxDI"},
+  {t:"Phir Aur Kya Chahiye",h:"फिर और क्या चाहिए",a:"Arijit Singh • Zara Hatke Zara Bachke",id:"PR_mFnjFidk"},
+  {t:"Raanjhan",h:"रांझन",a:"Sachet-Parampara • Do Patti",id:"lBvbNxiVmZA"},
+  {t:"O Maahi",h:"ओ माही",a:"Arijit Singh • Dunki",id:"Etkd-07gnxM"},
+  {t:"Chaleya",h:"चलेया",a:"Arijit Singh • Jawan",id:"VAdGW7QDJiU"},
+  {t:"Husn",h:"हुस्न",a:"Anuv Jain",id:"gJLVTKhTnog"},
+  {t:"Pal Pal Dil Ke Paas",h:"पल पल दिल के पास",a:"Kishore Kumar • Blackmail",id:"RNLpGbjuhnw"}
 ];
+const HINDI_CATALOG=SONGS.concat(EXTRA_SONGS);
 let playlist=ORIGINAL_SONGS.slice();
 try{
   const savedPl=JSON.parse(localStorage.getItem("loveMuseum.playlist.v1")||"null");
-  if(Array.isArray(savedPl)&&savedPl.length&&savedPl.every(x=>x&&x.id&&x.t))playlist=savedPl;
+  if(Array.isArray(savedPl)&&savedPl.length){
+    const seen=new Set(),clean=[];
+    savedPl.forEach(x=>{
+      const song=HINDI_CATALOG.find(y=>y.id===(x&&x.id));
+      if(song&&!seen.has(song.id)){seen.add(song.id);clean.push(song);}
+    });
+    if(clean.length)playlist=clean;
+  }
 }catch(e){}
 function savePlaylist(){try{localStorage.setItem("loveMuseum.playlist.v1",JSON.stringify(playlist));}catch(e){}}
-function updateSongMeta(){
+function songLabel(song){return song.t+" • "+(song.h||song.t);}
+let ytPlayer=null,ytReady=false,ytLoading=false,songIdx=0,wantPlay=false,playerShown=false;
+let ytState="idle",ytErrorCount=0,ytLoadTimer=null;
+function updateSongMeta(statusText){
   if(!playlist.length)return;
   const cur=playlist[Math.min(songIdx,playlist.length-1)];
-  $("songTitle").textContent="❤️ "+cur.t;
-  $("songSub").textContent=cur.a||"";
+  const title=$("songTitle"),sub=$("songSub");
+  if(title)title.textContent="❤️ "+songLabel(cur);
+  if(sub)sub.textContent=statusText||("🇮🇳 Hindi • "+(cur.a||""));
 }
-let ytPlayer=null,ytReady=false,ytLoading=false,songIdx=0,wantPlay=false,playerShown=false;
+function setPlayingUI(playing){
+  const player=$("player"),btn=$("playBtn");
+  if(player)player.classList.toggle("playing",!!playing);
+  if(btn)btn.textContent=playing?"⏸":"▶";
+}
+function createYTPlayer(){
+  if(ytPlayer||!window.YT||!YT.Player)return;
+  try{
+    ytPlayer=new YT.Player("ytPlayer",{
+      width:"100%",height:"100%",videoId:playlist[songIdx].id,
+      playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,modestbranding:1},
+      events:{
+        onReady:()=>{
+          ytReady=true;ytLoading=false;ytState="ready";
+          if(ytLoadTimer)clearTimeout(ytLoadTimer);
+          updateSongMeta();
+          if(wantPlay)playSong(songIdx);
+        },
+        onStateChange:e=>{
+          const S=YT.PlayerState||{};
+          if(e.data===S.ENDED||e.data===0){
+            ytState="ended";setPlayingUI(false);
+            if(playlist.length)playSong((songIdx+1)%playlist.length);
+          }else if(e.data===S.PLAYING||e.data===1){
+            ytState="playing";ytErrorCount=0;wantPlay=true;
+            setPlayingUI(true);updateSongMeta();
+          }else if(e.data===S.PAUSED||e.data===2){
+            ytState="paused";wantPlay=false;setPlayingUI(false);updateSongMeta();
+          }else if(e.data===S.BUFFERING||e.data===3){
+            ytState="buffering";updateSongMeta("⏳ Hindi gaana load ho raha hai…");
+          }else if(e.data===S.CUED||e.data===5){
+            ytState="cued";
+            if(wantPlay&&ytPlayer&&ytPlayer.playVideo)ytPlayer.playVideo();
+          }
+        },
+        onError:()=>{
+          ytState="error";ytErrorCount++;setPlayingUI(false);
+          if(wantPlay&&ytErrorCount<playlist.length){
+            updateSongMeta("⏭ Ye gaana nahi chala — agla Hindi gaana…");
+            setTimeout(()=>{if(wantPlay)playSong(songIdx+1);},650);
+          }else{
+            wantPlay=false;
+            updateSongMeta("⚠️ Gaane nahi chale — ▶ dabakar phir try karo");
+          }
+        }
+      }});
+  }catch(err){
+    ytLoading=false;ytState="error";
+    updateSongMeta("⚠️ Gaane load nahi hue — ▶ dabakar phir try karo");
+  }
+}
 function loadYT(){
-  if(ytReady||ytLoading)return;ytLoading=true;
-  const to=setTimeout(()=>{if(!ytReady){ytLoading=false;
-    $("songSub").textContent="gaane load nahi hue — museum chal raha hai ❤️";}},9000);
-  window.onYouTubeIframeAPIReady=()=>{
-    try{
-      ytPlayer=new YT.Player("ytPlayer",{
-        width:"100%",height:"100%",videoId:playlist[songIdx].id,
-        playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,modestbranding:1},
-        events:{
-          onReady:()=>{ytReady=true;ytLoading=false;clearTimeout(to);
-            if(wantPlay)playSong(songIdx);},
-          onStateChange:e=>{
-            if(e.data===YT.PlayerState.ENDED)playSong((songIdx+1)%playlist.length);
-            if(e.data===YT.PlayerState.PLAYING){$("player").classList.add("playing");$("playBtn").textContent="⏸";}
-            if(e.data===YT.PlayerState.PAUSED){$("player").classList.remove("playing");$("playBtn").textContent="▶";}
-          },
-          onError:()=>{ /* embed blocked wala gaana skip */
-            setTimeout(()=>{if(wantPlay)playSong((songIdx+1)%playlist.length);},600); }
-        }});
-    }catch(err){ytLoading=false;}
-  };
+  if(ytReady&&ytPlayer)return;
+  if(window.YT&&YT.Player){createYTPlayer();return;}
+  if(ytLoading)return;
+  ytLoading=true;ytState="loading";
+  updateSongMeta("⏳ Hindi gaane online load ho rahe hain…");
+  if(ytLoadTimer)clearTimeout(ytLoadTimer);
+  ytLoadTimer=setTimeout(()=>{
+    if(!ytReady){
+      ytLoading=false;ytState="error";setPlayingUI(false);
+      updateSongMeta("⚠️ Gaane load nahi hue — ▶ dabakar phir try karo");
+    }
+  },12000);
+  window.onYouTubeIframeAPIReady=()=>createYTPlayer();
   const s=document.createElement("script");
   s.src="https://www.youtube.com/iframe_api";
-  s.onerror=()=>{ytLoading=false;clearTimeout(to);
-    $("songSub").textContent="gaane load nahi hue — museum chal raha hai ❤️";};
+  s.onerror=()=>{
+    ytLoading=false;ytState="error";setPlayingUI(false);
+    if(ytLoadTimer)clearTimeout(ytLoadTimer);
+    updateSongMeta("⚠️ Gaane load nahi hue — ▶ dabakar phir try karo");
+  };
   document.head.appendChild(s);
 }
 function playSong(i){
   if(!playlist.length)return;
   songIdx=((i%playlist.length)+playlist.length)%playlist.length;
-  $("songTitle").textContent="❤️ "+playlist[songIdx].t;
-  $("songSub").textContent=playlist[songIdx].a;
-  wantPlay=true;
-  if(ytReady&&ytPlayer&&ytPlayer.loadVideoById)ytPlayer.loadVideoById(playlist[songIdx].id);
-  else loadYT();
+  wantPlay=true;showPlayer(true);updateSongMeta();
+  if(ytReady&&ytPlayer&&ytPlayer.loadVideoById){
+    ytState="buffering";
+    updateSongMeta("⏳ Hindi gaana load ho raha hai…");
+    ytPlayer.loadVideoById(playlist[songIdx].id);
+    if(ytPlayer.playVideo)ytPlayer.playVideo();
+  }else loadYT();
 }
 function togglePlay(){
   showPlayer(true);
   if(ytReady&&ytPlayer&&ytPlayer.getPlayerState){
     const st=ytPlayer.getPlayerState();
-    if(st===1){ytPlayer.pauseVideo();wantPlay=false;}
-    else{ytPlayer.playVideo();wantPlay=true;}
-  }else playSong(songIdx);
+    if(st===1){ytPlayer.pauseVideo();wantPlay=false;setPlayingUI(false);}
+    else if(st===2||st===5){wantPlay=true;ytPlayer.playVideo();}
+    else playSong(songIdx);
+  }else{
+    wantPlay=true;
+    if(ytState==="error"){ytLoading=false;ytErrorCount=0;}
+    playSong(songIdx);
+  }
 }
 function showPlayer(on){
   playerShown=on;
@@ -1252,9 +1549,9 @@ on("videoBtn","click",()=>{
   if(on&&!wantPlay)playSong(songIdx);
 });
 on("musicBtn","click",()=>{
-  if(playerShown&&wantPlay){ /* dusri baar dabane par band */
+  if(playerShown&&wantPlay){
     if(ytReady&&ytPlayer&&ytPlayer.pauseVideo)ytPlayer.pauseVideo();
-    wantPlay=false;showPlayer(false);
+    wantPlay=false;setPlayingUI(false);showPlayer(false);
   }else{showPlayer(true);playSong(songIdx);}
 });
 
@@ -1386,7 +1683,8 @@ $("zoomOverlay").addEventListener("click",e=>{if(e.target.id==="zoomOverlay")clo
 /* ---------- Auto tour ---------- */
 let tourPath=[];
 function buildTour(){
-  tourPath=[{x:0,z:3.6,look:new THREE.Vector3(0,2.6,-20),wait:0.6}];
+  tourPath=[{x:0,z:3.6,look:new THREE.Vector3(0,2.6,-20),wait:0.6},
+    {x:-2.7,z:-1.0,look:new THREE.Vector3(0,1.5,-2.8),wait:1.2}];
   FRAME_DEFS.forEach(def=>{
     const fx=def.side*6.8;
     tourPath.push({x:def.side*3.1,z:def.z+0.4,
@@ -1399,7 +1697,8 @@ const _dummy=new THREE.Object3D(),_q0=new THREE.Quaternion(),_q1=new THREE.Quate
 let tourFrom=null;
 function startTour(){
   if(!entered)enterMuseum(false);
-  buildTour();touring=true;tourSeg=0;tourT=0;tourWait=0;
+  cancelEmote();
+  buildTour();touring=true;tourSeg=0;tourT=0;tourWait=0;camPos=null;
   tourFrom={x:P.x,z:P.z};camera.getWorldQuaternion(_q0);
   $("tourBtn").classList.add("on");$("tourBtn").textContent="⏸ Tour";
   $("tourBar").classList.add("show");
@@ -1409,22 +1708,43 @@ function stopTour(){
   if(!touring)return;touring=false;
   $("tourBtn").classList.remove("on");$("tourBtn").textContent="▶ Tour";
   $("tourBar").classList.remove("show");
-  /* sync yaw/pitch from camera */
-  P.yaw=camera.rotation.y;P.pitch=camera.rotation.x;
+  /* sync yaw/pitch from character/camera */
+  if(SETTINGS.view==="first"){P.yaw=camera.rotation.y;P.pitch=camera.rotation.x;}
+  else{P.yaw=Math.atan2(-Math.sin(playerHeading),-Math.cos(playerHeading));P.pitch=0;}
+  playerSpeed=0;
 }
 $("tourBtn").onclick=()=>touring?stopTour():startTour();
 $("tourBar").onclick=stopTour;
 function updateTour(dt){
   const target=tourPath[tourSeg];
   if(!target){stopTour();toast("🏛️ Tour pura! Ab khud ghumo ❤️");return;}
-  if(tourWait>0){tourWait-=dt;return;}
+  tourLook=target.look;
+  if(tourWait>0){
+    tourWait-=dt;playerSpeed=0;
+    const bx=Math.sin(playerHeading),bz=Math.cos(playerHeading);
+    tourCamPos={x:P.x-bx*4.2,y:eyeY()+1.15,z:P.z-bz*4.2};
+    return;
+  }
   const dx=target.x-tourFrom.x,dz=target.z-tourFrom.z;
   const dist=Math.hypot(dx,dz),dur=Math.max(1.1,dist/1.7);
+  const prevX=P.x,prevZ=P.z;
   tourT+=dt/dur;
   const t=Math.min(1,tourT),e=t*t*(3-2*t);
   P.x=tourFrom.x+dx*e;P.z=tourFrom.z+dz*e;
-  _dummy.position.set(P.x,eyeY(),P.z);_dummy.lookAt(target.look);
-  camera.quaternion.slerpQuaternions(_q0,_dummy.quaternion,Math.min(1,e*1.15));
+  const moved=Math.hypot(P.x-prevX,P.z-prevZ);
+  playerSpeed=dt>0?moved/dt:0;
+  if(dist>0.05){
+    const targetHeading=Math.atan2(dx,dz);
+    playerHeading=lerpAngle(playerHeading,targetHeading,Math.min(1,dt*5));
+  }
+  if(playerSpeed>0.1)walkPhase+=dt*playerSpeed*3.4;
+  const dirx=dist>0.05?dx/dist:Math.sin(playerHeading);
+  const dirz=dist>0.05?dz/dist:Math.cos(playerHeading);
+  tourCamPos={
+    x:Math.max(-6.3,Math.min(6.3,P.x-dirx*4.2)),
+    y:eyeY()+1.15,
+    z:Math.max(-61,Math.min(6.1,P.z-dirz*4.2))
+  };
   if(t>=1){
     tourWait=target.wait;tourSeg++;tourT=0;
     tourFrom={x:P.x,z:P.z};camera.getWorldQuaternion(_q0);
@@ -1534,7 +1854,7 @@ function enterMuseum(withMusic){
   $("hud").classList.add("show");
   if(isTouch){$("joy").classList.add("show");$("joyLbl").classList.add("show");}
   if(withMusic!==false){try{showPlayer(true);playSong(songIdx);}catch(e){}}
-  toast(isTouch?"📱 Left button se chalo, drag karke dekho":"💻 WASD se chalo, mouse drag karke dekho");
+  toast(isTouch?"📱 Left button se character chalao, drag karke dekho":"💻 WASD se character chalao, mouse drag karke dekho");
 }
 on("enterBtn","click",()=>enterMuseum(true));
 on("enterBtn","touchend",e=>{e.preventDefault();enterMuseum(true);});
@@ -1556,9 +1876,14 @@ function drawMinimap(){
     x.beginPath();x.arc(mx(def.side*6.8),mz(def.z),4,0,7);x.fill();
   });
   x.fillStyle="#ff5e8a";x.beginPath();x.arc(mx(0),mz(-60),7,0,7);x.fill();
+  if(partnerPerson){
+    x.fillStyle="#ffd3e0";x.beginPath();
+    x.arc(mx(partnerPerson.root.position.x),mz(partnerPerson.root.position.z),5,0,7);x.fill();
+    x.strokeStyle="#ff5e8a";x.lineWidth=2;x.stroke();
+  }
   const px=mx(P.x),py=mz(P.z);
   x.strokeStyle="#fff";x.lineWidth=3;x.beginPath();x.moveTo(px,py);
-  x.lineTo(px-Math.sin(P.yaw)*16,py-Math.cos(P.yaw)*16);x.stroke();
+  x.lineTo(px+Math.sin(playerHeading)*16,py-Math.cos(playerHeading)*16);x.stroke();
   x.fillStyle="#fff";x.beginPath();x.arc(px,py,6,0,7);x.fill();
   x.fillStyle="#e8b45a";x.beginPath();x.arc(px,py,3,0,7);x.fill();
 }
@@ -1567,6 +1892,33 @@ function roomChip(){
   let name=SECTIONS[0].name;
   for(const s of SECTIONS)if(P.z<=s.z)name=s.name;
   if(name!==lastRoom){lastRoom=name;$("roomChip").textContent=name;}
+}
+
+function updateFollowCamera(dt){
+  updateCharacterVisibility();
+  if(SETTINGS.view==="first"){
+    camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(P.bob)*0.035),P.z);
+    camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
+    camPos=null;
+    return;
+  }
+  const dist=SETTINGS.view==="upar"?5.4:4.3;
+  const horiz=dist*Math.cos(P.pitch*0.55);
+  const desired={
+    x:Math.max(-6.35,Math.min(6.35,P.x+Math.sin(P.yaw)*horiz)),
+    y:Math.max(0.65,Math.min(6.25,(SETTINGS.view==="upar"?SETTINGS.height+2.7:SETTINGS.height+1.35)-P.pitch*1.25)),
+    z:Math.max(-61.2,Math.min(6.15,P.z+Math.cos(P.yaw)*horiz))
+  };
+  if(!camPos)camPos={x:desired.x,y:desired.y,z:desired.z};
+  const k=1-Math.exp(-dt*7);
+  camPos.x+=(desired.x-camPos.x)*k;
+  camPos.y+=(desired.y-camPos.y)*k;
+  camPos.z+=(desired.z-camPos.z)*k;
+  camera.position.set(camPos.x,camPos.y,camPos.z);
+  camera.lookAt(
+    P.x-Math.sin(P.yaw)*1.35,
+    1.35+P.pitch*1.1,
+    P.z-Math.cos(P.yaw)*1.35);
 }
 
 /* ---------- Main loop ---------- */
@@ -1595,27 +1947,50 @@ function animate(){
     ix+=joyVec.x;iz-=joyVec.y;
     const len=Math.hypot(ix,iz);
     if(len>1){ix/=len;iz/=len;}
+    if(len>0.25&&emoteName)cancelEmote();
     const speed=(keys["shift"]?5.6:3.3);
     const sin=Math.sin(P.yaw),cos=Math.cos(P.yaw);
     const wx=(-sin*iz+cos*ix)*speed, wz=(-cos*iz-sin*ix)*speed;
-    const k=1-Math.pow(0.0001,dt); /* smooth damping */
+    const k=1-Math.pow(0.0001,dt);
     P.vx+=(wx-P.vx)*k;P.vz+=(wz-P.vz)*k;
+    const prevX=P.x,prevZ=P.z;
     P.x=Math.max(-5.35,Math.min(5.35,P.x+P.vx*dt));
     P.z=Math.max(-59.2,Math.min(5.2,P.z+P.vz*dt));
-    const moving=Math.hypot(P.vx,P.vz);
-    if(!reduced&&moving>0.4)P.bob+=dt*moving*2.4;
-    if(SETTINGS.view==="upar"){
-      const bx=Math.max(-5.7,Math.min(5.7,P.x+Math.sin(P.yaw)*3.4));
-      const bz=Math.max(-60.5,Math.min(5.7,P.z+Math.cos(P.yaw)*3.4));
-      camera.position.set(bx,eyeY(),bz);
-      camera.lookAt(P.x-Math.sin(P.yaw)*2.2,1.35,P.z-Math.cos(P.yaw)*2.2);
-    }else{
-      camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(P.bob)*0.035),P.z);
-      camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
+    /* stage ke andar ghusne se roko (emote ke baad stage par khade reh sakte ho) */
+    const stageR=1.78,prevStageD=Math.hypot(prevX,prevZ+2.8),stageD=Math.hypot(P.x,P.z+2.8);
+    if(prevStageD>=stageR&&stageD<stageR&&stageD>0.001){
+      P.x*=stageR/stageD;P.z=-2.8+(P.z+2.8)*stageR/stageD;
     }
+    /* partner ke andar se mat guzro */
+    if(partnerPerson&&!emotePartnerMode){
+      const px=partnerPerson.root.position.x,pz=partnerPerson.root.position.z;
+      const dx=P.x-px,dz=P.z-pz,d=Math.hypot(dx,dz),minD=0.62;
+      if(d<minD&&d>0.001){P.x=px+dx/d*minD;P.z=pz+dz/d*minD;}
+    }
+    playerSpeed=Math.hypot(P.vx,P.vz);
+    if(playerSpeed>0.35){
+      const targetHeading=Math.atan2(P.vx,P.vz);
+      playerHeading=lerpAngle(playerHeading,targetHeading,Math.min(1,dt*10));
+      walkPhase+=dt*playerSpeed*3.4;
+      if(!reduced)P.bob+=dt*playerSpeed*2.4;
+    }
+    updateFollowCamera(dt);
   }else if(touring){
     updateTour(dt);
-    camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(t*1.6)*0.02),P.z);
+    updateCharacterVisibility();
+    if(SETTINGS.view==="first"){
+      camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(t*1.6)*0.02),P.z);
+      if(tourLook)camera.lookAt(tourLook);
+      camPos=null;
+    }else if(tourCamPos&&tourLook){
+      if(!camPos)camPos={x:tourCamPos.x,y:tourCamPos.y,z:tourCamPos.z};
+      const k=1-Math.exp(-dt*4.5);
+      camPos.x+=(tourCamPos.x-camPos.x)*k;
+      camPos.y+=(tourCamPos.y-camPos.y)*k;
+      camPos.z+=(tourCamPos.z-camPos.z)*k;
+      camera.position.set(camPos.x,camPos.y,camPos.z);
+      camera.lookAt(tourLook.x,Math.max(1.35,tourLook.y-0.35),tourLook.z);
+    }
     P.yaw=camera.rotation.y;P.pitch=camera.rotation.x;
   }else{
     /* entrance backdrop: slow drift */
@@ -1747,8 +2122,8 @@ function plRow(song,i,extra){
   const row=document.createElement("div");
   row.className="plRow"+(!extra&&i===songIdx?" now":"");
   const pt=document.createElement("div");pt.className="pt";
-  const b=document.createElement("b");b.textContent=(extra?"":"❤️ ")+song.t;
-  const sp=document.createElement("span");sp.textContent=song.a||"";
+  const b=document.createElement("b");b.textContent=(extra?"":"❤️ ")+songLabel(song);
+  const sp=document.createElement("span");sp.textContent="🇮🇳 Hindi • "+(song.a||"");
   pt.appendChild(b);pt.appendChild(sp);row.appendChild(pt);
   const mk=(txt,act,title)=>{
     const btn=document.createElement("button");
@@ -1778,7 +2153,7 @@ function renderPlaylist(){
 function plAction(act,i,song){
   if(act==="play"){showPlayer(true);playSong(i);renderPlaylist();return;}
   if(act==="add"){
-    playlist.push({t:song.t,a:song.a,id:song.id});
+    playlist.push({t:song.t,h:song.h,a:song.a,id:song.id});
     savePlaylist();renderPlaylist();toast("➕ "+song.t+" playlist me aa gaya 🎵");return;
   }
   if(act==="del"){
@@ -1868,7 +2243,9 @@ updateSongMeta();
   });
 })();
 
-/* ---------- Emote wheel + Options wiring ---------- */
+/* ---------- Character select + Emote wheel + Options wiring ---------- */
+on("selectBoy","click",()=>chooseCharacter("boy"));
+on("selectGirl","click",()=>chooseCharacter("girl"));
 on("emoteBtn","click",()=>{
   const w=$("emoteWheel");if(w)w.classList.toggle("show");
   $("emoteBtn").classList.toggle("on",!!(w&&w.classList.contains("show")));
@@ -1906,7 +2283,7 @@ on("optResetBtn","click",()=>{
 });
 
 /* ---------- Init ---------- */
-applyNames();
+applyNames();applyCharacterChoice(false);updateSongMeta();
 try{buildScene();applySettings();animate();}
 catch(e){
   console.error(e);
