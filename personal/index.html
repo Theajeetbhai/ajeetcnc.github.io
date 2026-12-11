@@ -671,6 +671,127 @@
         .progress{ display:none; }
       }
     </style>
+  
+    <style id="glass-layer">
+      /* smoked-glass-layer v1 — Smoked Optical Glass layer (2026-12-11).
+         Identity kept: Deep Midnight Teal #06293D + Soft Pearl #EAE6DE +
+         Neon Lime #BBEC2F. Presentational only; no logic/data/link changes.
+         Blur stays ONLY on nav / chat panel / ghost CTA (phone-smooth);
+         cards become smoked translucent teal with rim light + top sheen. */
+
+      /* --- smoked-glass cards / project rows --- */
+      .work-row, .stat, .skill, .link-card{
+        background-color:rgba(5,32,46,.68);
+        border:1px solid rgba(255,255,255,.14);
+        border-top-color:rgba(255,255,255,.30);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.20), inset 0 -1px 0 rgba(0,0,0,.38), 0 18px 40px rgba(0,0,0,.42);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      .work-row, .link-card{ border-radius:26px; }
+      .stat, .skill{ border-radius:24px; }
+      .link-form, .chat-panel{
+        background-color:rgba(5,32,46,.82);
+        background-image:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03) 40%, rgba(0,0,0,.18));
+        border:1px solid rgba(255,255,255,.14);
+        border-top-color:rgba(255,255,255,.30);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.20), inset 0 -1px 0 rgba(0,0,0,.38), 0 22px 48px rgba(0,0,0,.48);
+      }
+      .work-arrow{
+        background-color:rgba(5,32,46,.55);
+        border:1px solid rgba(255,255,255,.16);
+        border-top-color:rgba(255,255,255,.32);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 10px 24px rgba(0,0,0,.35);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      @media (hover:hover){
+        .work-row:hover, a.link-card:hover{
+          transform:translateY(-3px);
+          border-color:rgba(187,236,47,.45);
+          border-top-color:rgba(255,255,255,.38);
+          box-shadow:inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.38), 0 26px 52px rgba(0,0,0,.52);
+        }
+      }
+      .work-row:active{ transform:scale(.99); }
+      a.link-card:active{ transform:scale(.98); }
+
+      /* --- glass nav bar (solid fallback first, blur on top) --- */
+      .nav{
+        background-color:rgba(6,41,61,.82);
+        background-image:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 45%, rgba(0,0,0,.16));
+        border:1px solid rgba(255,255,255,.15);
+        border-top-color:rgba(255,255,255,.32);
+        border-radius:24px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.35), 0 18px 42px rgba(0,0,0,.45);
+        -webkit-backdrop-filter:blur(18px) saturate(150%);
+        backdrop-filter:blur(18px) saturate(150%);
+      }
+      .btn-ghost{
+        background-color:rgba(6,41,61,.55);
+        border:1px solid rgba(255,255,255,.18);
+        border-top-color:rgba(255,255,255,.34);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 32px rgba(0,0,0,.38);
+      }
+
+      /* --- liquid pill behind nav links (spring slide, JS positions it) --- */
+      .nav-links{ position:relative; }
+      .nav-links a{ position:relative; z-index:1; }
+      .nav-pill{
+        position:absolute; z-index:0; left:0; top:50%;
+        height:36px; width:0; border-radius:999px; pointer-events:none;
+        background:linear-gradient(180deg, rgba(187,236,47,.20), rgba(187,236,47,.08));
+        border:1px solid rgba(187,236,47,.38);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 8px 20px rgba(0,0,0,.30);
+        opacity:0; transform:translate(0,-50%);
+        transition:transform .5s cubic-bezier(.34,1.56,.64,1), width .5s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
+      }
+      .nav-pill.on{ opacity:1; }
+
+      /* --- spring press on every button / button-styled link --- */
+      .btn-solid, .btn-ghost, .btn-talk, .btn-edit, .btn-mini,
+      .chat-fab, .chat-chip, .chat-send, .chat-close{
+        transition:transform .45s cubic-bezier(.34,1.56,.64,1), background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .3s ease;
+      }
+      .btn-solid:active, .btn-ghost:active, .btn-talk:active, .btn-edit:active,
+      .btn-mini:active, .chat-fab:active, .chat-chip:active, .chat-send:active,
+      .chat-close:active{ transform:scale(.96); }
+      @media (hover:hover){
+        .btn-ghost:hover, .btn-edit:hover{ transform:translateY(-2px) scale(1.03); }
+      }
+
+      /* --- inputs: smoked, larger radii, lime focus ring --- */
+      .link-form input{
+        border-radius:16px;
+        background:rgba(4,24,36,.62);
+        border:1px solid rgba(255,255,255,.15);
+        border-top-color:rgba(255,255,255,.26);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      .link-form input:focus, .chat-input input:focus{
+        border-color:var(--gold);
+        box-shadow:0 0 0 3px rgba(187,236,47,.20), inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      a:focus-visible, button:focus-visible, input:focus-visible{
+        outline:2px solid rgba(187,236,47,.85); outline-offset:3px;
+      }
+
+      /* --- scroll-reveal: spring settle (existing IntersectionObserver) --- */
+      html.anim .reveal{ transform:translateY(26px) scale(.985); }
+      html.anim .reveal.in{
+        transition:opacity .55s ease, transform .65s cubic-bezier(.34,1.56,.64,1);
+      }
+      html.anim .work-row.reveal.in, html.anim .link-card.reveal.in{
+        transition:opacity .5s ease, transform .45s cubic-bezier(.34,1.56,.64,1), border-color .3s ease, box-shadow .35s ease;
+      }
+
+      @media (prefers-reduced-motion: reduce){
+        html.anim .reveal{ opacity:1; transform:none; }
+        .work-row, .link-card, .stat, .skill, .nav-pill,
+        .btn-solid, .btn-ghost, .btn-talk, .btn-edit, .btn-mini,
+        .chat-fab, .chat-chip, .chat-send, .chat-close{ transition:none; }
+        .work-row:hover, a.link-card:hover, .btn-ghost:hover, .btn-edit:hover,
+        .work-row:active, a.link-card:active{ transform:none; }
+      }
+    </style>
   </head>
   <body>
     <script>
@@ -1603,6 +1724,75 @@
             });
           }, { threshold: 0.3 });
           cio.observe(grid);
+        }
+      })();
+    </script>
+  
+    <script id="glass-layer-js">
+      /* smoked-glass-layer v1 — presentational only: magnetic pull extension,
+         spring-press while magnetic, liquid nav pill. No-ops if absent. */
+      (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var hoverFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        /* Magnetic Save-style pull: existing script already covers
+           .btn-solid/.btn-talk; extend to the other primary/social CTAs. */
+        if (hoverFine && !reduced) {
+          document.querySelectorAll('.btn-ghost, .btn-edit, .chat-fab').forEach(function (btn) {
+            btn.addEventListener('pointermove', function (e) {
+              var r = btn.getBoundingClientRect();
+              var x = e.clientX - r.left - r.width / 2;
+              var y = e.clientY - r.top - r.height / 2;
+              btn.style.transform = 'translate(' + (x * 0.16).toFixed(1) + 'px,' + (y * 0.24).toFixed(1) + 'px) scale(1.03)';
+            });
+            btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+          });
+          /* Spring press even while an inline magnetic transform is active. */
+          document.querySelectorAll('.btn-solid, .btn-talk, .btn-ghost, .btn-edit, .chat-fab').forEach(function (btn) {
+            btn.addEventListener('pointerdown', function () { btn.style.transform = 'scale(.96)'; });
+            btn.addEventListener('pointerup', function () { btn.style.transform = ''; });
+            btn.addEventListener('pointercancel', function () { btn.style.transform = ''; });
+          });
+        }
+
+        /* Liquid Tabs-style pill behind the nav links: follows hover/focus,
+           rests on the section currently in view. */
+        var navLinks = document.querySelector('.nav-links');
+        if (!navLinks) return;
+        var links = Array.prototype.slice.call(navLinks.querySelectorAll('a[href^="#"]'));
+        if (!links.length) return;
+        var pill = document.createElement('span');
+        pill.className = 'nav-pill';
+        pill.setAttribute('aria-hidden', 'true');
+        navLinks.insertBefore(pill, navLinks.firstChild);
+        var active = null;
+        function moveTo(a) {
+          if (!a || !a.offsetWidth) { pill.classList.remove('on'); return; }
+          pill.style.width = (a.offsetWidth + 24) + 'px';
+          pill.style.transform = 'translate(' + (a.offsetLeft - 12) + 'px,-50%)';
+          pill.classList.add('on');
+        }
+        links.forEach(function (a) {
+          a.addEventListener('pointerenter', function () { moveTo(a); });
+          a.addEventListener('focus', function () { moveTo(a); });
+        });
+        navLinks.addEventListener('pointerleave', function () { moveTo(active); });
+        window.addEventListener('resize', function () { moveTo(active); }, { passive: true });
+        if ('IntersectionObserver' in window) {
+          var byId = {};
+          links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting && byId[en.target.id]) {
+                active = byId[en.target.id];
+                if (!navLinks.matches(':hover')) moveTo(active);
+              }
+            });
+          }, { rootMargin: '-40% 0px -55% 0px' });
+          Object.keys(byId).forEach(function (id) {
+            var sec = document.getElementById(id);
+            if (sec) io.observe(sec);
+          });
         }
       })();
     </script>
