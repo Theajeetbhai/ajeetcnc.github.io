@@ -512,7 +512,32 @@
         .hud-value { font-size: 18px; line-height: 22px; }
       }
     </style>
-  </head>
+  
+<style id="glass-layer">
+/* smoked-glass-layer v1 — MENU/HUD only; gameplay/canvas/controls untouched */
+
+/* Dark identity kept: smoked glass, red/amber/cyan accents unchanged */
+.hud-box,.sound-btn,.stat-card,.note-box,.result-card{background:rgba(18,20,24,.72);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 40%,rgba(0,0,0,.2)),rgba(24,27,34,.78);border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.35)}
+.nitro-track,.tilt-track{background:rgba(10,12,16,.7);border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:inset 0 1px 3px rgba(0,0,0,.55)}
+.overlay{background:rgba(8,10,14,.82)}
+/* Liquid pill behind the Remote/Gyro mode selector (CSS-only, :has) */
+.mode-grid{position:relative;isolation:isolate}
+.mode-grid::before{content:"";position:absolute;z-index:0;left:0;top:0;width:calc((100% - 8px)/2);height:100%;border-radius:20px;background:rgba(18,20,24,.85);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 42%,rgba(0,0,0,.25)),rgba(30,34,44,.9);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px rgba(0,0,0,.42);transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.mode-grid:has(.sel-gyro)::before{transform:translateX(calc(100% + 8px))}
+.mode-btn{position:relative;z-index:1;background:rgba(18,20,24,.45);border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.mode-btn.sel-remote,.mode-btn.sel-gyro{background:transparent}
+.play-btn,.btn-primary,.btn-secondary,.permit-btn,.download-btn,.mode-btn,.sound-btn,.pause-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease,border-color .25s ease;will-change:transform}
+.play-btn,.btn-primary{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3),0 16px 34px rgba(232,53,44,.4)}
+.btn-secondary,.download-btn{background:rgba(18,20,24,.72);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 42%,rgba(0,0,0,.22)),rgba(30,34,44,.82);border:1px solid rgba(255,255,255,.16);border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 26px rgba(0,0,0,.38)}
+.permit-btn{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 26px rgba(56,225,255,.28)}
+.pause-btn{background:rgba(12,14,18,.72);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(12,14,18,.7);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 12px 26px rgba(0,0,0,.42)}
+.play-btn:active,.btn-primary:active,.btn-secondary:active,.permit-btn:active,.download-btn:active,.mode-btn:active,.sound-btn:active,.pause-btn:active{transform:scale(.94);transition-duration:.12s}
+@media (hover:hover){.play-btn:hover,.btn-primary:hover,.btn-secondary:hover,.permit-btn:hover,.download-btn:hover,.mode-btn:hover,.sound-btn:hover,.pause-btn:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion: reduce){.mode-grid::before,.play-btn,.btn-primary,.btn-secondary,.permit-btn,.download-btn,.mode-btn,.sound-btn,.pause-btn{transition:none!important}}
+
+
+</style>
+</head>
   <body>
     <div id="app">
       <!-- HUD -->
