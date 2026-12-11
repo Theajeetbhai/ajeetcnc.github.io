@@ -97,6 +97,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
   #zoomCard,.panel{animation:none}.gbtn{transition:none}
 }
 
+
 /* ---------- Love songs player ---------- */
 #player{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(120px);display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;pointer-events:auto;transition:transform .6s cubic-bezier(.34,1.56,.64,1);max-width:94vw;z-index:5}
 #player.show{transform:translateX(-50%) translateY(0)}
@@ -113,6 +114,92 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
 #ytWrap.video{width:min(320px,88vw);height:180px;opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);border:1px solid rgba(255,255,255,.25);box-shadow:0 22px 50px rgba(0,0,0,.6)}
 #ytWrap iframe{width:100%;height:100%;border:0;display:block}
 @media (prefers-reduced-motion: reduce){#player.playing .eq i{animation:none}}
+
+/* ---------- Couple emotes / options / playlist / phone fix ---------- */
+:root{--ui:1}
+#topbar .gbtn{padding:calc(8px*var(--ui)) calc(13px*var(--ui));font-size:calc(13px*var(--ui))}
+#topbar .ttl{font-size:calc(14px*var(--ui))}
+#roomChip{font-size:calc(13px*var(--ui));padding:calc(7px*var(--ui)) calc(16px*var(--ui))}
+#hint{font-size:calc(14px*var(--ui))}
+#joy{width:calc(124px*var(--ui));height:calc(124px*var(--ui))}
+#joyKnob{width:calc(54px*var(--ui));height:calc(54px*var(--ui));margin:calc(-27px*var(--ui))}
+#player{opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .4s}
+#player.show{opacity:1;pointer-events:auto}
+#player.dragged,#player.dragged.show{transform:none}
+#player .pbtn{width:calc(42px*var(--ui));height:calc(42px*var(--ui));font-size:calc(17px*var(--ui))}
+#songTitle{font-size:calc(13px*var(--ui))}
+#songSub{font-size:calc(11px*var(--ui))}
+#dragGrip{cursor:grab;padding:6px 2px;color:#ffb9cf;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+#player .songMeta{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#emoteWheel{position:absolute;left:50%;top:50%;width:308px;height:308px;margin:-154px;z-index:7;opacity:0;transform:scale(.65) rotate(-14deg);pointer-events:none;transition:all .5s cubic-bezier(.34,1.56,.64,1)}
+#emoteWheel.show{opacity:1;transform:scale(1) rotate(0);pointer-events:auto}
+#emoteWheel .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;color:#ffd3e0;line-height:1.35;padding:8px}
+.emoteBtn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;cursor:pointer;color:#fff;font-family:inherit;transform:rotate(var(--a)) translateY(-116px) rotate(calc(-1*var(--a)));transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .25s}
+.emoteBtn:active{transform:rotate(var(--a)) translateY(-116px) rotate(calc(-1*var(--a))) scale(.9)}
+.emoteBtn .em{font-size:25px;display:block;line-height:1.15}
+.emoteBtn .lb{font-size:10.5px;font-weight:800;display:block}
+.optRow{display:flex;align-items:center;gap:12px;margin:15px 0}
+.optRow label{flex:0 0 132px;margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:#ffe3ec}
+.optRow input[type=range]{flex:1;accent-color:#ff5e8a;height:30px;min-width:0}
+.optRow select{flex:1}
+.optVal{min-width:46px;text-align:right;font-weight:800;color:#ffb9cf;font-size:13px}
+.optRow input[type=checkbox]{width:24px;height:24px;accent-color:#ff5e8a;flex:none}
+.plRow{display:flex;align-items:center;gap:7px;padding:8px 9px;margin:7px 0;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12)}
+.plRow.now{border-color:#ff8fb0;background:rgba(255,94,138,.16)}
+.plRow .pt{flex:1;min-width:0}
+.plRow .pt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.plRow .pt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#ffb9cf}
+.plRow button{width:34px;height:34px;border-radius:50%;padding:0;font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.plSec{margin:18px 0 4px;font-weight:800;color:#ffb9cf;font-size:14px}
+@media (max-width:640px){
+  #entrance{padding:14px}
+  #entrance .arch{inset:8px;border-radius:120px 120px 20px 20px}
+  #entrance .arch2{inset:16px;border-radius:108px 108px 16px 16px}
+  #entrance .crest{font-size:11px;letter-spacing:3px}
+  #entrance h1{font-size:clamp(34px,11vw,54px);margin:6px 0 2px}
+  #entrance .names{font-size:17px}
+  #entrance .sub{font-size:13.5px;margin:9px auto 18px;max-width:88vw}
+  #enterBtn{font-size:16px;padding:13px 32px}
+  #entrance .row2{margin-top:10px;gap:8px}
+  #entrance .row2 .gbtn{padding:9px 14px;font-size:13px}
+  #entrance .foot{bottom:10px;font-size:10px}
+  #topbar{top:calc(8px + env(safe-area-inset-top));padding:5px 6px;gap:5px;max-width:98vw}
+  #topbar .ttl{font-size:calc(12px*var(--ui));padding:0 2px}
+  #topbar .gbtn{padding:calc(7px*var(--ui)) calc(10px*var(--ui));font-size:calc(12.5px*var(--ui))}
+  #roomChip{top:calc(54px + env(safe-area-inset-top));font-size:calc(11.5px*var(--ui));padding:5px 12px}
+  #hint{font-size:12px;top:calc(50% + 20px);padding:6px 13px}
+  #minimap{width:44px;height:92px;right:8px;bottom:auto;top:calc(92px + env(safe-area-inset-top));border-radius:12px}
+  #joy{width:calc(98px*var(--ui));height:calc(98px*var(--ui));left:12px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  #joyKnob{width:calc(44px*var(--ui));height:calc(44px*var(--ui));margin:calc(-22px*var(--ui))}
+  #joyLbl{left:14px;bottom:calc(120px + env(safe-area-inset-bottom));font-size:10px}
+  #player{gap:6px;padding:6px 8px;max-width:97vw;bottom:calc(12px + env(safe-area-inset-bottom))}
+  #player .pbtn{width:calc(37px*var(--ui));height:calc(37px*var(--ui));font-size:15px}
+  #songTitle{max-width:96px;font-size:12px}
+  #songSub{max-width:96px;font-size:10px}
+  #player .eq{display:none}
+  #videoBtn,#listBtn{padding:8px 10px;font-size:12px}
+  #tourBar{font-size:12px;bottom:calc(122px + env(safe-area-inset-bottom));padding:8px 14px}
+  #emoteWheel{width:262px;height:262px;margin:-131px}
+  .emoteBtn{width:66px;height:66px;margin:-33px;transform:rotate(var(--a)) translateY(-98px) rotate(calc(-1*var(--a)))}
+  .emoteBtn:active{transform:rotate(var(--a)) translateY(-98px) rotate(calc(-1*var(--a))) scale(.9)}
+  .emoteBtn .em{font-size:21px}
+  #emoteWheel .hub{width:80px;height:80px;font-size:11.5px}
+  .panel{padding:15px;max-height:94vh}
+  .panel h2{font-size:18px}
+  .optRow label{flex-basis:108px;font-size:13px}
+  #zoomCard{padding:10px}
+  #zoomTitle{font-size:19px}
+  #zoomCap{font-size:14px}
+  .navrow{gap:7px;flex-wrap:wrap}
+  .navrow .gbtn{padding:9px 12px;font-size:13px}
+  #toast{font-size:12.5px;padding:10px 16px;bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  #hudTitle{display:none}
+  #songTitle,#songSub{max-width:72px}
+  #videoBtn{padding:8px 8px}
+}
+@media (prefers-reduced-motion: reduce){#emoteWheel{transition:none}}
 </style>
 </head>
 <body>
@@ -143,6 +230,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <span class="ttl">❤️ <span id="hudTitle">Love Museum</span></span>
     <button class="gbtn" id="tourBtn">▶ Tour</button>
     <button class="gbtn" id="musicBtn">🎵 Gaane</button>
+    <button class="gbtn" id="emoteBtn">😍 Emote</button>
+    <button class="gbtn" id="optBtn">⚙️</button>
     <button class="gbtn" id="ownerBtn">🔐 Owner</button>
     <button class="gbtn" id="helpBtn">?</button>
   </div>
@@ -155,11 +244,22 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
   <button id="tourBar" class="glass" style="color:#fff;cursor:pointer;font-family:inherit">⏸ Tour rokne ke liye tap karo</button>
   <div id="ytWrap"><div id="ytPlayer"></div></div>
   <div id="player" class="glass">
+    <span id="dragGrip" title="Pakad kar ghumao">⠿</span>
     <button class="pbtn gbtn" id="playBtn">▶</button>
-    <div><div id="songTitle">❤️ Tum Hi Ho</div><div id="songSub">Arijit Singh • Aashiqui 2</div></div>
+    <div class="songMeta" id="songMeta"><div id="songTitle">❤️ Tum Hi Ho</div><div id="songSub">Arijit Singh • Aashiqui 2</div></div>
     <div class="eq"><i></i><i></i><i></i></div>
     <button class="pbtn gbtn" id="nextBtn">⏭</button>
+    <button class="gbtn" id="listBtn">🎵 List</button>
     <button class="gbtn" id="videoBtn">🎬 Video</button>
+  </div>
+  <div id="emoteWheel">
+    <div class="hub glass">😍<br>Love<br>Emote</div>
+    <button class="emoteBtn glass" style="--a:0deg" data-emote="heart"><span class="em">❤️</span><span class="lb">Dil Banao</span></button>
+    <button class="emoteBtn glass" style="--a:60deg" data-emote="hug"><span class="em">🤗</span><span class="lb">Gale Lago</span></button>
+    <button class="emoteBtn glass" style="--a:120deg" data-emote="dance"><span class="em">💃</span><span class="lb">Dance</span></button>
+    <button class="emoteBtn glass" style="--a:180deg" data-emote="kiss"><span class="em">😘</span><span class="lb">Kiss Bhejo</span></button>
+    <button class="emoteBtn glass" style="--a:240deg" data-emote="propose"><span class="em">💍</span><span class="lb">Propose</span></button>
+    <button class="emoteBtn glass" style="--a:300deg" data-emote="twirl"><span class="em">🌀</span><span class="lb">Ghumao</span></button>
   </div>
 </div>
 
@@ -236,10 +336,51 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
       <li>💻 <b>Laptop:</b> W A S D / arrow keys = chalna, mouse drag = dekhna</li>
       <li>🖼️ Frame par <b>tap/click</b> = badi photo + kahani</li>
       <li>▶ <b>Tour</b> = museum apne aap ghumayega</li>
-      <li>🎵 <b>Music</b> = halki piano dhun</li>
+      <li>🎵 <b>Gaane</b> = Hindi love songs, player pakad kar kahin bhi ghumao, 🎵 List se order badlo</li>
+      <li>😍 <b>Emote</b> = couple ke love pose (Free Fire style wheel)</li>
+      <li>⚙️ <b>Options</b> = camera angle, unchai aur button size apne hisaab se</li>
       <li>🔐 <b>Owner Login</b> = sirf owner naam, photos aur kahani badal sakta hai</li>
     </ul>
     <div class="btnrow"><button class="gbtn on" id="helpCloseBtn">Samajh Gaya ❤️</button></div>
+  </div>
+</div>
+
+
+<!-- Options -->
+<div class="overlay" id="optOverlay">
+  <div class="panel glass">
+    <h2>⚙️ Camera aur Options</h2>
+    <p class="note">Camera ka angle, size — sab apne hisaab se set karo. Sab save ho jayega, agli baar bhi waisa hi milega. ❤️</p>
+    <div class="optRow"><label>📷 Camera unchai</label><input type="range" id="optHeight" min="1.1" max="2.6" step="0.05"><span class="optVal" id="optHeightVal"></span></div>
+    <div class="optRow"><label>🔭 Camera angle (FOV)</label><input type="range" id="optFov" min="50" max="95" step="1"><span class="optVal" id="optFovVal"></span></div>
+    <div class="optRow"><label>👆 Dekhne ki speed</label><input type="range" id="optSens" min="0.5" max="2" step="0.1"><span class="optVal" id="optSensVal"></span></div>
+    <div class="optRow"><label>👀 Nazar (view)</label>
+      <select id="optView">
+        <option value="first">Apni aankhon se (first-person)</option>
+        <option value="upar">Upar se (third-person)</option>
+      </select></div>
+    <div class="optRow"><label>🔠 Button ka size</label><input type="range" id="optUi" min="0.75" max="1.25" step="0.05"><span class="optVal" id="optUiVal"></span></div>
+    <div class="optRow"><label>😍 Auto emote</label><input type="checkbox" id="optAutoEmote"><span class="optVal">har 20s</span></div>
+    <div class="optRow"><label>💗 Udte dil</label><input type="checkbox" id="optHearts"><span class="optVal">on/off</span></div>
+    <div class="btnrow">
+      <button class="gbtn" id="optResetBtn">↺ Reset</button>
+      <button class="gbtn on" id="optCloseBtn">✕ Band</button>
+    </div>
+  </div>
+</div>
+
+<!-- Playlist -->
+<div class="overlay" id="plOverlay">
+  <div class="panel glass">
+    <h2>🎵 Meri Playlist</h2>
+    <p class="note">Gaana tap karo = bajega. ↑ ↓ se order badlo, ✕ se hatao — sab save ho jayega. Player ko pakad kar screen par kahin bhi ghuma sakte ho, double-tap se wapas jagah par. ❤️</p>
+    <div id="plList"></div>
+    <div class="plSec">➕ Aur love gaane add karo</div>
+    <div id="plExtra"></div>
+    <div class="btnrow">
+      <button class="gbtn" id="plResetBtn">↺ Original 12 wapas</button>
+      <button class="gbtn on" id="plCloseBtn">✕ Band</button>
+    </div>
   </div>
 </div>
 
@@ -321,6 +462,30 @@ function saveState(){
 let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+
+
+/* ---------- Settings (camera / UI — owner ke hisaab se) ---------- */
+const SETTINGS_DEFAULT={height:1.7,fov:68,sens:1,view:"first",ui:1,autoEmote:true,hearts:true};
+let SETTINGS=Object.assign({},SETTINGS_DEFAULT);
+try{const sv=JSON.parse(localStorage.getItem("loveMuseum.settings.v1")||"null");
+  if(sv)SETTINGS=Object.assign({},SETTINGS_DEFAULT,sv);}catch(e){}
+function saveSettings(){try{localStorage.setItem("loveMuseum.settings.v1",JSON.stringify(SETTINGS));}catch(e){}}
+function eyeY(){return SETTINGS.view==="upar"?SETTINGS.height+1.7:SETTINGS.height;}
+function applySettings(){
+  document.documentElement.style.setProperty("--ui",SETTINGS.ui);
+  if(typeof particles!=="undefined"&&particles)particles.visible=!!SETTINGS.hearts;
+  const set=(id,v)=>{const e=$(id);if(e)e.value=v;};
+  set("optHeight",SETTINGS.height);set("optFov",SETTINGS.fov);
+  set("optSens",SETTINGS.sens);set("optUi",SETTINGS.ui);set("optView",SETTINGS.view);
+  const ae=$("optAutoEmote");if(ae)ae.checked=!!SETTINGS.autoEmote;
+  const oh=$("optHearts");if(oh)oh.checked=!!SETTINGS.hearts;
+  const lab=(id,txt)=>{const e=$(id);if(e)e.textContent=txt;};
+  lab("optHeightVal",Number(SETTINGS.height).toFixed(2)+"m");
+  lab("optFovVal",Math.round(SETTINGS.fov)+"°");
+  lab("optSensVal",Number(SETTINGS.sens).toFixed(1)+"x");
+  lab("optUiVal",Math.round(SETTINGS.ui*100)+"%");
+  if(typeof resize==="function")resize();
+}
 
 /* ---------- Canvas art painting ---------- */
 function mkCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
@@ -688,6 +853,7 @@ function buildScene(){
     blending:THREE.AdditiveBlending}));
   scene.add(particles);
 
+  buildCouple();
   resize();
 }
 function buildFrame(def,goldMat){
@@ -737,6 +903,255 @@ function refreshFinal(){
     finalMsgMesh.material.map.needsUpdate=true;}
 }
 
+/* ---------- Couple + love emotes (Free Fire style) ---------- */
+let couple=null,emoteName=null,emoteT=0,emoteDur=0,autoEmoteT=0;
+const EMOTES={
+  heart:{label:"❤️ Dil Banao",dur:3.4},hug:{label:"🤗 Gale Lago",dur:3.6},
+  dance:{label:"💃 Dance",dur:4.2},kiss:{label:"😘 Kiss Bhejo",dur:3.0},
+  propose:{label:"💍 Propose",dur:4.4},twirl:{label:"🌀 Ghumao",dur:3.6}
+};
+function cmat(c){return new THREE.MeshLambertMaterial({color:c});}
+function limbMesh(r,len,color){
+  const pivot=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r*0.8,r,len,10),cmat(color));
+  m.position.y=-len/2;pivot.add(m);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(r*1.05,10,10),cmat(0xf2c49b));
+  hand.position.y=-len;pivot.add(hand);
+  return pivot;
+}
+function makePerson(o){
+  const root=new THREE.Group();
+  const hips=new THREE.Group();hips.position.y=0.98;root.add(hips);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.185,0.235,0.58,16),cmat(o.top));
+  torso.position.y=0.30;hips.add(torso);
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.20,16,12),cmat(o.top));
+  chest.scale.set(1.25,0.72,0.9);chest.position.y=0.52;hips.add(chest);
+  let dress=null;
+  if(o.girl){
+    dress=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.44,0.64,20),cmat(o.dress));
+    dress.position.y=0.02;hips.add(dress);
+  }
+  const headG=new THREE.Group();headG.position.y=0.72;hips.add(headG);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.21,20,16),cmat(o.skin));
+  headG.add(head);
+  for(const sx of[-0.075,0.075]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.024,8,8),cmat(0x241118));
+    eye.position.set(sx,0.025,0.192);headG.add(eye);
+    const cheek=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),cmat(0xff9db8));
+    cheek.scale.set(1,0.7,0.4);cheek.position.set(sx*1.65,-0.045,0.165);headG.add(cheek);
+  }
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.013,8,18,Math.PI),cmat(0xa63a5e));
+  smile.position.set(0,-0.035,0.196);smile.rotation.z=Math.PI;headG.add(smile);
+  const hairTop=new THREE.Mesh(new THREE.SphereGeometry(0.228,20,14),cmat(o.hair));
+  hairTop.scale.set(1,0.78,1);hairTop.position.set(0,0.075,-0.025);headG.add(hairTop);
+  if(o.girl){
+    const back=new THREE.Mesh(new THREE.CylinderGeometry(0.185,0.15,0.66,14),cmat(o.hair));
+    back.position.set(0,-0.30,-0.145);headG.add(back);
+    const bun=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10),cmat(o.hair));
+    bun.position.set(0,0.20,-0.10);headG.add(bun);
+    const bow=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),cmat(0xff5e8a));
+    bow.scale.set(1.7,0.7,0.7);bow.position.set(0,0.245,0.02);headG.add(bow);
+  }else{
+    const fringe=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.10,0.10),cmat(o.hair));
+    fringe.position.set(0,0.145,0.15);fringe.rotation.x=0.35;headG.add(fringe);
+  }
+  function arm(side){
+    const sh=new THREE.Group();sh.position.set(side*0.275,0.50,0);hips.add(sh);
+    const upper=limbMesh(0.062,0.34,o.top);sh.add(upper);
+    const el=new THREE.Group();el.position.y=-0.34;sh.add(el);
+    const fore=limbMesh(0.052,0.30,o.skin);el.add(fore);
+    return{sh,el};
+  }
+  function leg(side){
+    const hip=new THREE.Group();hip.position.set(side*0.12,0,0);hips.add(hip);
+    const l=limbMesh(0.075,0.90,o.girl?o.skin:o.bottom);hip.add(l);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.08,0.24),cmat(o.shoe));
+    shoe.position.set(0,-0.94,0.05);hip.add(shoe);
+    return hip;
+  }
+  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
+  if(o.scale)root.scale.setScalar(o.scale);
+  return{root,hips,headG,dress,armL:aL.sh,foreL:aL.el,armR:aR.sh,foreR:aR.el,legL:lL,legR:lR};
+}
+function buildCouple(){
+  const g=new THREE.Group();g.position.set(0,0,-2.8);scene.add(g);
+  const stage=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.62,0.18,36),
+    new THREE.MeshPhongMaterial({color:0x4a1e3a,shininess:70,specular:0xaa6688}));
+  stage.position.y=0.09;g.add(stage);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.045,10,48),
+    new THREE.MeshPhongMaterial({color:0xe8b45a,shininess:90,specular:0xffd98a}));
+  rim.rotation.x=Math.PI/2;rim.position.y=0.18;g.add(rim);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.34,36),cmat(0x7d1230));
+  disc.rotation.x=-Math.PI/2;disc.position.y=0.185;g.add(disc);
+  const boy=makePerson({skin:0xf2c49b,hair:0x2a1a12,top:0x1f7a8c,bottom:0x27355e,shoe:0xffffff});
+  const girl=makePerson({skin:0xf7cfae,hair:0x3a1c10,top:0xff5e8a,dress:0xff8fb0,shoe:0xe83e72,girl:true,scale:0.94});
+  g.add(boy.root);g.add(girl.root);
+  const ring=new THREE.Group();
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.024,10,26),
+    new THREE.MeshPhongMaterial({color:0xffd98a,shininess:100,specular:0xffffff}));
+  ring.add(band);
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.055),
+    new THREE.MeshPhongMaterial({color:0xff5e8a,shininess:100,emissive:0x881133}));
+  gem.position.y=0.10;ring.add(gem);
+  ring.visible=false;g.add(ring);
+  const hCanvas=mkCanvas(64,64),hx=hCanvas.getContext("2d");
+  hx.fillStyle="rgba(255,110,160,.98)";heartPath(hx,32,14,26);hx.fill();
+  const hTex=tex(hCanvas),hearts=[];
+  for(let i=0;i<10;i++){
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hTex,transparent:true,depthWrite:false,opacity:0.9}));
+    sp.scale.set(0.20,0.20,1);g.add(sp);
+    hearts.push({sp,ph:i/10,off:(i%3-1)*0.42});
+  }
+  const burst=[];
+  for(let i=0;i<26;i++){
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hTex,transparent:true,depthWrite:false,opacity:0}));
+    sp.scale.set(0.16,0.16,1);sp.visible=false;g.add(sp);
+    burst.push({sp,life:0,vx:0,vy:0,vz:0});
+  }
+  couple={g,boy,girl,ring,hearts,burst,stageY:0.18};
+}
+function heartBurst(n,spread){
+  if(!couple)return;let c=0;
+  for(const b of couple.burst){
+    if(b.life>0)continue;
+    b.life=1.15+Math.random()*0.5;b.sp.visible=true;
+    b.sp.position.set((Math.random()-0.5)*0.7,1.75,0.25);
+    b.vx=(Math.random()-0.5)*spread;b.vy=0.9+Math.random()*0.9;b.vz=0.7+Math.random()*0.8;
+    b.sp.material.opacity=0.95;
+    if(++c>=n)break;
+  }
+}
+function playEmote(name){
+  if(!EMOTES[name])return;
+  emoteName=name;emoteT=0;emoteDur=EMOTES[name].dur;autoEmoteT=0;
+  toast(EMOTES[name].label+" ❤️");
+  if(name==="kiss")setTimeout(()=>heartBurst(16,1.6),650);
+  if(name==="heart")setTimeout(()=>heartBurst(12,2.2),800);
+  if(name==="propose")setTimeout(()=>heartBurst(14,1.8),1500);
+}
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+function resetPerson(p,x){
+  p.root.position.set(x,couple.stageY,0);p.root.rotation.set(0,0,0);
+  p.hips.rotation.set(0,0,0);p.headG.rotation.set(0,0,0);
+  p.armL.rotation.set(0,0,0.14);p.armR.rotation.set(0,0,-0.14);
+  p.foreL.rotation.set(0,0,0);p.foreR.rotation.set(0,0,0);
+  p.legL.rotation.set(0,0,0);p.legR.rotation.set(0,0,0);
+  if(p.dress)p.dress.scale.set(1,1,1);
+}
+function updateCouple(dt,t){
+  if(!couple)return;
+  const{boy,girl}=couple;
+  resetPerson(boy,-0.42);resetPerson(girl,0.42);
+  couple.ring.visible=false;
+  /* idle: halka sway, ek dusre ki taraf jhukav */
+  const sway=reduced?0:Math.sin(t*1.7);
+  boy.hips.rotation.z=sway*0.045;girl.hips.rotation.z=-sway*0.045;
+  boy.root.position.y+=reduced?0:Math.abs(Math.sin(t*1.7))*0.022;
+  girl.root.position.y+=reduced?0:Math.abs(Math.sin(t*1.7+0.6))*0.022;
+  boy.armL.rotation.x=sway*0.16;boy.armR.rotation.x=-sway*0.16;
+  girl.armL.rotation.x=-sway*0.16;girl.armR.rotation.x=sway*0.16;
+  boy.headG.rotation.z=-0.10;girl.headG.rotation.z=0.10;
+  boy.root.rotation.y=0.14;girl.root.rotation.y=-0.14;
+  /* floating hearts */
+  for(const h of couple.hearts){
+    const ph=(t*0.14+h.ph)%1;
+    h.sp.position.set(h.off+Math.sin(t*1.3+h.ph*9)*0.16,2.0+ph*1.15,0.1);
+    h.sp.material.opacity=SETTINGS.hearts?(1-ph)*0.9:0;
+    const sc=0.15+ph*0.14;h.sp.scale.set(sc,sc,1);
+  }
+  /* burst particles */
+  for(const b of couple.burst){
+    if(b.life<=0)continue;
+    b.life-=dt;
+    b.sp.position.x+=b.vx*dt;b.sp.position.y+=b.vy*dt;b.sp.position.z+=b.vz*dt;
+    b.vy+=0.35*dt;
+    b.sp.material.opacity=Math.max(0,Math.min(0.95,b.life));
+    if(b.life<=0)b.sp.visible=false;
+  }
+  /* auto emote */
+  if(entered&&SETTINGS.autoEmote&&!emoteName){
+    autoEmoteT+=dt;
+    if(autoEmoteT>20){
+      const names=Object.keys(EMOTES);
+      playEmote(names[(Math.random()*names.length)|0]);
+    }
+  }
+  if(!emoteName)return;
+  emoteT+=dt;
+  const p=emoteT/emoteDur;
+  if(p>=1){emoteName=null;return;}
+  const e=ss(0,0.16,p)*ss(1,0.84,p); /* envelope in/out */
+  const osc=Math.sin(t*7),bounce=Math.abs(Math.sin(t*6));
+  const both=fn=>{fn(boy,-1);fn(girl,1);};
+  if(emoteName==="heart"){
+    both((pp,side)=>{
+      pp.armL.rotation.z=(-2.45)*e+0.14;pp.armR.rotation.z=(2.45)*e-0.14;
+      pp.foreL.rotation.z=0.95*e;pp.foreR.rotation.z=-0.95*e;
+      pp.root.position.y+=bounce*0.05*e;
+      pp.headG.rotation.z=side*0.16*e;
+    });
+  }else if(emoteName==="hug"){
+    boy.root.position.x=-0.42+0.15*e;girl.root.position.x=0.42-0.15*e;
+    boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
+    both(pp=>{
+      pp.armL.rotation.x=-1.30*e;pp.armR.rotation.x=-1.30*e;
+      pp.armL.rotation.z=0.55*e;pp.armR.rotation.z=-0.55*e;
+      pp.foreL.rotation.z=0.65*e;pp.foreR.rotation.z=-0.65*e;
+      pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
+      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
+    });
+  }else if(emoteName==="dance"){
+    const spin=ss(0,1,p)*Math.PI*4;
+    both((pp,side)=>{
+      pp.root.rotation.y=spin*(side<0?1:-1);
+      pp.root.position.y+=bounce*0.11*e;
+      pp.hips.rotation.z=osc*0.22*e;
+      pp.armL.rotation.z=(-0.4-1.9*Math.max(0,osc))*e;
+      pp.armR.rotation.z=(0.4+1.9*Math.max(0,-osc))*e;
+      pp.foreL.rotation.x=-0.6*e;pp.foreR.rotation.x=-0.6*e;
+      pp.legL.rotation.x=Math.max(0,osc)*0.55*e;
+      pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
+      pp.headG.rotation.z=osc*0.18*e;
+    });
+  }else if(emoteName==="kiss"){
+    both((pp,side)=>{
+      const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
+      pp.armR.rotation.x=-2.15*ph2;pp.foreR.rotation.x=-0.5*ph2;
+      pp.armL.rotation.z=(-0.9)*e;
+      pp.headG.rotation.z=side*0.24*e;pp.headG.rotation.x=-0.12*e;
+      pp.hips.rotation.x=0.16*e;
+      pp.root.position.y+=bounce*0.04*e;
+    });
+  }else if(emoteName==="propose"){
+    boy.root.position.x=-0.42-0.10*e;
+    boy.root.position.y=couple.stageY-0.40*e;
+    boy.root.rotation.y=0.85*e;
+    boy.legL.rotation.x=-1.45*e;boy.legR.rotation.x=0.55*e;
+    boy.hips.rotation.x=0.18*e;boy.headG.rotation.x=-0.28*e;
+    boy.armL.rotation.x=-1.15*e;boy.armR.rotation.x=-1.15*e;
+    boy.foreL.rotation.x=-0.35*e;boy.foreR.rotation.x=-0.35*e;
+    girl.root.position.x=0.42+0.06*e;
+    girl.armL.rotation.z=(-1.85)*e;girl.armR.rotation.z=(1.85)*e;
+    girl.foreL.rotation.x=-2.35*e;girl.foreR.rotation.x=-2.35*e;
+    girl.headG.rotation.z=0.20*e;girl.headG.rotation.x=0.14*e;
+    girl.root.position.y+=bounce*0.07*e;
+    if(girl.dress)girl.dress.scale.set(1+0.12*e,1,1+0.12*e);
+    couple.ring.visible=e>0.25;
+    couple.ring.position.set(-0.05,1.02,0.42);
+    couple.ring.rotation.y=t*1.5;
+  }else if(emoteName==="twirl"){
+    girl.root.rotation.y=ss(0,1,p)*Math.PI*6;
+    girl.armL.rotation.z=(-1.55)*e;girl.armR.rotation.z=(1.55)*e;
+    girl.root.position.y+=bounce*0.06*e;
+    if(girl.dress)girl.dress.scale.set(1+0.38*e,1,1+0.38*e);
+    girl.headG.rotation.z=0.18*e;
+    boy.armR.rotation.z=(2.5)*e;boy.foreR.rotation.z=(-0.5)*e;
+    boy.armL.rotation.x=-0.5*e;
+    boy.hips.rotation.x=0.22*e;boy.headG.rotation.x=0.2*e;
+    boy.root.rotation.y=0.35*e;
+  }
+}
+
 /* ---------- Love songs player (YouTube, AJEET OS radio jaisa) ---------- */
 const SONGS=[
   {t:"Tum Hi Ho",a:"Arijit Singh • Aashiqui 2",id:"Umqb9KENgmk"},
@@ -752,6 +1167,30 @@ const SONGS=[
   {t:"Pehla Nasha",a:"Udit Narayan & Sadhana Sargam",id:"ZYotlBxpM3Q"},
   {t:"Chura Liya Hai Tumne",a:"Asha Bhosle & Mohammed Rafi",id:"0vTmfTTGJZA"}
 ];
+
+const ORIGINAL_SONGS=SONGS.slice();
+const EXTRA_SONGS=[
+  {t:"Sahiba",a:"Aditya Rikhari",id:"n2dVFdqMYGA"},
+  {t:"Jo Tum Mere Ho",a:"Anuv Jain",id:"ilNt2bikxDI"},
+  {t:"Ve Haaniyaan",a:"Avvy Sra",id:"E_SbwSe15y0"},
+  {t:"Raanjhan",a:"Sachet-Parampara • Do Patti",id:"lBvbNxiVmZA"},
+  {t:"O Maahi",a:"Arijit Singh • Dunki",id:"Etkd-07gnxM"},
+  {t:"Chaleya",a:"Arijit Singh • Jawan",id:"VAdGW7QDJiU"},
+  {t:"Husn",a:"Anuv Jain",id:"gJLVTKhTnog"},
+  {t:"Pal Pal Dil Ke Paas",a:"Kishore Kumar • Blackmail",id:"RNLpGbjuhnw"}
+];
+let playlist=ORIGINAL_SONGS.slice();
+try{
+  const savedPl=JSON.parse(localStorage.getItem("loveMuseum.playlist.v1")||"null");
+  if(Array.isArray(savedPl)&&savedPl.length&&savedPl.every(x=>x&&x.id&&x.t))playlist=savedPl;
+}catch(e){}
+function savePlaylist(){try{localStorage.setItem("loveMuseum.playlist.v1",JSON.stringify(playlist));}catch(e){}}
+function updateSongMeta(){
+  if(!playlist.length)return;
+  const cur=playlist[Math.min(songIdx,playlist.length-1)];
+  $("songTitle").textContent="❤️ "+cur.t;
+  $("songSub").textContent=cur.a||"";
+}
 let ytPlayer=null,ytReady=false,ytLoading=false,songIdx=0,wantPlay=false,playerShown=false;
 function loadYT(){
   if(ytReady||ytLoading)return;ytLoading=true;
@@ -760,18 +1199,18 @@ function loadYT(){
   window.onYouTubeIframeAPIReady=()=>{
     try{
       ytPlayer=new YT.Player("ytPlayer",{
-        width:"100%",height:"100%",videoId:SONGS[songIdx].id,
+        width:"100%",height:"100%",videoId:playlist[songIdx].id,
         playerVars:{autoplay:0,controls:1,rel:0,playsinline:1,modestbranding:1},
         events:{
           onReady:()=>{ytReady=true;ytLoading=false;clearTimeout(to);
             if(wantPlay)playSong(songIdx);},
           onStateChange:e=>{
-            if(e.data===YT.PlayerState.ENDED)playSong((songIdx+1)%SONGS.length);
+            if(e.data===YT.PlayerState.ENDED)playSong((songIdx+1)%playlist.length);
             if(e.data===YT.PlayerState.PLAYING){$("player").classList.add("playing");$("playBtn").textContent="⏸";}
             if(e.data===YT.PlayerState.PAUSED){$("player").classList.remove("playing");$("playBtn").textContent="▶";}
           },
           onError:()=>{ /* embed blocked wala gaana skip */
-            setTimeout(()=>{if(wantPlay)playSong((songIdx+1)%SONGS.length);},600); }
+            setTimeout(()=>{if(wantPlay)playSong((songIdx+1)%playlist.length);},600); }
         }});
     }catch(err){ytLoading=false;}
   };
@@ -782,11 +1221,12 @@ function loadYT(){
   document.head.appendChild(s);
 }
 function playSong(i){
-  songIdx=((i%SONGS.length)+SONGS.length)%SONGS.length;
-  $("songTitle").textContent="❤️ "+SONGS[songIdx].t;
-  $("songSub").textContent=SONGS[songIdx].a;
+  if(!playlist.length)return;
+  songIdx=((i%playlist.length)+playlist.length)%playlist.length;
+  $("songTitle").textContent="❤️ "+playlist[songIdx].t;
+  $("songSub").textContent=playlist[songIdx].a;
   wantPlay=true;
-  if(ytReady&&ytPlayer&&ytPlayer.loadVideoById)ytPlayer.loadVideoById(SONGS[songIdx].id);
+  if(ytReady&&ytPlayer&&ytPlayer.loadVideoById)ytPlayer.loadVideoById(playlist[songIdx].id);
   else loadYT();
 }
 function togglePlay(){
@@ -829,7 +1269,11 @@ function resize(){
   if(!renderer||!camera)return;
   const w=innerWidth,h=innerHeight;
   renderer.setSize(w,h,false);
-  camera.aspect=w/h;camera.updateProjectionMatrix();
+  camera.aspect=w/h;
+  /* phone portrait me FOV wide — hall bada/zoom nahi lagega */
+  const bonus=camera.aspect<1?Math.min(24,(1-camera.aspect)*34):0;
+  camera.fov=Math.min(105,SETTINGS.fov+bonus);
+  camera.updateProjectionMatrix();
 }
 addEventListener("resize",resize);
 addEventListener("orientationchange",()=>setTimeout(resize,120));
@@ -838,7 +1282,7 @@ addEventListener("keydown",e=>{
   keys[e.key.toLowerCase()]=true;
   if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();
   if(touring&&["w","a","s","d"].includes(e.key.toLowerCase()))stopTour();
-  if(e.key==="Escape"){closeZoom();$("editOverlay").classList.remove("show");$("helpOverlay").classList.remove("show");}
+  if(e.key==="Escape"){closeZoom();$("editOverlay").classList.remove("show");$("helpOverlay").classList.remove("show");$("optOverlay").classList.remove("show");$("plOverlay").classList.remove("show");const ew=$("emoteWheel");if(ew)ew.classList.remove("show");}
 });
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
@@ -854,7 +1298,7 @@ addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
     if(touring)return;
-    const s=0.0032;
+    const s=0.0032*SETTINGS.sens;
     P.yaw+=(drag.type==="touch"?dx:-dx)*s;
     P.pitch=Math.max(-1.1,Math.min(1.1,P.pitch-dy*s));
   });
@@ -880,7 +1324,7 @@ addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
   function move(e){
     const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     let dx=e.clientX-cx,dy=e.clientY-cy;
-    const len=Math.hypot(dx,dy),max=42;
+    const len=Math.hypot(dx,dy),max=Math.max(28,r.width/2-22);
     if(len>max){dx*=max/len;dy*=max/len;}
     setKnob(dx,dy);joyVec={x:dx/max,y:dy/max};
     if(touring&&(Math.abs(joyVec.x)>0.3||Math.abs(joyVec.y)>0.3))stopTour();
@@ -979,7 +1423,7 @@ function updateTour(dt){
   tourT+=dt/dur;
   const t=Math.min(1,tourT),e=t*t*(3-2*t);
   P.x=tourFrom.x+dx*e;P.z=tourFrom.z+dz*e;
-  _dummy.position.set(P.x,1.7,P.z);_dummy.lookAt(target.look);
+  _dummy.position.set(P.x,eyeY(),P.z);_dummy.lookAt(target.look);
   camera.quaternion.slerpQuaternions(_q0,_dummy.quaternion,Math.min(1,e*1.15));
   if(t>=1){
     tourWait=target.wait;tourSeg++;tourT=0;
@@ -1160,11 +1604,18 @@ function animate(){
     P.z=Math.max(-59.2,Math.min(5.2,P.z+P.vz*dt));
     const moving=Math.hypot(P.vx,P.vz);
     if(!reduced&&moving>0.4)P.bob+=dt*moving*2.4;
-    camera.position.set(P.x,1.7+(reduced?0:Math.sin(P.bob)*0.035),P.z);
-    camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
+    if(SETTINGS.view==="upar"){
+      const bx=Math.max(-5.7,Math.min(5.7,P.x+Math.sin(P.yaw)*3.4));
+      const bz=Math.max(-60.5,Math.min(5.7,P.z+Math.cos(P.yaw)*3.4));
+      camera.position.set(bx,eyeY(),bz);
+      camera.lookAt(P.x-Math.sin(P.yaw)*2.2,1.35,P.z-Math.cos(P.yaw)*2.2);
+    }else{
+      camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(P.bob)*0.035),P.z);
+      camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
+    }
   }else if(touring){
     updateTour(dt);
-    camera.position.set(P.x,1.7+(reduced?0:Math.sin(t*1.6)*0.02),P.z);
+    camera.position.set(P.x,eyeY()+(reduced?0:Math.sin(t*1.6)*0.02),P.z);
     P.yaw=camera.rotation.y;P.pitch=camera.rotation.x;
   }else{
     /* entrance backdrop: slow drift */
@@ -1172,6 +1623,7 @@ function animate(){
     camera.lookAt(0,2.7,-30);
   }
 
+  updateCouple(dt,t);
   /* heart pulse + particles */
   if(heartSprite){
     const beat=reduced?1:1+Math.pow(Math.max(0,Math.sin(t*2.2)),3)*0.07;
@@ -1289,9 +1741,173 @@ function resizePhoto(file,max,cb){
   img.src=url;
 }
 
+
+/* ---------- Playlist panel (order apne hisaab se) ---------- */
+function plRow(song,i,extra){
+  const row=document.createElement("div");
+  row.className="plRow"+(!extra&&i===songIdx?" now":"");
+  const pt=document.createElement("div");pt.className="pt";
+  const b=document.createElement("b");b.textContent=(extra?"":"❤️ ")+song.t;
+  const sp=document.createElement("span");sp.textContent=song.a||"";
+  pt.appendChild(b);pt.appendChild(sp);row.appendChild(pt);
+  const mk=(txt,act,title)=>{
+    const btn=document.createElement("button");
+    btn.className="gbtn";btn.textContent=txt;btn.title=title;
+    btn.onclick=()=>plAction(act,i,song);
+    row.appendChild(btn);
+  };
+  if(extra){mk("➕","add","Playlist me add karo");}
+  else{
+    mk("▶","play","Bajao");mk("↑","up","Upar");mk("↓","down","Neeche");mk("✕","del","Hatao");
+  }
+  return row;
+}
+function renderPlaylist(){
+  const list=$("plList");if(!list)return;
+  list.innerHTML="";
+  playlist.forEach((song,i)=>list.appendChild(plRow(song,i,false)));
+  const ex=$("plExtra");ex.innerHTML="";
+  const inPl=new Set(playlist.map(x=>x.id));
+  const rest=EXTRA_SONGS.filter(x=>!inPl.has(x.id));
+  if(!rest.length){
+    const d=document.createElement("p");d.className="note";
+    d.textContent="Sab gaane playlist me aa gaye ❤️";ex.appendChild(d);
+  }
+  rest.forEach((song,i)=>ex.appendChild(plRow(song,i,true)));
+}
+function plAction(act,i,song){
+  if(act==="play"){showPlayer(true);playSong(i);renderPlaylist();return;}
+  if(act==="add"){
+    playlist.push({t:song.t,a:song.a,id:song.id});
+    savePlaylist();renderPlaylist();toast("➕ "+song.t+" playlist me aa gaya 🎵");return;
+  }
+  if(act==="del"){
+    if(playlist.length<=1){toast("⚠️ Kam se kam ek gaana rakho");return;}
+    const wasCurrent=i===songIdx;
+    playlist.splice(i,1);
+    if(songIdx>=playlist.length)songIdx=playlist.length-1;
+    else if(i<songIdx)songIdx--;
+    savePlaylist();renderPlaylist();updateSongMeta();
+    if(wasCurrent&&wantPlay)playSong(songIdx);
+    toast("✕ Gaana hat gaya");return;
+  }
+  if(act==="up"||act==="down"){
+    const j=act==="up"?i-1:i+1;
+    if(j<0||j>=playlist.length)return;
+    const tmp=playlist[i];playlist[i]=playlist[j];playlist[j]=tmp;
+    if(songIdx===i)songIdx=j;else if(songIdx===j)songIdx=i;
+    savePlaylist();renderPlaylist();return;
+  }
+}
+on("listBtn","click",()=>{renderPlaylist();$("plOverlay").classList.add("show");});
+on("plCloseBtn","click",()=>$("plOverlay").classList.remove("show"));
+on("plOverlay","click",e=>{if(e.target.id==="plOverlay")e.target.classList.remove("show");});
+on("plResetBtn","click",()=>{
+  playlist=ORIGINAL_SONGS.slice();songIdx=0;
+  savePlaylist();renderPlaylist();updateSongMeta();
+  toast("↺ Original 12 gaane wapas aa gaye 🎵");
+});
+updateSongMeta();
+
+/* ---------- Player drag (kahin bhi ghumao) ---------- */
+(function(){
+  const player=$("player");if(!player)return;
+  let drag=null,lastTap=-10000;
+  function applyPos(x,y){
+    const w=player.offsetWidth,h=player.offsetHeight;
+    x=Math.max(4,Math.min(innerWidth-w-4,x));
+    y=Math.max(4,Math.min(innerHeight-h-4,y));
+    player.classList.add("dragged");
+    player.style.left=x+"px";player.style.top=y+"px";player.style.bottom="auto";
+    return{x,y};
+  }
+  function resetPos(){
+    player.classList.remove("dragged");
+    player.style.left="";player.style.top="";player.style.bottom="";
+    try{localStorage.removeItem("loveMuseum.playerPos.v1");}catch(e){}
+    toast("🎵 Player wapas apni jagah par");
+  }
+  try{
+    const pos=JSON.parse(localStorage.getItem("loveMuseum.playerPos.v1")||"null");
+    if(pos&&typeof pos.x==="number")requestAnimationFrame(()=>applyPos(pos.x,pos.y));
+  }catch(e){}
+  addEventListener("resize",()=>{
+    if(player.classList.contains("dragged")){
+      const r=player.getBoundingClientRect();applyPos(r.left,r.top);
+    }
+  });
+  ["dragGrip","songMeta"].forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.addEventListener("pointerdown",e=>{
+      const now=performance.now();
+      if(now-lastTap<350){lastTap=0;resetPos();return;}
+      lastTap=now;
+      const r=player.getBoundingClientRect();
+      drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,moved:false};
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove",e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+      if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+      drag.moved=true;
+      applyPos(drag.ox+dx,drag.oy+dy);
+    });
+    const end=e=>{
+      if(!drag||e.pointerId!==drag.id)return;
+      if(drag.moved){
+        const r=player.getBoundingClientRect();
+        try{localStorage.setItem("loveMuseum.playerPos.v1",
+          JSON.stringify({x:r.left,y:r.top}));}catch(err){}
+      }
+      drag=null;
+    };
+    el.addEventListener("pointerup",end);
+    el.addEventListener("pointercancel",end);
+    el.addEventListener("dblclick",resetPos);
+  });
+})();
+
+/* ---------- Emote wheel + Options wiring ---------- */
+on("emoteBtn","click",()=>{
+  const w=$("emoteWheel");if(w)w.classList.toggle("show");
+  $("emoteBtn").classList.toggle("on",!!(w&&w.classList.contains("show")));
+});
+document.querySelectorAll(".emoteBtn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const w=$("emoteWheel");if(w)w.classList.remove("show");
+    $("emoteBtn").classList.remove("on");
+    playEmote(btn.dataset.emote);
+  });
+});
+on("optBtn","click",()=>{applySettings();$("optOverlay").classList.add("show");});
+on("optCloseBtn","click",()=>$("optOverlay").classList.remove("show"));
+on("optOverlay","click",e=>{if(e.target.id==="optOverlay")e.target.classList.remove("show");});
+function bindOpt(id,key,parse){
+  const el=$(id);if(!el)return;
+  el.addEventListener("input",()=>{
+    SETTINGS[key]=parse(el);saveSettings();applySettings();
+  });
+  el.addEventListener("change",()=>{
+    SETTINGS[key]=parse(el);saveSettings();applySettings();
+  });
+}
+bindOpt("optHeight","height",el=>parseFloat(el.value));
+bindOpt("optFov","fov",el=>parseFloat(el.value));
+bindOpt("optSens","sens",el=>parseFloat(el.value));
+bindOpt("optUi","ui",el=>parseFloat(el.value));
+bindOpt("optView","view",el=>el.value);
+bindOpt("optAutoEmote","autoEmote",el=>el.checked);
+bindOpt("optHearts","hearts",el=>el.checked);
+on("optResetBtn","click",()=>{
+  SETTINGS=Object.assign({},SETTINGS_DEFAULT);
+  saveSettings();applySettings();
+  toast("↺ Options reset ho gaye");
+});
+
 /* ---------- Init ---------- */
 applyNames();
-try{buildScene();animate();}
+try{buildScene();applySettings();animate();}
 catch(e){
   console.error(e);
   toast("⚠️ 3D museum load nahi hua — browser update karke phir try karo");
