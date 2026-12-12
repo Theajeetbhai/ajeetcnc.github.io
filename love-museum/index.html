@@ -232,6 +232,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
 .adminErr{display:none;margin-top:12px;padding:10px 14px;border-radius:14px;background:rgba(160,20,50,.35);border:1px solid rgba(255,120,150,.55);color:#ffd9e4;font-size:14px;font-weight:700;text-align:center}
 .pwBox{margin-top:18px;padding:14px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14)}
 .pwBox h3{font-size:16px;margin-bottom:2px}
+
+/* ---------- Emote panel: 22 poses grid ---------- */
+#emoteWheel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);width:min(430px,94vw);max-height:min(78vh,620px);margin:0;z-index:8;opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.56,.64,1);padding:14px 12px 12px}
+#emoteWheel.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#emoteWheel .hub{position:static;transform:none;width:auto;height:auto;margin:0 auto 10px;font-size:15px}
+.emoteGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;max-height:calc(min(78vh,620px) - 74px);padding:2px;scrollbar-width:thin}
+#emoteWheel .emoteBtn{position:static;left:auto;top:auto;width:auto;height:auto;margin:0;transform:none;border-radius:18px;padding:10px 2px 8px;background:rgba(255,255,255,.06)}
+#emoteWheel .emoteBtn:active{transform:scale(.92);background:rgba(255,94,138,.35)}
+#emoteWheel .emoteBtn .em{font-size:24px}
+#emoteWheel .emoteBtn .lb{font-size:10px;line-height:1.25}
+@media (max-width:640px){#emoteWheel{width:94vw}.emoteGrid{gap:6px}#emoteWheel .emoteBtn .em{font-size:21px}}
 </style>
 </head>
 <body>
@@ -292,14 +303,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160812;font-family:
     <button class="gbtn" id="listBtn">🎵 List</button>
     <button class="gbtn" id="videoBtn">🎬 Video</button>
   </div>
-  <div id="emoteWheel">
-    <div class="hub glass">😍<br>Love<br>Emote</div>
-    <button class="emoteBtn glass" style="--a:0deg" data-emote="heart"><span class="em">❤️</span><span class="lb">Dil Banao</span></button>
-    <button class="emoteBtn glass" style="--a:60deg" data-emote="hug"><span class="em">🤗</span><span class="lb">Gale Lago</span></button>
-    <button class="emoteBtn glass" style="--a:120deg" data-emote="dance"><span class="em">💃</span><span class="lb">Dance</span></button>
-    <button class="emoteBtn glass" style="--a:180deg" data-emote="kiss"><span class="em">😘</span><span class="lb">Kiss Bhejo</span></button>
-    <button class="emoteBtn glass" style="--a:240deg" data-emote="propose"><span class="em">💍</span><span class="lb">Propose</span></button>
-    <button class="emoteBtn glass" style="--a:300deg" data-emote="twirl"><span class="em">🌀</span><span class="lb">Ghumao</span></button>
+  <div id="emoteWheel" class="glass">
+    <div class="hub">😍 Love Emote — 22 Pose</div>
+    <div class="emoteGrid">
+      <button class="emoteBtn glass" data-emote="heart"><span class="em">❤️</span><span class="lb">Dil Banao</span></button>
+      <button class="emoteBtn glass" data-emote="hug"><span class="em">🤗</span><span class="lb">Gale Lago</span></button>
+      <button class="emoteBtn glass" data-emote="dance"><span class="em">💃</span><span class="lb">Dance</span></button>
+      <button class="emoteBtn glass" data-emote="kiss"><span class="em">💋</span><span class="lb">Real Kiss</span></button>
+      <button class="emoteBtn glass" data-emote="propose"><span class="em">💍</span><span class="lb">Propose</span></button>
+      <button class="emoteBtn glass" data-emote="twirl"><span class="em">🌀</span><span class="lb">Ghumao</span></button>
+      <button class="emoteBtn glass" data-emote="namaste"><span class="em">🙏</span><span class="lb">Namaste</span></button>
+      <button class="emoteBtn glass" data-emote="salaam"><span class="em">🫡</span><span class="lb">Salaam</span></button>
+      <button class="emoteBtn glass" data-emote="thumbs"><span class="em">👍</span><span class="lb">Thumbs Up</span></button>
+      <button class="emoteBtn glass" data-emote="taali"><span class="em">👏</span><span class="lb">Taali</span></button>
+      <button class="emoteBtn glass" data-emote="jump"><span class="em">🤸</span><span class="lb">Khushi Jump</span></button>
+      <button class="emoteBtn glass" data-emote="flykiss"><span class="em">😘</span><span class="lb">Flying Kiss</span></button>
+      <button class="emoteBtn glass" data-emote="sharmana"><span class="em">🥰</span><span class="lb">Sharmana</span></button>
+      <button class="emoteBtn glass" data-emote="selfie"><span class="em">📸</span><span class="lb">Selfie Pose</span></button>
+      <button class="emoteBtn glass" data-emote="guitar"><span class="em">🎸</span><span class="lb">Guitar</span></button>
+      <button class="emoteBtn glass" data-emote="dj"><span class="em">🎧</span><span class="lb">DJ Dance</span></button>
+      <button class="emoteBtn glass" data-emote="bhangra"><span class="em">🕺</span><span class="lb">Bhangra</span></button>
+      <button class="emoteBtn glass" data-emote="slowdance"><span class="em">💃</span><span class="lb">Slow Dance</span></button>
+      <button class="emoteBtn glass" data-emote="haath"><span class="em">🤝</span><span class="lb">Haath Pakdo</span></button>
+      <button class="emoteBtn glass" data-emote="victory"><span class="em">🏆</span><span class="lb">Victory</span></button>
+      <button class="emoteBtn glass" data-emote="sochna"><span class="em">🤔</span><span class="lb">Sochna</span></button>
+      <button class="emoteBtn glass" data-emote="hasna"><span class="em">😂</span><span class="lb">Hasna</span></button>
+    </div>
   </div>
 </div>
 
@@ -1088,8 +1117,16 @@ function refreshFinal(){
 let couple=null,emoteName=null,emoteT=0,emoteDur=0,autoEmoteT=0;
 const EMOTES={
   heart:{label:"❤️ Dil Banao",dur:3.4},hug:{label:"🤗 Gale Lago",dur:3.6},
-  dance:{label:"💃 Dance",dur:4.2},kiss:{label:"😘 Kiss Bhejo",dur:3.0},
-  propose:{label:"💍 Propose",dur:4.4},twirl:{label:"🌀 Ghumao",dur:3.6}
+  dance:{label:"💃 Dance",dur:4.2},kiss:{label:"💋 Real Kiss",dur:4.6},
+  propose:{label:"💍 Propose",dur:4.4},twirl:{label:"🌀 Ghumao",dur:3.6},
+  namaste:{label:"🙏 Namaste",dur:3.2},salaam:{label:"🫡 Salaam",dur:3.0},
+  thumbs:{label:"👍 Thumbs Up",dur:3.0},taali:{label:"👏 Taali",dur:3.6},
+  jump:{label:"🤸 Khushi Jump",dur:3.2},flykiss:{label:"😘 Flying Kiss",dur:3.2},
+  sharmana:{label:"🥰 Sharmana",dur:3.6},selfie:{label:"📸 Selfie Pose",dur:3.6},
+  guitar:{label:"🎸 Guitar",dur:4.2},dj:{label:"🎧 DJ Dance",dur:4.2},
+  bhangra:{label:"🕺 Bhangra",dur:4.2},slowdance:{label:"💃 Slow Dance",dur:4.6},
+  haath:{label:"🤝 Haath Pakdo",dur:3.8},victory:{label:"🏆 Victory",dur:3.6},
+  sochna:{label:"🤔 Sochna",dur:3.6},hasna:{label:"😂 Hasna",dur:3.6}
 };
 function cmat(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.55,metalness:0.04});}
 function limbMesh(r,len,color){
@@ -1554,7 +1591,7 @@ function makeGLBGirl(model){
       spineP.rotation.x=reduced?0:Math.sin(t*1.7)*0.022;
       const ph=t%3.6;
       const blink=ph>3.42?Math.sin((ph-3.42)/0.18*Math.PI):0;
-      const kiss=(typeof emoteName!=="undefined"&&emoteName==="kiss");
+      const kiss=(typeof emoteName!=="undefined"&&(emoteName==="kiss"||emoteName==="flykiss"));
       for(const m of morphMeshes){
         const d=m.morphTargetDictionary,inf=m.morphTargetInfluences;
         const set=(name,v)=>{if(d[name]!==undefined)inf[d[name]]=v;};
@@ -1603,6 +1640,41 @@ function loadGirlAvatar(){
   })();
 }
 
+/* Neon red hearts — Real Kiss par chamakte laal dil udte hain (pooled sprites) */
+let neonHearts=null;
+function neonHeartTexture(){
+  const c=mkCanvas(128,128),x=c.getContext("2d");
+  const g=x.createRadialGradient(64,64,4,64,64,62);
+  g.addColorStop(0,"rgba(255,60,90,.95)");g.addColorStop(0.45,"rgba(255,0,60,.55)");
+  g.addColorStop(1,"rgba(255,0,60,0)");
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  x.shadowColor="#ff0040";x.shadowBlur=18;
+  x.fillStyle="#ff1744";heartPath(x,64,34,52);x.fill();
+  x.shadowBlur=8;x.fillStyle="#ff5e7a";heartPath(x,64,40,40);x.fill();
+  x.shadowBlur=0;x.fillStyle="rgba(255,255,255,.85)";heartPath(x,52,48,13);x.fill();
+  return tex(c);
+}
+function neonBurst(n){
+  if(!couple)return;
+  if(!neonHearts){
+    neonHearts=[];const nt=neonHeartTexture();
+    for(let i=0;i<28;i++){
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nt,transparent:true,depthWrite:false,opacity:0,blending:THREE.AdditiveBlending}));
+      sp.visible=false;couple.fx.add(sp);
+      neonHearts.push({sp,life:0,max:1,vx:0,vy:0,vz:0,ph:Math.random()*6.28,base:0.2});
+    }
+  }
+  let c=0;
+  for(const b of neonHearts){
+    if(b.life>0)continue;
+    b.max=2.2+Math.random()*0.7;b.life=b.max;b.sp.visible=true;
+    b.base=0.16+Math.random()*0.22;
+    b.sp.position.set((Math.random()-0.5)*0.85,1.45+Math.random()*0.35,(Math.random()-0.5)*0.4);
+    b.vx=(Math.random()-0.5)*0.45;b.vy=0.75+Math.random()*0.75;b.vz=(Math.random()-0.5)*0.4;
+    b.sp.material.opacity=1;
+    if(++c>=n)break;
+  }
+}
 function heartBurst(n,spread){
   if(!couple)return;let c=0;
   for(const b of couple.burst){
@@ -1627,7 +1699,9 @@ function playEmote(name){
   emoteName=name;emoteT=0;emoteDur=EMOTES[name].dur;autoEmoteT=0;
   toast(EMOTES[name].label+(emotePartnerMode?" — partner ke saath ❤️":" ❤️"));
   const burstLater=(delay,n,spread)=>setTimeout(()=>{if(emoteName===name)heartBurst(n,spread);},delay);
-  if(name==="kiss")burstLater(650,16,1.6);
+  if(name==="kiss"){burstLater(650,10,1.4);setTimeout(()=>{if(emoteName===name)neonBurst(emotePartnerMode?24:12);},emotePartnerMode?1500:700);}
+  if(name==="flykiss"){burstLater(700,12,1.6);setTimeout(()=>{if(emoteName===name)neonBurst(10);},900);}
+  if(name==="sharmana"||name==="slowdance"||name==="haath")burstLater(900,12,1.8);
   if(name==="heart")burstLater(800,12,2.2);
   if(name==="propose")burstLater(1500,14,1.8);
 }
@@ -1729,6 +1803,96 @@ function glbDance(pp,e,osc,bounce,spin,side){
   pp.legR.rotation.x=Math.max(0,-osc)*0.38*e;
   pp.headG.rotation.z=osc*0.12*e;
 }
+
+/* ---------- 16 naye ORIGINAL poses (data-driven) ----------
+   Values boy/procedural rig ke liye hain; GLB girl par capped-angle
+   variant lagta hai (arm/fore magnitude ~0.75, fore-z sign flip —
+   heart pose se verify kiya gaya convention). */
+const POSES={
+  namaste:{aL:[-0.55,0.55],aR:[-0.55,-0.55],fL:[-1.15,0.25],fR:[-1.15,-0.25],head:[0.20,0],hipsX:0.10},
+  salaam:{aL:[-0.10,0.25],aR:[-0.85,-0.85],fL:[-0.20,0],fR:[-2.15,0.35],head:[0.06,-0.08]},
+  thumbs:{aL:[-0.15,0.30],aR:[-2.55,-0.45],fL:[-0.25,0],fR:[-0.25,0],head:[-0.08,0.14],bounce:0.05},
+  taali:{aL:[-1.10,0.38],aR:[-1.10,-0.38],fL:[-0.55,0.30],fR:[-0.55,-0.30],head:[-0.05,0],motion:"clap",bounce:0.03},
+  jump:{aL:[-0.30,-2.65],aR:[-0.30,2.65],fL:[-0.20,0],fR:[-0.20,0],head:[-0.18,0],motion:"jump",legL:0.45,legR:-0.35},
+  flykiss:{aL:[-0.20,0.45],aR:[-0.85,-0.55],fL:[-0.30,0],fR:[-2.05,0.25],head:[-0.10,0.22],motion:"flykiss",bounce:0.03},
+  sharmana:{aL:[-0.70,0.80],aR:[-0.70,-0.80],fL:[-2.00,0.20],fR:[-2.00,-0.20],head:[0.16,0.26],motion:"sway"},
+  selfie:{aL:[-0.90,0.90],aR:[-2.20,-0.70],fL:[-2.10,0.30],fR:[-0.25,0],head:[-0.06,-0.20],bounce:0.025},
+  guitar:{aL:[-1.00,-0.65],aR:[-0.70,-0.50],fL:[-0.70,0.40],fR:[-1.10,-0.20],head:[0.10,0.18],motion:"strum",bounce:0.03},
+  dj:{aL:[-0.80,1.10],aR:[-2.40,-0.40],fL:[-2.20,0.10],fR:[-0.40,0],head:[0.05,-0.16],motion:"pump",bounce:0.06},
+  bhangra:{aL:[-0.25,-2.35],aR:[-0.25,2.35],fL:[-0.35,0],fR:[-0.35,0],head:[-0.10,0],motion:"bhangra",bounce:0.07},
+  slowdance:{aL:[-1.20,0.70],aR:[-0.90,-1.00],fL:[-0.90,0.50],fR:[-0.70,-0.40],head:[0.06,0.20],motion:"slow"},
+  haath:{aL:[-0.15,0.30],aR:[-1.35,-0.25],fL:[-0.25,0],fR:[-0.15,0],head:[-0.04,0.12],bounce:0.02},
+  victory:{aL:[-0.25,-2.55],aR:[-0.25,2.55],fL:[-0.15,0],fR:[-0.15,0],head:[-0.20,0],motion:"victory"},
+  sochna:{aL:[-0.50,0.90],aR:[-0.70,-0.60],fL:[-1.20,0.60],fR:[-2.30,0.20],head:[0.18,0.22]},
+  hasna:{aL:[-0.60,0.70],aR:[-0.60,-0.70],fL:[-1.30,0.40],fR:[-1.30,-0.40],head:[-0.32,0],hipsX:-0.16,motion:"laugh",bounce:0.035}
+};
+function applyNewPose(pp,name,e,t,p,side,partner){
+  const P0=POSES[name];if(!P0)return;
+  const glb=!!pp.isGLB, k=glb?0.75:1;
+  const cap=(v,m)=>Math.max(-m,Math.min(m,v));
+  let aL=P0.aL.slice(),aR=P0.aR.slice(),fL=P0.fL.slice(),fR=P0.fR.slice();
+  let head=P0.head?P0.head.slice():[0,0],hipsX=P0.hipsX||0,hipsZ=0,lift=0;
+  const osc=Math.sin(t*7),bounce=Math.abs(Math.sin(t*6));
+  if(P0.motion==="clap"){const c=Math.sin(t*11)*0.20;aL[1]+=c;aR[1]-=c;fL[1]+=c*0.6;fR[1]-=c*0.6;}
+  else if(P0.motion==="jump"){lift=Math.sin(Math.min(1,p)*Math.PI)*(glb?0.22:0.34)*e;}
+  else if(P0.motion==="victory"){lift=Math.abs(Math.sin(t*5.2))*(glb?0.10:0.16)*e;}
+  else if(P0.motion==="flykiss"){
+    const throwP=ss(0.42,0.62,p);
+    aR=[-0.85-0.85*throwP,-0.55+0.25*throwP];
+    fR=[-2.05+1.95*throwP,0.25-0.25*throwP];
+    head[1]=0.22*(1-throwP*0.5);
+  }
+  else if(P0.motion==="sway"){hipsZ=Math.sin(t*2.6)*0.09;head[1]+=Math.sin(t*2.6)*0.07;}
+  else if(P0.motion==="strum"){fR[0]+=Math.sin(t*10)*0.38;hipsZ=osc*0.05;}
+  else if(P0.motion==="pump"){aR[0]+=Math.sin(t*8.4)*0.30;fR[0]+=Math.sin(t*8.4)*0.25;}
+  else if(P0.motion==="bhangra"){
+    aL[1]=-2.35+Math.max(0,osc)*0.55;aR[1]=2.35-Math.max(0,-osc)*0.55;
+    hipsZ=osc*0.13;head[1]=osc*0.10;
+  }
+  else if(P0.motion==="slow"){hipsZ=Math.sin(t*2.0)*0.10;head[1]+=Math.sin(t*2.0)*0.06;}
+  else if(P0.motion==="laugh"){hipsZ=Math.sin(t*13)*0.05;head[0]+=Math.sin(t*13)*0.05;}
+  if(name==="haath"&&partner){
+    /* partner ki taraf wala haath aage badhao */
+    if(side<0){aR=[-1.30,-0.55];fR=[-0.15,0];aL=[-0.15,0.30];fL=[-0.25,0];}
+    else{aL=[-1.30,0.55];fL=[-0.15,0];aR=[-0.15,-0.30];fR=[-0.25,0];}
+  }
+  if(name==="slowdance"&&partner){
+    if(side<0){aL=[-0.95,0.95];fL=[-0.85,0.55];aR=[-1.05,-0.75];fR=[-0.65,-0.45];}
+    else{aR=[-0.95,-0.95];fR=[-0.85,-0.55];aL=[-1.05,0.75];fL=[-0.65,0.45];}
+  }
+  const idleZ=glb?0.16:0.14;
+  pp.armL.rotation.x=aL[0]*k*e+(glb?-0.14:0)*(1-e);
+  pp.armR.rotation.x=aR[0]*k*e+(glb?-0.14:0)*(1-e);
+  pp.armL.rotation.z=(glb?-cap(aL[1]*k,2.35):cap(aL[1]*k,2.35))*e+idleZ*(1-e);
+  pp.armR.rotation.z=(glb?-cap(aR[1]*k,2.35):cap(aR[1]*k,2.35))*e-idleZ*(1-e);
+  pp.foreL.rotation.x=fL[0]*(glb?0.8:1)*e-0.20*(1-e);
+  pp.foreR.rotation.x=fR[0]*(glb?0.8:1)*e-0.20*(1-e);
+  pp.foreL.rotation.z=(glb?-fL[1]:fL[1])*k*e;
+  pp.foreR.rotation.z=(glb?-fR[1]:fR[1])*k*e;
+  pp.headG.rotation.x=head[0]*e;pp.headG.rotation.z=head[1]*e;
+  pp.hips.rotation.x=hipsX*e;pp.hips.rotation.z=hipsZ*e;
+  if(P0.legL!==undefined){pp.legL.rotation.x=P0.legL*e;pp.legR.rotation.x=P0.legR*e;}
+  if(name==="bhangra"){pp.legL.rotation.x=Math.max(0,osc)*0.35*e;pp.legR.rotation.x=Math.max(0,-osc)*0.35*e;}
+  pp.root.position.y+=lift+(P0.bounce?bounce*P0.bounce*(glb?0.6:1)*e:0);
+  if(pp.dress&&(name==="jump"||name==="victory"||name==="bhangra"))
+    pp.dress.scale.set(1+0.15*e,1,1+0.15*e);
+}
+/* Real Kiss partner pose — dono paas aakar, baahen partner ke aas-paas,
+   sir opposite tilt, chehre lagbhag chhoote hue, hold, phir wapas */
+function realKissPose(pp,e,t,side){
+  const glb=!!pp.isGLB,k=glb?0.78:1;
+  /* arms around partner waist/back height */
+  pp.armL.rotation.x=-0.95*k*e;pp.armR.rotation.x=-0.95*k*e;
+  pp.armL.rotation.z=(glb?-0.30:0.55)*e+0.14*(1-e);
+  pp.armR.rotation.z=(glb?0.30:-0.55)*e-0.14*(1-e);
+  pp.foreL.rotation.x=-0.85*e;pp.foreR.rotation.x=-0.85*e;
+  pp.foreL.rotation.z=(glb?-0.45:0.55)*e;pp.foreR.rotation.z=(glb?0.45:-0.55)*e;
+  /* lean in + opposite head tilt; ladki sir upar, ladka sir neeche */
+  pp.hips.rotation.x=0.26*e;
+  pp.headG.rotation.z=side*0.34*e;
+  pp.headG.rotation.x=(pp.girl?-0.16:0.20)*e;
+  pp.root.position.y+=Math.sin(t*2.4)*0.008*e;
+}
 function updateCouple(dt,t){
   if(!couple||!playerPerson||!partnerPerson)return;
   const{boy,girl}=couple;
@@ -1798,6 +1962,17 @@ function updateCouple(dt,t){
     b.sp.position.x+=b.vx*dt;b.sp.position.y+=b.vy*dt;b.sp.position.z+=b.vz*dt;
     b.vy+=0.35*dt;
     b.sp.material.opacity=Math.max(0,Math.min(0.95,b.life));
+    if(b.life<=0)b.sp.visible=false;
+  }
+  if(neonHearts)for(const b of neonHearts){
+    if(b.life<=0)continue;
+    b.life-=dt;
+    b.sp.position.x+=b.vx*dt+Math.sin(t*3.1+b.ph)*0.14*dt;
+    b.sp.position.y+=b.vy*dt;b.sp.position.z+=b.vz*dt;
+    const lf=Math.max(0,b.life/b.max);
+    const pulse=1+Math.sin(t*9+b.ph)*0.16;
+    const sc=b.base*pulse*(0.7+0.3*lf);b.sp.scale.set(sc,sc,1);
+    b.sp.material.opacity=Math.min(1,lf*1.6);
     if(b.life<=0)b.sp.visible=false;
   }
 
@@ -1870,15 +2045,14 @@ function updateCouple(dt,t){
       pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
       pp.headG.rotation.z=osc*0.18*e;}
     }else if(emoteName==="kiss"){
-      const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
-      if(pp.isGLB)glbKiss(pp,ph2,e);
-      else{
-      pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
-      pp.armL.rotation.z=(-0.45)*e;}
-      pp.headG.rotation.z=0.24*e;
-      pp.headG.rotation.x=-0.12*e;pp.hips.rotation.x=0.16*e;
-      pp.root.position.y+=bounce*0.04*e;
-    }else if(emoteName==="propose"){
+    /* Real Kiss: roots paas (slot ±0.42 se ±0.225 ≈ 0.45m apart), facing,
+       lean-in apex par chehre ~0.15m, hold, phir envelope se wapas */
+    const kissE=ss(0.10,0.34,p)*ss(1,0.80,p);
+    boy.root.position.x+=0.185*kissE;girl.root.position.x-=0.185*kissE;
+    boy.root.position.y-=0.03*kissE;girl.root.position.y+=0.05*kissE; /* height fark barabar */
+    boy.root.rotation.y=1.25*kissE;girl.root.rotation.y=-1.25*kissE;
+    realKissPose(boy,kissE,t,-1);realKissPose(girl,kissE,t,1);
+  }else if(emoteName==="propose"){
       pp.root.position.y-=0.40*e;
       pp.legL.rotation.x=-1.45*e;pp.legR.rotation.x=0.55*e;
       pp.hips.rotation.x=0.18*e;pp.headG.rotation.x=-0.28*e;
@@ -1894,6 +2068,8 @@ function updateCouple(dt,t){
       pp.root.position.y+=bounce*(pp.isGLB?0.035:0.06)*e;
       if(pp.dress)pp.dress.scale.set(1+0.38*e,1,1+0.38*e);
       pp.headG.rotation.z=0.18*e;
+    }else{
+      applyNewPose(pp,emoteName,e,t,p,playerGender==="boy"?-1:1,false);
     }
     return;
   }
@@ -1989,6 +2165,12 @@ function updateCouple(dt,t){
     boy.armL.rotation.x=-0.5*e;
     boy.hips.rotation.x=0.22*e;boy.headG.rotation.x=0.2*e;
     boy.root.rotation.y=0.35*e;
+  }else{
+    if(emoteName==="slowdance"||emoteName==="haath"){
+      boy.root.position.x+=0.10*e;girl.root.position.x-=0.10*e;
+      boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
+    }
+    both((pp,side)=>applyNewPose(pp,emoteName,e,t,p,side,true));
   }
 }
 
