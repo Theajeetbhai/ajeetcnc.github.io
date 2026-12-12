@@ -792,7 +792,7 @@ let finalMsgMesh=null,entrancePlate=null;
 
 function tex(canvas,rx,ry){
   const t=new THREE.CanvasTexture(canvas);
-  t.encoding=THREE.sRGBEncoding;t.anisotropy=(typeof renderer!=="undefined"&&renderer&&renderer.capabilities)?Math.min(8,renderer.capabilities.getMaxAnisotropy()):4;
+  t.encoding=THREE.sRGBEncoding;t.anisotropy=(typeof renderer!=="undefined"&&renderer&&renderer.capabilities)?Math.min(16,renderer.capabilities.getMaxAnisotropy()):4;
   if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry||1);}
   return t;
 }
@@ -885,10 +885,10 @@ function heartGlowCanvas(){
 }
 function buildScene(){
   renderer=new THREE.WebGLRenderer({canvas:$("scene"),antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2.5)); /* quality: 2.5 DPR cap, auto-scaler slow frames par step-down karega */
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.15;
+  renderer.toneMappingExposure=1.22;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();
@@ -898,24 +898,24 @@ function buildScene(){
   camera.rotation.order="YXZ";
   clock=new THREE.Clock();
 
-  scene.add(new THREE.AmbientLight(0xffe3ec,0.32));
-  const hemi=new THREE.HemisphereLight(0xfff2e0,0x3a1c2c,0.85);scene.add(hemi);
+  scene.add(new THREE.AmbientLight(0xffe3ec,0.27));
+  const hemi=new THREE.HemisphereLight(0xfff2e0,0x3a1c2c,0.76); /* wash kam — characters plastic nahi lagenge */scene.add(hemi);
   const pink=new THREE.PointLight(0xff5e8a,1.5,30);pink.position.set(0,4.4,-57);scene.add(pink);
   const warm=new THREE.PointLight(0xffd9a0,0.8,34);warm.position.set(0,5.6,-24);scene.add(warm);
   /* natural soft daylight key light — player ke saath chalta hai, soft shadows */
-  keyLight=new THREE.DirectionalLight(0xffe6c4,0.95);
+  keyLight=new THREE.DirectionalLight(0xffe6c4,1.06);
   keyLight.castShadow=true;
-  keyLight.shadow.mapSize.set(1024,1024);
+  keyLight.shadow.mapSize.set(2048,2048);
   keyLight.shadow.camera.left=-9;keyLight.shadow.camera.right=9;
   keyLight.shadow.camera.top=9;keyLight.shadow.camera.bottom=-9;
   keyLight.shadow.camera.near=1;keyLight.shadow.camera.far=32;
   keyLight.shadow.bias=-0.0006;keyLight.shadow.radius=4;
   scene.add(keyLight);scene.add(keyLight.target);
   /* stage (couple) + final heart par spotlight, penumbra soft */
-  const stageSpot=new THREE.SpotLight(0xffe2b0,1.15,18,0.62,0.65,1.2);
+  const stageSpot=new THREE.SpotLight(0xffe2b0,1.28,18,0.62,0.88,1.2);
   stageSpot.position.set(0,6.4,1.6);stageSpot.target.position.set(0,0.4,-2.8);
   scene.add(stageSpot);scene.add(stageSpot.target);
-  const heartSpot=new THREE.SpotLight(0xffb3c9,1.0,22,0.7,0.7,1.2);
+  const heartSpot=new THREE.SpotLight(0xffb3c9,1.08,22,0.7,0.92,1.2);
   heartSpot.position.set(0,6.2,-52);heartSpot.target.position.set(0,3.4,-61);
   scene.add(heartSpot);scene.add(heartSpot.target);
 
@@ -1102,7 +1102,7 @@ function limbMesh(r,len,color){
 }
 /* ---- realistic human characters (reference-inspired, original) ---- */
 function faceTexture(girl,skin){
-  const c=mkCanvas(512,256),x=c.getContext("2d");
+  const c=mkCanvas(1024,512),x=c.getContext("2d");x.scale(2,2); /* 1024px face — sharp eyes/beard */
   const base="#"+skin.toString(16).padStart(6,"0");
   x.fillStyle=base;x.fillRect(0,0,512,256);
   const g=x.createRadialGradient(128,118,10,128,118,120);
@@ -1122,6 +1122,12 @@ function faceTexture(girl,skin){
     x.fillStyle="#140a18";x.beginPath();x.arc(ex,eyeY,girl?3.6:3.2,0,7);x.fill();
     x.fillStyle="rgba(255,255,255,.95)";x.beginPath();x.arc(ex-3,eyeY-3.5,2.6,0,7);x.fill();
     x.fillStyle="rgba(255,255,255,.6)";x.beginPath();x.arc(ex+3.5,eyeY+3,1.6,0,7);x.fill();
+    x.strokeStyle=girl?"rgba(90,70,160,.5)":"rgba(120,72,36,.55)";x.lineWidth=0.7;
+    for(let ii=0;ii<14;ii++){const aa=ii/14*Math.PI*2;x.beginPath();
+      x.moveTo(ex+Math.cos(aa)*3.4,eyeY+Math.sin(aa)*3.4);
+      x.lineTo(ex+Math.cos(aa)*(girl?9:7),eyeY+Math.sin(aa)*(girl?9:7));x.stroke();}
+    x.fillStyle="#140a18";x.beginPath();x.arc(ex,eyeY,girl?3.6:3.2,0,7);x.fill();
+    x.fillStyle="rgba(255,255,255,.95)";x.beginPath();x.arc(ex-3,eyeY-3.5,2.6,0,7);x.fill();
     /* upper lash line */
     x.strokeStyle=girl?"#1c1026":"#2a1a12";x.lineWidth=girl?4.4:3; x.lineCap="round";
     x.beginPath();x.ellipse(ex,eyeY-1.5,girl?17.5:14.5,girl?11.5:9,0,Math.PI*1.08,Math.PI*1.95);x.stroke();
@@ -1159,8 +1165,8 @@ function faceTexture(girl,skin){
     x.strokeStyle="rgba(26,16,11,.55)";x.lineWidth=3;
     x.beginPath();x.ellipse(cx,192,54,42,0,Math.PI*0.12,Math.PI*0.88);x.stroke();
     const R2=rng(97);
-    x.strokeStyle="rgba(18,10,8,.5)";x.lineWidth=1.4;
-    for(let i=0;i<340;i++){
+    x.strokeStyle="rgba(18,10,8,.45)";x.lineWidth=0.8;
+    for(let i=0;i<820;i++){
       const a=R2()*Math.PI,rr=0.55+R2()*0.45;
       const px=cx+Math.cos(a)*58*rr,py=168+Math.sin(a)*52*rr;
       if(py<160)continue;
@@ -1212,9 +1218,23 @@ function sareeTexture(){
   for(let px=16;px<512;px+=42){heartPath(x,px,472,13);x.fill();}
   return c;
 }
+function suitTexture(){
+  const c=mkCanvas(256,256),x=c.getContext("2d");
+  x.fillStyle="#17171d";x.fillRect(0,0,256,256);
+  for(let i=0;i<256;i+=3){
+    x.strokeStyle=i%6?"rgba(255,255,255,.045)":"rgba(0,0,0,.35)";x.lineWidth=1;
+    x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.stroke();
+    x.beginPath();x.moveTo(0,i);x.lineTo(256,i);x.stroke();
+  }
+  const R=rng(7);
+  for(let i=0;i<900;i++){x.fillStyle=R()>0.5?"rgba(255,255,255,.05)":"rgba(0,0,0,.3)";
+    x.fillRect(R()*256,R()*256,1.4,1.4);}
+  return c;
+}
 function makePerson(o){
   const root=new THREE.Group();
-  const skinMat=new THREE.MeshStandardMaterial({color:o.skin,roughness:0.42,metalness:0.02});
+  const skinMat=new THREE.MeshStandardMaterial({color:o.skin,roughness:o.girl?0.42:0.52,metalness:0.02});
+  const suitMat=o.girl?null:new THREE.MeshStandardMaterial({map:tex(suitTexture(),3,3),color:0x9a9aa2,roughness:0.66,metalness:0.03});
   const hairMat=new THREE.MeshStandardMaterial({map:tex(hairTexture(o.girl?"#1b1e4a":"#1d130c",o.girl?"rgba(140,150,255,.55)":"rgba(160,120,80,.4)")),roughness:0.34,metalness:0.08});
   const hips=new THREE.Group();hips.position.y=0.92;root.add(hips);
   let dress=null;
@@ -1235,7 +1255,7 @@ function makePerson(o){
     sashEdge.position.set(-0.055,0.30,0.148);sashEdge.rotation.z=0.62;hips.add(sashEdge);
   }else{
     /* smart black suit — blazer + white shirt + tie (MetaPerson wale look jaisa) */
-    const jacketMat=new THREE.MeshStandardMaterial({color:0x0a0a0e,roughness:0.72,metalness:0.02});
+    const jacketMat=suitMat; /* gehra kaala suit, fabric weave texture ke saath */
     const shirtMat=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:0.62,metalness:0.0});
     const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.180,0.152,0.60,28),jacketMat);
     torso.position.y=0.27;torso.scale.set(1.10,1,0.80);hips.add(torso);
@@ -1244,8 +1264,8 @@ function makePerson(o){
     const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.195,0.20,28,1,true),jacketMat);
     skirt.position.y=-0.045;skirt.scale.set(1.08,1,0.84);hips.add(skirt);
     /* white shirt front (V shape) */
-    const shirt=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.028,0.46,14),shirtMat);
-    shirt.position.set(0,0.34,0.108);shirt.scale.set(1,1,0.55);shirt.rotation.x=0.10;hips.add(shirt);
+    const shirt=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.024,0.46,14),shirtMat);
+    shirt.position.set(0,0.34,0.100);shirt.scale.set(1,1,0.55);shirt.rotation.x=0.10;hips.add(shirt);
     /* lapels */
     for(const sx of[-1,1]){
       const lapel=new THREE.Mesh(new THREE.BoxGeometry(0.052,0.26,0.014),
@@ -1264,8 +1284,8 @@ function makePerson(o){
     const btn=new THREE.Mesh(new THREE.SphereGeometry(0.017,10,8),
       new THREE.MeshStandardMaterial({color:0x0c0c10,roughness:0.3,metalness:0.4}));
     btn.position.set(0,0.10,0.148);hips.add(btn);
-    const pocket=new THREE.Mesh(new THREE.BoxGeometry(0.062,0.045,0.014),shirtMat);
-    pocket.position.set(-0.115,0.475,0.128);pocket.rotation.set(0,-0.3,0.18);hips.add(pocket);
+    const pocket=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.032,0.012),shirtMat);
+    pocket.position.set(-0.118,0.472,0.122);pocket.rotation.set(0,-0.3,0.18);hips.add(pocket);
   }
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.062,0.15,14),skinMat);
   neck.position.y=0.60;hips.add(neck);
@@ -1283,9 +1303,9 @@ function makePerson(o){
   }
   /* head with painted face texture */
   const headG=new THREE.Group();headG.position.y=0.74;hips.add(headG);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.138,28,22),
-    new THREE.MeshStandardMaterial({map:tex(faceTexture(o.girl,o.skin)),roughness:0.42,metalness:0.02}));
-  head.scale.set(0.92,1.10,0.98);headG.add(head);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.138,40,30),
+    new THREE.MeshStandardMaterial({map:tex(faceTexture(o.girl,o.skin)),roughness:o.girl?0.42:0.5,metalness:0.02}));
+  head.scale.set(o.girl?0.92:0.94,o.girl?1.10:1.08,o.girl?0.98:1.0);headG.add(head);
   for(const sx of[-1,1]){
     const ear=new THREE.Mesh(new THREE.SphereGeometry(0.032,10,8),skinMat);
     ear.position.set(sx*0.125,-0.01,0);headG.add(ear);
@@ -1315,28 +1335,27 @@ function makePerson(o){
       strand2.position.set(sx*0.155,-0.42,-0.05);headG.add(strand2);
     }
   }else{
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(0.150,26,18),hairMat);
-    cap.scale.set(0.97,1.02,1.01);cap.position.set(0,0.062,-0.030);headG.add(cap);
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(0.150,32,22),hairMat);
+    cap.scale.set(0.97,0.90,1.01);cap.position.set(0,0.088,-0.034);headG.add(cap); /* bowl nahi — upar utha hua */
     const sweep=new THREE.Mesh(new THREE.SphereGeometry(0.105,20,14),hairMat);
     sweep.scale.set(1.05,0.42,0.72);sweep.position.set(0.02,0.158,0.052);sweep.rotation.set(0.18,0,-0.14);headG.add(sweep);
     const quiff=new THREE.Mesh(new THREE.SphereGeometry(0.085,18,12),hairMat);
     quiff.scale.set(1.22,0.52,0.88);quiff.position.set(0.015,0.172,0.028);quiff.rotation.x=0.18;headG.add(quiff);
     for(const sx of[-1,1]){
-      const side=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.16,0.12),hairMat);
-      side.position.set(sx*0.128,0.02,-0.01);headG.add(side);
+      const side=new THREE.Mesh(new THREE.BoxGeometry(0.030,0.11,0.11),hairMat);
+      side.position.set(sx*0.128,0.055,-0.012);headG.add(side);
     }
   }
   function arm(side){
     const sh=new THREE.Group();sh.position.set(side*0.205,0.50,0);hips.add(sh);
     const sleeveMat=o.girl?
-      new THREE.MeshStandardMaterial({color:0xa8d4f2,roughness:0.45,transparent:true,opacity:0.88}):
-      new THREE.MeshStandardMaterial({color:0x0a0a0e,roughness:0.72});
+      new THREE.MeshStandardMaterial({color:0xa8d4f2,roughness:0.45,transparent:true,opacity:0.88}):suitMat;
     const upper=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.048:0.058,o.girl?0.042:0.050,0.30,18),sleeveMat);
     upper.position.y=-0.15;sh.add(upper);
     const el=new THREE.Group();el.position.y=-0.30;sh.add(el);
     const fore=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.040:0.047,o.girl?0.034:0.040,0.27,18),sleeveMat);
     fore.position.y=-0.135;el.add(fore);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.045,14,10),skinMat);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(o.girl?0.045:0.052,16,12),skinMat);
     hand.scale.set(0.8,1.25,0.9);hand.position.y=-0.30;el.add(hand);
     if(!o.girl){
       /* white shirt cuff + ungliyan (fingers) */
@@ -1345,7 +1364,7 @@ function makePerson(o){
       cuff.position.y=-0.255;el.add(cuff);
       for(let fi=0;fi<4;fi++){
         const fg=new THREE.Mesh(new THREE.CylinderGeometry(0.0085,0.0075,0.055-(fi===0||fi===3?0.012:0),8),skinMat);
-        fg.position.set(-0.024+fi*0.016,-0.375,0.004);fg.rotation.x=0.12;el.add(fg);
+        fg.position.set(-0.026+fi*0.017,-0.385,0.004);fg.rotation.x=0.12;el.add(fg);
       }
       const thumb=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.008,0.045,8),skinMat);
       thumb.position.set(side*-0.038,-0.335,0.018);thumb.rotation.z=side*0.55;el.add(thumb);
@@ -1476,9 +1495,16 @@ function makeGLBGirl(model){
     "LeftUpLeg","LeftLeg","RightUpLeg","RightLeg"];
   for(const n of need)if(!bones[n])throw new Error("bone missing "+n);
   const morphMeshes=[];
+  const maxAniso=(typeof renderer!=="undefined"&&renderer&&renderer.capabilities)?Math.min(16,renderer.capabilities.getMaxAnisotropy()):8;
   model.traverse(o=>{
     if(o.isMesh){
       o.castShadow=true;o.frustumCulled=false;
+      const mats=Array.isArray(o.material)?o.material:[o.material];
+      mats.forEach(mt=>{if(!mt)return;
+        [mt.map,mt.normalMap,mt.roughnessMap,mt.metalnessMap,mt.aoMap].forEach(tx=>{if(tx){tx.anisotropy=maxAniso;tx.needsUpdate=true;}});
+        if(mt.color)mt.color.setRGB(1.03,0.995,0.985); /* halka warm — chehra washed-out nahi */
+        if(mt.roughness!==undefined)mt.roughness=Math.max(0.38,mt.roughness*0.92);
+      });
       if(o.morphTargetDictionary&&o.morphTargetInfluences)morphMeshes.push(o);
     }
   });
@@ -1487,24 +1513,27 @@ function makeGLBGirl(model){
   model.updateMatrixWorld(true);
   const restW={};
   for(const n in bones){const q=new THREE.Quaternion();bones[n].getWorldQuaternion(q);restW[n]=q;}
-  const shinL=bones.LeftLeg?boneProxy(bones.LeftLeg,_mapId,null,restW.LeftLeg):null;
-  const shinR=bones.RightLeg?boneProxy(bones.RightLeg,_mapId,null,restW.RightLeg):null;
-  const footL=bones.LeftFoot?boneProxy(bones.LeftFoot,_mapId,null,restW.LeftFoot):null;
-  const footR=bones.RightFoot?boneProxy(bones.RightFoot,_mapId,null,restW.RightFoot):null;
+  /* MIRROR FIX: pose code me armL/legL -x side hai, GLB rig me Left bones +x
+     side hain. Isliye L proxies Right bones par, R proxies Left bones par —
+     warna arms peeche bandh jaate the aur emotes T-pose stretch hote the. */
+  const shinL=bones.RightLeg?boneProxy(bones.RightLeg,_mapId,null,restW.RightLeg):null;
+  const shinR=bones.LeftLeg?boneProxy(bones.LeftLeg,_mapId,null,restW.LeftLeg):null;
+  const footL=bones.RightFoot?boneProxy(bones.RightFoot,_mapId,null,restW.RightFoot):null;
+  const footR=bones.LeftFoot?boneProxy(bones.LeftFoot,_mapId,null,restW.LeftFoot):null;
   const kneeBend=(x,side)=>{
-    if(typeof emoteName!=="undefined"&&emoteName==="propose")return side==="R"?1.85:1.25;
+    if(typeof emoteName!=="undefined"&&emoteName==="propose")return side==="R"?1.5:1.05;
     return Math.max(0,Math.min(1.2,Math.max(0,-x)*0.8+Math.max(0,x-0.3)*1.1));
   };
-  const legL=boneProxy(bones.LeftUpLeg,_mapId,e=>{
+  const legL=boneProxy(bones.RightUpLeg,_mapId,e=>{
     const b=kneeBend(e.x,"L");
     if(shinL)shinL.rotation.x=b;
     if(footL)footL.rotation.x=Math.max(-0.7,Math.min(0.7,-(e.x+b)*0.45));
-  },restW.LeftUpLeg);
-  const legR=boneProxy(bones.RightUpLeg,_mapId,e=>{
+  },restW.RightUpLeg);
+  const legR=boneProxy(bones.LeftUpLeg,_mapId,e=>{
     const b=kneeBend(e.x,"R");
     if(shinR)shinR.rotation.x=b;
     if(footR)footR.rotation.x=Math.max(-0.7,Math.min(0.7,-(e.x+b)*0.45));
-  },restW.RightUpLeg);
+  },restW.LeftUpLeg);
   const neckP=boneProxy(bones.Neck,_mapId,null,restW.Neck);
   const headG=boneProxy(bones.Head,_mapId,e=>{
     neckP.rotation.set(e.x*0.35,e.y*0.35,e.z*0.35);
@@ -1515,10 +1544,10 @@ function makeGLBGirl(model){
     hips:boneProxy(bones.Hips,_mapId,null,restW.Hips),
     headG:headG,
     dress:{scale:{set(){}},rotation:{z:0}},
-    armL:boneProxy(bones.LeftArm,_mapArmL,null,restW.LeftArm),
-    foreL:boneProxy(bones.LeftForeArm,_mapFore,null,restW.LeftForeArm),
-    armR:boneProxy(bones.RightArm,_mapArmR,null,restW.RightArm),
-    foreR:boneProxy(bones.RightForeArm,_mapFore,null,restW.RightForeArm),
+    armL:boneProxy(bones.RightArm,_mapArmR,null,restW.RightArm),
+    foreL:boneProxy(bones.RightForeArm,_mapFore,null,restW.RightForeArm),
+    armR:boneProxy(bones.LeftArm,_mapArmL,null,restW.LeftArm),
+    foreR:boneProxy(bones.LeftForeArm,_mapFore,null,restW.LeftForeArm),
     legL:legL,legR:legR,girl:true,isGLB:true,
     updateMorphs(t){
       /* saans (breathing) */
@@ -1637,17 +1666,29 @@ function idlePose(p,t,phase,lean){
   p.armL.rotation.x=sway*0.16;p.armR.rotation.x=-sway*0.16;
   p.headG.rotation.z=lean;
   if(p.dress)p.dress.rotation.z=sway*0.035;
-  if(p.girl){ /* natural arms-down idle — emote ke baad yahin wapas aati hai */
+  if(p.isGLB){ /* GLB girl idle: arms DOWN sides par, halka aage, haath thighs ke paas front se dikhen */
+    p.hips.rotation.z=sway*0.02;
+    p.armL.rotation.x=-0.14+sway*0.08;p.armR.rotation.x=-0.14-sway*0.08;
+    p.armL.rotation.z=0.16+sway*0.02;p.armR.rotation.z=-0.16+sway*0.02;
+    p.foreL.rotation.x=-0.20;p.foreR.rotation.x=-0.20;
+    p.foreL.rotation.z=0.04;p.foreR.rotation.z=-0.04;
+    p.headG.rotation.z=lean*0.3;p.headG.rotation.y=sway*0.05;
+  }else if(p.girl){ /* natural arms-down idle — emote ke baad yahin wapas aati hai */
     p.armL.rotation.z=0.20+sway*0.03;p.armR.rotation.z=-0.20+sway*0.03;
     p.foreL.rotation.x=-0.16;p.foreR.rotation.x=-0.16;
     p.foreL.rotation.z=0.06;p.foreR.rotation.z=-0.06;
     p.headG.rotation.z=lean-0.05;
+  }else{ /* boy idle: baahen shareer se halki door, haath saaf dikhen */
+    p.armL.rotation.z=-0.10+sway*0.02;p.armR.rotation.z=0.10+sway*0.02;
+    p.foreL.rotation.x=-0.18;p.foreR.rotation.x=-0.18;
   }
 }
 function walkPose(p,phase,amount){
   const swing=Math.sin(phase)*Math.min(1,amount);
-  p.legL.rotation.x=swing*0.78;p.legR.rotation.x=-swing*0.78;
-  p.armL.rotation.x=-swing*0.68;p.armR.rotation.x=swing*0.68;
+  const legAmp=p.isGLB?0.60:0.78,armAmp=p.isGLB?0.48:0.68;
+  p.legL.rotation.x=swing*legAmp;p.legR.rotation.x=-swing*legAmp;
+  p.armL.rotation.x=-swing*armAmp-(p.isGLB?0.10:0);p.armR.rotation.x=swing*armAmp-(p.isGLB?0.10:0);
+  if(p.isGLB){p.armL.rotation.z=0.16;p.armR.rotation.z=-0.16;}
   p.foreL.rotation.x=-0.28-Math.max(0,-swing)*0.25;
   p.foreR.rotation.x=-0.28-Math.max(0,swing)*0.25;
   p.hips.rotation.z=Math.sin(phase)*0.055;
@@ -1655,6 +1696,38 @@ function walkPose(p,phase,amount){
   p.headG.rotation.z=Math.sin(phase)*0.035;
   if(p.dress)p.dress.rotation.z=Math.sin(phase)*0.06;
   p.root.position.y+=reduced?0:Math.abs(Math.cos(phase))*0.045;
+}
+/* GLB girl emote poses — harness me hand world positions verify karke tune kiye:
+   heart haath sir ke upar milte hain, koi T-pose stretch / noodle arm nahi */
+function glbHeart(pp,e,bounce){
+  pp.armL.rotation.z=(-2.30)*e+0.14*(1-e);pp.armR.rotation.z=(2.30)*e-0.14*(1-e);
+  pp.armL.rotation.x=-0.20*e;pp.armR.rotation.x=-0.20*e;
+  pp.foreL.rotation.z=(-0.90)*e;pp.foreR.rotation.z=(0.90)*e;
+  pp.foreL.rotation.x=-0.10*e;pp.foreR.rotation.x=-0.10*e;
+  pp.root.position.y+=bounce*0.03*e;
+}
+function glbHug(pp,e,t){
+  pp.armL.rotation.x=-1.05*e;pp.armR.rotation.x=-1.05*e;
+  pp.armL.rotation.z=(-0.15)*e;pp.armR.rotation.z=(0.15)*e;
+  pp.foreL.rotation.z=0.35*e;pp.foreR.rotation.z=-0.35*e;
+  pp.foreL.rotation.x=-0.45*e;pp.foreR.rotation.x=-0.45*e;
+  pp.hips.rotation.x=0.10*e;
+  pp.root.position.y+=Math.sin(t*3.2)*0.012*e;
+}
+function glbKiss(pp,ph2,e){
+  pp.armR.rotation.x=-1.55*ph2;pp.armR.rotation.z=-0.15*ph2;pp.foreR.rotation.x=-1.0*ph2;
+  pp.armL.rotation.z=(-0.20)*e;pp.armL.rotation.x=-0.10*e;
+}
+function glbDance(pp,e,osc,bounce,spin,side){
+  pp.root.rotation.y=spin*(side<0?1:-1);
+  pp.root.position.y+=bounce*0.05*e;
+  pp.hips.rotation.z=osc*0.16*e;
+  pp.armL.rotation.z=(-0.3-1.35*Math.max(0,osc))*e;
+  pp.armR.rotation.z=(0.3+1.35*Math.max(0,-osc))*e;
+  pp.foreL.rotation.x=-0.45*e;pp.foreR.rotation.x=-0.45*e;
+  pp.legL.rotation.x=Math.max(0,osc)*0.38*e;
+  pp.legR.rotation.x=Math.max(0,-osc)*0.38*e;
+  pp.headG.rotation.z=osc*0.12*e;
 }
 function updateCouple(dt,t){
   if(!couple||!playerPerson||!partnerPerson)return;
@@ -1767,19 +1840,27 @@ function updateCouple(dt,t){
     idlePose(partnerPerson,t,0.6,partnerGender()==="boy"?-0.10:0.10);
     const pp=playerPerson;
     if(emoteName==="heart"){
+      if(pp.isGLB)glbHeart(pp,e,bounce);
+      else{
       pp.armL.rotation.z=(-2.15)*e+0.14;pp.armR.rotation.z=(2.15)*e-0.14;
       pp.armL.rotation.x=-0.30*e;pp.armR.rotation.x=-0.30*e;
       pp.foreL.rotation.z=1.38*e;pp.foreR.rotation.z=-1.38*e;
       pp.foreL.rotation.x=-0.22*e;pp.foreR.rotation.x=-0.22*e;
-      pp.root.position.y+=bounce*0.05*e;pp.headG.rotation.z=0.16*e;
+      pp.root.position.y+=bounce*0.05*e;}
+      pp.headG.rotation.z=0.16*e;
     }else if(emoteName==="hug"){
+      if(pp.isGLB)glbHug(pp,e,t);
+      else{
       pp.armL.rotation.x=-1.05*e;pp.armR.rotation.x=-1.05*e;
       pp.armL.rotation.z=0.62*e;pp.armR.rotation.z=-0.62*e;
       pp.foreL.rotation.z=0.72*e;pp.foreR.rotation.z=-0.72*e;
       pp.foreL.rotation.x=-0.35*e;pp.foreR.rotation.x=-0.35*e;
-      pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
-      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
+      pp.hips.rotation.x=0.14*e;
+      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;}
+      pp.headG.rotation.z=0.22*e;
     }else if(emoteName==="dance"){
+      if(pp.isGLB){pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*4;glbDance(pp,e,osc,bounce,0,1);pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*4;}
+      else{
       pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*4;
       pp.root.position.y+=bounce*0.11*e;pp.hips.rotation.z=osc*0.22*e;
       pp.armL.rotation.z=(-0.4-1.9*Math.max(0,osc))*e;
@@ -1787,11 +1868,14 @@ function updateCouple(dt,t){
       pp.foreL.rotation.x=-0.6*e;pp.foreR.rotation.x=-0.6*e;
       pp.legL.rotation.x=Math.max(0,osc)*0.55*e;
       pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
-      pp.headG.rotation.z=osc*0.18*e;
+      pp.headG.rotation.z=osc*0.18*e;}
     }else if(emoteName==="kiss"){
       const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
+      if(pp.isGLB)glbKiss(pp,ph2,e);
+      else{
       pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
-      pp.armL.rotation.z=(-0.45)*e;pp.headG.rotation.z=0.24*e;
+      pp.armL.rotation.z=(-0.45)*e;}
+      pp.headG.rotation.z=0.24*e;
       pp.headG.rotation.x=-0.12*e;pp.hips.rotation.x=0.16*e;
       pp.root.position.y+=bounce*0.04*e;
     }else if(emoteName==="propose"){
@@ -1805,8 +1889,9 @@ function updateCouple(dt,t){
       couple.ring.rotation.y=t*1.5;
     }else if(emoteName==="twirl"){
       pp.root.rotation.y=playerHeading+ss(0,1,p)*Math.PI*6;
-      pp.armL.rotation.z=(-1.55)*e;pp.armR.rotation.z=(1.55)*e;
-      pp.root.position.y+=bounce*0.06*e;
+      const twA=pp.isGLB?1.25:1.55;
+      pp.armL.rotation.z=(-twA)*e;pp.armR.rotation.z=(twA)*e;
+      pp.root.position.y+=bounce*(pp.isGLB?0.035:0.06)*e;
       if(pp.dress)pp.dress.scale.set(1+0.38*e,1,1+0.38*e);
       pp.headG.rotation.z=0.18*e;
     }
@@ -1817,27 +1902,34 @@ function updateCouple(dt,t){
   const both=fn=>{fn(boy,-1);fn(girl,1);};
   if(emoteName==="heart"){
     both((pp,side)=>{
+      if(pp.isGLB)glbHeart(pp,e,bounce);
+      else{
       pp.armL.rotation.z=(-2.15)*e+0.14;pp.armR.rotation.z=(2.15)*e-0.14;
       pp.armL.rotation.x=-0.30*e;pp.armR.rotation.x=-0.30*e;
       pp.foreL.rotation.z=1.38*e;pp.foreR.rotation.z=-1.38*e;
       pp.foreL.rotation.x=-0.22*e;pp.foreR.rotation.x=-0.22*e;
-      pp.root.position.y+=bounce*0.05*e;
+      pp.root.position.y+=bounce*0.05*e;}
       pp.headG.rotation.z=side*0.16*e;
     });
   }else if(emoteName==="hug"){
     boy.root.position.x+=0.15*e;girl.root.position.x-=0.15*e;
     boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
     both(pp=>{
+      if(pp.isGLB)glbHug(pp,e,t);
+      else{
       pp.armL.rotation.x=-1.30*e;pp.armR.rotation.x=-1.30*e;
       pp.armL.rotation.z=0.45*e;pp.armR.rotation.z=-0.45*e;
       pp.foreL.rotation.z=0.50*e;pp.foreR.rotation.z=-0.50*e;
       pp.foreL.rotation.x=-0.30*e;pp.foreR.rotation.x=-0.30*e;
-      pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
-      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
+      pp.hips.rotation.x=0.14*e;
+      pp.root.position.y+=Math.sin(t*3.2)*0.015*e;}
+      pp.headG.rotation.z=0.22*e;
     });
   }else if(emoteName==="dance"){
     const spin=ss(0,1,p)*Math.PI*4;
     both((pp,side)=>{
+      if(pp.isGLB)glbDance(pp,e,osc,bounce,spin,side);
+      else{
       pp.root.rotation.y=spin*(side<0?1:-1);
       pp.root.position.y+=bounce*0.11*e;
       pp.hips.rotation.z=osc*0.22*e;
@@ -1846,15 +1938,17 @@ function updateCouple(dt,t){
       pp.foreL.rotation.x=-0.6*e;pp.foreR.rotation.x=-0.6*e;
       pp.legL.rotation.x=Math.max(0,osc)*0.55*e;
       pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
-      pp.headG.rotation.z=osc*0.18*e;
+      pp.headG.rotation.z=osc*0.18*e;}
     });
   }else if(emoteName==="kiss"){
     boy.root.position.x+=0.10*e;girl.root.position.x-=0.10*e;
     boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
     both((pp,side)=>{
       const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
+      if(pp.isGLB)glbKiss(pp,ph2,e);
+      else{
       pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
-      pp.armL.rotation.z=(-0.45)*e;
+      pp.armL.rotation.z=(-0.45)*e;}
       pp.headG.rotation.z=side*0.24*e;pp.headG.rotation.x=-0.12*e;
       pp.hips.rotation.x=0.16*e;
       pp.root.position.y+=bounce*0.04*e;
@@ -1868,19 +1962,27 @@ function updateCouple(dt,t){
     boy.armL.rotation.x=-1.15*e;boy.armR.rotation.x=-1.15*e;
     boy.foreL.rotation.x=-0.35*e;boy.foreR.rotation.x=-0.35*e;
     girl.root.position.x+=0.06*e;
-    girl.armL.rotation.z=(-1.45)*e;girl.armR.rotation.z=(1.45)*e;
-    girl.armL.rotation.x=-0.55*e;girl.armR.rotation.x=-0.55*e;
-    girl.foreL.rotation.x=-1.75*e;girl.foreR.rotation.x=-1.75*e;
+    if(girl.isGLB){ /* haath saamne jude hue, koi T-pose stretch nahi */
+      girl.armL.rotation.z=(-0.65)*e;girl.armR.rotation.z=(0.65)*e;
+      girl.armL.rotation.x=-0.55*e;girl.armR.rotation.x=-0.55*e;
+      girl.foreL.rotation.x=-1.45*e;girl.foreR.rotation.x=-1.45*e;
+      girl.root.position.y+=bounce*0.04*e;
+    }else{
+      girl.armL.rotation.z=(-1.45)*e;girl.armR.rotation.z=(1.45)*e;
+      girl.armL.rotation.x=-0.55*e;girl.armR.rotation.x=-0.55*e;
+      girl.foreL.rotation.x=-1.75*e;girl.foreR.rotation.x=-1.75*e;
+      girl.root.position.y+=bounce*0.07*e;
+    }
     girl.headG.rotation.z=0.20*e;girl.headG.rotation.x=0.14*e;
-    girl.root.position.y+=bounce*0.07*e;
     if(girl.dress)girl.dress.scale.set(1+0.12*e,1,1+0.12*e);
     couple.ring.visible=e>0.25;
     couple.ring.position.set(-0.05,1.02,0.42);
     couple.ring.rotation.y=t*1.5;
   }else if(emoteName==="twirl"){
     girl.root.rotation.y=ss(0,1,p)*Math.PI*6;
-    girl.armL.rotation.z=(-1.55)*e;girl.armR.rotation.z=(1.55)*e;
-    girl.root.position.y+=bounce*0.06*e;
+    const twA2=girl.isGLB?1.25:1.55;
+    girl.armL.rotation.z=(-twA2)*e;girl.armR.rotation.z=(twA2)*e;
+    girl.root.position.y+=bounce*(girl.isGLB?0.035:0.06)*e;
     if(girl.dress)girl.dress.scale.set(1+0.38*e,1,1+0.38*e);
     girl.headG.rotation.z=0.18*e;
     boy.armR.rotation.z=(2.5)*e;boy.foreR.rotation.z=(-0.5)*e;
@@ -2431,7 +2533,7 @@ function animate(){
     const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsT=0;
     if(avg>0.026&&quality<3){
       quality++;
-      renderer.setPixelRatio([2,1.5,1.2,1][quality]> (devicePixelRatio||1)?(devicePixelRatio||1):[2,1.5,1.2,1][quality]);
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,[2.5,2,1.5,1.15][quality]));
       if(quality>=2&&keyLight)keyLight.castShadow=false;
       resize();
     }
