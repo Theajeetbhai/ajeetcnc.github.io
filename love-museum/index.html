@@ -808,11 +808,11 @@ function floorCanvas(){
     const gg=x.createRadialGradient(gx,gy,0,gx,gy,gr);
     gg.addColorStop(0,R()>0.5?"rgba(255,190,215,.07)":"rgba(0,0,0,.16)");gg.addColorStop(1,"transparent");
     x.fillStyle=gg;x.fillRect(gx-gr,gy-gr,gr*2,gr*2);}
-  x.strokeStyle="rgba(255,210,225,.13)";x.lineWidth=1.4;
-  for(let i=0;i<90;i++){x.beginPath();let px=R()*512,py=R()*512;x.moveTo(px,py);
+  x.strokeStyle="rgba(255,210,225,.06)";x.lineWidth=1.2;
+  for(let i=0;i<42;i++){x.beginPath();let px=R()*512,py=R()*512;x.moveTo(px,py);
     for(let k=0;k<5;k++){px+=(R()-0.5)*130;py+=(R()-0.5)*130;x.lineTo(px,py);}x.stroke();}
-  x.strokeStyle="rgba(232,180,90,.16)";x.lineWidth=1;
-  for(let i=0;i<34;i++){x.beginPath();let px=R()*512,py=R()*512;x.moveTo(px,py);
+  x.strokeStyle="rgba(232,180,90,.08)";x.lineWidth=1;
+  for(let i=0;i<16;i++){x.beginPath();let px=R()*512,py=R()*512;x.moveTo(px,py);
     for(let k=0;k<4;k++){px+=(R()-0.5)*110;py+=(R()-0.5)*110;x.lineTo(px,py);}x.stroke();}
   x.strokeStyle="rgba(232,180,90,.5)";x.lineWidth=3;x.strokeRect(1,1,510,510);
   x.beginPath();x.moveTo(256,0);x.lineTo(256,512);x.moveTo(0,256);x.lineTo(512,256);x.stroke();
@@ -1152,10 +1152,12 @@ function faceTexture(girl,skin){
   x.strokeStyle="rgba(120,40,60,.55)";x.lineWidth=1.8;
   x.beginPath();x.moveTo(cx-(girl?14:12),lipY);x.quadraticCurveTo(cx,lipY+2.5,cx+(girl?14:12),lipY);x.stroke();
   if(!girl){ /* neat beard — jaw + chin, lips saaf dikhen */
-    const bd=x.createRadialGradient(cx,190,10,cx,190,78);
-    bd.addColorStop(0,"rgba(32,20,14,.62)");bd.addColorStop(0.72,"rgba(32,20,14,.5)");
+    const bd=x.createRadialGradient(cx,196,8,cx,196,66);
+    bd.addColorStop(0,"rgba(30,19,13,.55)");bd.addColorStop(0.7,"rgba(30,19,13,.42)");
     bd.addColorStop(1,"transparent");
-    x.fillStyle=bd;x.beginPath();x.ellipse(cx,192,60,46,0,0,7);x.fill();
+    x.fillStyle=bd;x.beginPath();x.ellipse(cx,198,52,38,0,0,7);x.fill();
+    x.strokeStyle="rgba(26,16,11,.55)";x.lineWidth=3;
+    x.beginPath();x.ellipse(cx,192,54,42,0,Math.PI*0.12,Math.PI*0.88);x.stroke();
     const R2=rng(97);
     x.strokeStyle="rgba(18,10,8,.5)";x.lineWidth=1.4;
     for(let i=0;i<340;i++){
@@ -1233,25 +1235,25 @@ function makePerson(o){
     sashEdge.position.set(-0.055,0.30,0.148);sashEdge.rotation.z=0.62;hips.add(sashEdge);
   }else{
     /* smart black suit — blazer + white shirt + tie (MetaPerson wale look jaisa) */
-    const jacketMat=new THREE.MeshStandardMaterial({color:0x17171e,roughness:0.52,metalness:0.05});
+    const jacketMat=new THREE.MeshStandardMaterial({color:0x0a0a0e,roughness:0.72,metalness:0.02});
     const shirtMat=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:0.62,metalness:0.0});
-    const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.175,0.150,0.62,22),jacketMat);
+    const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.180,0.152,0.60,28),jacketMat);
     torso.position.y=0.27;torso.scale.set(1.10,1,0.80);hips.add(torso);
-    const chest=new THREE.Mesh(new THREE.SphereGeometry(0.178,22,16),jacketMat);
+    const chest=new THREE.Mesh(new THREE.SphereGeometry(0.180,28,20),jacketMat);
     chest.scale.set(1.20,0.82,0.84);chest.position.y=0.50;hips.add(chest);
-    const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.168,0.205,0.30,22,1,true),jacketMat);
-    skirt.position.y=-0.10;skirt.scale.set(1.08,1,0.84);hips.add(skirt);
+    const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.195,0.20,28,1,true),jacketMat);
+    skirt.position.y=-0.045;skirt.scale.set(1.08,1,0.84);hips.add(skirt);
     /* white shirt front (V shape) */
     const shirt=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.028,0.46,14),shirtMat);
     shirt.position.set(0,0.34,0.108);shirt.scale.set(1,1,0.55);shirt.rotation.x=0.10;hips.add(shirt);
     /* lapels */
     for(const sx of[-1,1]){
-      const lapel=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.34,0.018),
-        new THREE.MeshStandardMaterial({color:0x23232c,roughness:0.38,metalness:0.08}));
-      lapel.position.set(sx*0.082,0.42,0.138);lapel.rotation.set(0.08,sx*0.28,sx*0.38);hips.add(lapel);
+      const lapel=new THREE.Mesh(new THREE.BoxGeometry(0.052,0.26,0.014),
+        new THREE.MeshStandardMaterial({color:0x121218,roughness:0.45,metalness:0.05}));
+      lapel.position.set(sx*0.072,0.45,0.140);lapel.rotation.set(0.08,sx*0.24,sx*0.30);hips.add(lapel);
     }
     /* tie + knot */
-    const tieMat=new THREE.MeshStandardMaterial({color:0x3a0f1e,roughness:0.42,metalness:0.06});
+    const tieMat=new THREE.MeshStandardMaterial({color:0x1c050d,roughness:0.55,metalness:0.02});
     const knot=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.055,0.026),tieMat);
     knot.position.set(0,0.555,0.150);hips.add(knot);
     const tie=new THREE.Mesh(new THREE.BoxGeometry(0.048,0.34,0.016),tieMat);
@@ -1314,11 +1316,11 @@ function makePerson(o){
     }
   }else{
     const cap=new THREE.Mesh(new THREE.SphereGeometry(0.150,26,18),hairMat);
-    cap.scale.set(0.97,1.04,1.01);cap.position.set(0,0.048,-0.022);headG.add(cap);
-    const sweep=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.075,0.11),hairMat);
-    sweep.position.set(0.02,0.128,0.082);sweep.rotation.set(0.38,0,-0.15);headG.add(sweep);
+    cap.scale.set(0.97,1.02,1.01);cap.position.set(0,0.062,-0.030);headG.add(cap);
+    const sweep=new THREE.Mesh(new THREE.SphereGeometry(0.105,20,14),hairMat);
+    sweep.scale.set(1.05,0.42,0.72);sweep.position.set(0.02,0.158,0.052);sweep.rotation.set(0.18,0,-0.14);headG.add(sweep);
     const quiff=new THREE.Mesh(new THREE.SphereGeometry(0.085,18,12),hairMat);
-    quiff.scale.set(1.25,0.55,0.9);quiff.position.set(0.015,0.145,0.045);quiff.rotation.x=0.25;headG.add(quiff);
+    quiff.scale.set(1.22,0.52,0.88);quiff.position.set(0.015,0.172,0.028);quiff.rotation.x=0.18;headG.add(quiff);
     for(const sx of[-1,1]){
       const side=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.16,0.12),hairMat);
       side.position.set(sx*0.128,0.02,-0.01);headG.add(side);
@@ -1328,11 +1330,11 @@ function makePerson(o){
     const sh=new THREE.Group();sh.position.set(side*0.205,0.50,0);hips.add(sh);
     const sleeveMat=o.girl?
       new THREE.MeshStandardMaterial({color:0xa8d4f2,roughness:0.45,transparent:true,opacity:0.88}):
-      new THREE.MeshStandardMaterial({color:0x17171e,roughness:0.52});
-    const upper=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.042,0.30,14),sleeveMat);
+      new THREE.MeshStandardMaterial({color:0x0a0a0e,roughness:0.72});
+    const upper=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.048:0.058,o.girl?0.042:0.050,0.30,18),sleeveMat);
     upper.position.y=-0.15;sh.add(upper);
     const el=new THREE.Group();el.position.y=-0.30;sh.add(el);
-    const fore=new THREE.Mesh(new THREE.CylinderGeometry(0.040,0.034,0.27,14),sleeveMat);
+    const fore=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.040:0.047,o.girl?0.034:0.040,0.27,18),sleeveMat);
     fore.position.y=-0.135;el.add(fore);
     const hand=new THREE.Mesh(new THREE.SphereGeometry(0.045,14,10),skinMat);
     hand.scale.set(0.8,1.25,0.9);hand.position.y=-0.30;el.add(hand);
@@ -1357,10 +1359,10 @@ function makePerson(o){
   }
   function leg(side){
     const hip=new THREE.Group();hip.position.set(side*0.09,-0.02,0);hips.add(hip);
-    const legMat=o.girl?skinMat:new THREE.MeshStandardMaterial({color:0x14141a,roughness:0.58});
-    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.05,0.44,14),legMat);
+    const legMat=o.girl?skinMat:new THREE.MeshStandardMaterial({color:0x0c0c11,roughness:0.7});
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.062:0.078,o.girl?0.05:0.064,0.44,18),legMat);
     thigh.position.y=-0.22;hip.add(thigh);
-    const shin=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.038,0.42,14),legMat);
+    const shin=new THREE.Mesh(new THREE.CylinderGeometry(o.girl?0.048:0.060,o.girl?0.038:0.047,0.42,18),legMat);
     shin.position.y=-0.64;hip.add(shin);
     if(o.girl){
       const sandal=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.03,0.20),
@@ -1392,7 +1394,7 @@ function buildCouple(){
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.34,36),cmat(0x7d1230));
   disc.rotation.x=-Math.PI/2;disc.position.y=0.185;g.add(disc);
 
-  const boy=makePerson({skin:0xe8b48c});
+  const boy=makePerson({skin:0xdfa173});
   const girl=makePerson({skin:0xf6d3b8,girl:true,scale:0.96});
   scene.add(boy.root);scene.add(girl.root);
   [boy,girl].forEach(pp=>pp.root.traverse(m=>{if(m.isMesh){m.castShadow=true;}}));
@@ -1421,7 +1423,17 @@ function buildCouple(){
     sp.scale.set(0.16,0.16,1);sp.visible=false;fx.add(sp);
     burst.push({sp,life:0,vx:0,vy:0,vz:0});
   }
-  couple={g,fx,boy,girl,ring,hearts,burst,stageY:0.18};
+  /* soft blob contact shadows — shadow map band ho tab bhi pairon ke neeche saaya */
+  const blobC=mkCanvas(128,128),bx=blobC.getContext("2d");
+  const bg=bx.createRadialGradient(64,64,4,64,64,62);
+  bg.addColorStop(0,"rgba(0,0,0,.52)");bg.addColorStop(0.55,"rgba(0,0,0,.30)");bg.addColorStop(1,"rgba(0,0,0,0)");
+  bx.fillStyle=bg;bx.fillRect(0,0,128,128);
+  const blobTex=tex(blobC);
+  const mkBlob=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.85),
+    new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
+    m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m;};
+  const blobBoy=mkBlob(),blobGirl=mkBlob();
+  couple={g,fx,boy,girl,ring,hearts,burst,stageY:0.18,blobBoy,blobGirl};
   applyCharacterChoice(false);
 }
 
@@ -1625,10 +1637,11 @@ function idlePose(p,t,phase,lean){
   p.armL.rotation.x=sway*0.16;p.armR.rotation.x=-sway*0.16;
   p.headG.rotation.z=lean;
   if(p.dress)p.dress.rotation.z=sway*0.035;
-  if(p.girl){ /* graceful: right hand near hair, like the reference photos */
-    p.armR.rotation.z=-2.35+sway*0.06;p.armR.rotation.x=-0.25;
-    p.foreR.rotation.z=1.15;p.foreR.rotation.x=-0.35;
-    p.headG.rotation.z=lean-0.10;
+  if(p.girl){ /* natural arms-down idle — emote ke baad yahin wapas aati hai */
+    p.armL.rotation.z=0.20+sway*0.03;p.armR.rotation.z=-0.20+sway*0.03;
+    p.foreL.rotation.x=-0.16;p.foreR.rotation.x=-0.16;
+    p.foreL.rotation.z=0.06;p.foreR.rotation.z=-0.06;
+    p.headG.rotation.z=lean-0.05;
   }
 }
 function walkPose(p,phase,amount){
@@ -1715,6 +1728,18 @@ function updateCouple(dt,t){
     if(b.life<=0)b.sp.visible=false;
   }
 
+  /* blob shadows characters ke pairon ke neeche follow karte hain */
+  const updBlob=(blob,pp)=>{
+    if(!blob)return;
+    const baseY=(Math.hypot(pp.root.position.x,pp.root.position.z+2.8)<1.5)?couple.stageY+0.012:0.035;
+    const lift=Math.max(0,pp.root.position.y-(baseY-0.012));
+    blob.position.set(pp.root.position.x,baseY,pp.root.position.z);
+    const sc=Math.max(0.62,1-lift*0.55);
+    blob.scale.set(sc,sc,1);
+    blob.material.opacity=Math.max(0.45,1-lift*0.8);
+    blob.visible=pp.root.visible;
+  };
+  updBlob(couple.blobBoy,boy);updBlob(couple.blobGirl,girl);
   resetPerson(boy);resetPerson(girl);
   if(girl.updateMorphs)girl.updateMorphs(t);
   couple.ring.visible=false;
@@ -1742,13 +1767,16 @@ function updateCouple(dt,t){
     idlePose(partnerPerson,t,0.6,partnerGender()==="boy"?-0.10:0.10);
     const pp=playerPerson;
     if(emoteName==="heart"){
-      pp.armL.rotation.z=(-2.45)*e+0.14;pp.armR.rotation.z=(2.45)*e-0.14;
-      pp.foreL.rotation.z=0.95*e;pp.foreR.rotation.z=-0.95*e;
+      pp.armL.rotation.z=(-2.15)*e+0.14;pp.armR.rotation.z=(2.15)*e-0.14;
+      pp.armL.rotation.x=-0.30*e;pp.armR.rotation.x=-0.30*e;
+      pp.foreL.rotation.z=1.38*e;pp.foreR.rotation.z=-1.38*e;
+      pp.foreL.rotation.x=-0.22*e;pp.foreR.rotation.x=-0.22*e;
       pp.root.position.y+=bounce*0.05*e;pp.headG.rotation.z=0.16*e;
     }else if(emoteName==="hug"){
       pp.armL.rotation.x=-1.05*e;pp.armR.rotation.x=-1.05*e;
-      pp.armL.rotation.z=0.85*e;pp.armR.rotation.z=-0.85*e;
-      pp.foreL.rotation.z=1.05*e;pp.foreR.rotation.z=-1.05*e;
+      pp.armL.rotation.z=0.62*e;pp.armR.rotation.z=-0.62*e;
+      pp.foreL.rotation.z=0.72*e;pp.foreR.rotation.z=-0.72*e;
+      pp.foreL.rotation.x=-0.35*e;pp.foreR.rotation.x=-0.35*e;
       pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
       pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
     }else if(emoteName==="dance"){
@@ -1762,8 +1790,8 @@ function updateCouple(dt,t){
       pp.headG.rotation.z=osc*0.18*e;
     }else if(emoteName==="kiss"){
       const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
-      pp.armR.rotation.x=-2.15*ph2;pp.foreR.rotation.x=-0.5*ph2;
-      pp.armL.rotation.z=(-0.9)*e;pp.headG.rotation.z=0.24*e;
+      pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
+      pp.armL.rotation.z=(-0.45)*e;pp.headG.rotation.z=0.24*e;
       pp.headG.rotation.x=-0.12*e;pp.hips.rotation.x=0.16*e;
       pp.root.position.y+=bounce*0.04*e;
     }else if(emoteName==="propose"){
@@ -1789,8 +1817,10 @@ function updateCouple(dt,t){
   const both=fn=>{fn(boy,-1);fn(girl,1);};
   if(emoteName==="heart"){
     both((pp,side)=>{
-      pp.armL.rotation.z=(-2.45)*e+0.14;pp.armR.rotation.z=(2.45)*e-0.14;
-      pp.foreL.rotation.z=0.95*e;pp.foreR.rotation.z=-0.95*e;
+      pp.armL.rotation.z=(-2.15)*e+0.14;pp.armR.rotation.z=(2.15)*e-0.14;
+      pp.armL.rotation.x=-0.30*e;pp.armR.rotation.x=-0.30*e;
+      pp.foreL.rotation.z=1.38*e;pp.foreR.rotation.z=-1.38*e;
+      pp.foreL.rotation.x=-0.22*e;pp.foreR.rotation.x=-0.22*e;
       pp.root.position.y+=bounce*0.05*e;
       pp.headG.rotation.z=side*0.16*e;
     });
@@ -1799,8 +1829,9 @@ function updateCouple(dt,t){
     boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
     both(pp=>{
       pp.armL.rotation.x=-1.30*e;pp.armR.rotation.x=-1.30*e;
-      pp.armL.rotation.z=0.55*e;pp.armR.rotation.z=-0.55*e;
-      pp.foreL.rotation.z=0.65*e;pp.foreR.rotation.z=-0.65*e;
+      pp.armL.rotation.z=0.45*e;pp.armR.rotation.z=-0.45*e;
+      pp.foreL.rotation.z=0.50*e;pp.foreR.rotation.z=-0.50*e;
+      pp.foreL.rotation.x=-0.30*e;pp.foreR.rotation.x=-0.30*e;
       pp.hips.rotation.x=0.14*e;pp.headG.rotation.z=0.22*e;
       pp.root.position.y+=Math.sin(t*3.2)*0.015*e;
     });
@@ -1822,8 +1853,8 @@ function updateCouple(dt,t){
     boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
     both((pp,side)=>{
       const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
-      pp.armR.rotation.x=-2.15*ph2;pp.foreR.rotation.x=-0.5*ph2;
-      pp.armL.rotation.z=(-0.9)*e;
+      pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
+      pp.armL.rotation.z=(-0.45)*e;
       pp.headG.rotation.z=side*0.24*e;pp.headG.rotation.x=-0.12*e;
       pp.hips.rotation.x=0.16*e;
       pp.root.position.y+=bounce*0.04*e;
@@ -1837,8 +1868,9 @@ function updateCouple(dt,t){
     boy.armL.rotation.x=-1.15*e;boy.armR.rotation.x=-1.15*e;
     boy.foreL.rotation.x=-0.35*e;boy.foreR.rotation.x=-0.35*e;
     girl.root.position.x+=0.06*e;
-    girl.armL.rotation.z=(-1.85)*e;girl.armR.rotation.z=(1.85)*e;
-    girl.foreL.rotation.x=-2.35*e;girl.foreR.rotation.x=-2.35*e;
+    girl.armL.rotation.z=(-1.45)*e;girl.armR.rotation.z=(1.45)*e;
+    girl.armL.rotation.x=-0.55*e;girl.armR.rotation.x=-0.55*e;
+    girl.foreL.rotation.x=-1.75*e;girl.foreR.rotation.x=-1.75*e;
     girl.headG.rotation.z=0.20*e;girl.headG.rotation.x=0.14*e;
     girl.root.position.y+=bounce*0.07*e;
     if(girl.dress)girl.dress.scale.set(1+0.12*e,1,1+0.12*e);
