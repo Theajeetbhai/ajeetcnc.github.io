@@ -1686,20 +1686,42 @@ function heartBurst(n,spread){
     if(++c>=n)break;
   }
 }
+/* Partner-synced poses: near radius ke andar dono roots ABSOLUTE paired
+   spots par tween hote hain — partner stage spot par, player uske saamne
+   pose distance par, facing each other. Sirf current slots se offset
+   karne par door khada player hawa me hug/kiss karta tha. */
+const PAIRED_POSES={kiss:0.48,hug:0.55,slowdance:0.55,haath:0.72,propose:0.78};
+const PAIRED_RADIUS=4.2;
 function playEmote(name){
   if(!EMOTES[name]||!couple||!playerPerson||!partnerPerson)return;
   if(typeof touring!=="undefined"&&touring&&typeof stopTour==="function")stopTour();
   const pp=partnerPerson.root.position;
-  partnerNear=Math.hypot(P.x-pp.x,P.z-pp.z)<=2.5;
-  emotePartnerMode=partnerNear;
+  const distToPartner=Math.hypot(P.x-pp.x,P.z-pp.z);
+  partnerNear=distToPartner<=2.5;
+  let paired=null;
+  if(PAIRED_POSES[name]&&distToPartner<=PAIRED_RADIUS){
+    const partnerSpot={x:0,y:couple.stageY,z:-2.8};
+    let dx=P.x-partnerSpot.x,dz=P.z-partnerSpot.z;
+    const dl=Math.hypot(dx,dz);
+    if(dl<0.05){dx=0;dz=1;}else{dx/=dl;dz/=dl;}
+    const playerSpot={x:partnerSpot.x+dx*PAIRED_POSES[name],y:couple.stageY,
+      z:partnerSpot.z+dz*PAIRED_POSES[name]};
+    paired={partnerSpot,playerSpot,
+      playerHeading:Math.atan2(partnerSpot.x-playerSpot.x,partnerSpot.z-playerSpot.z),
+      partnerHeading:Math.atan2(playerSpot.x-partnerSpot.x,playerSpot.z-partnerSpot.z)};
+  }
+  emotePartnerMode=partnerNear||!!paired;
+  const playerOnStage=Math.hypot(P.x,P.z+2.8)<1.5;
   emoteStart={
-    player:{x:playerPerson.root.position.x,y:playerPerson.root.position.y,z:playerPerson.root.position.z,heading:playerHeading},
-    partner:{x:pp.x,y:pp.y,z:pp.z,heading:partnerHeading}
+    player:{x:playerPerson.root.position.x,y:playerPerson.root.position.y,z:playerPerson.root.position.z,heading:playerPerson.root.rotation.y},
+    partner:{x:pp.x,y:pp.y,z:pp.z,heading:partnerPerson.root.rotation.y},
+    returnPlayer:{x:P.x,y:playerOnStage?couple.stageY:0,z:P.z,heading:playerHeading},
+    paired
   };
   emoteName=name;emoteT=0;emoteDur=EMOTES[name].dur;autoEmoteT=0;
   toast(EMOTES[name].label+(emotePartnerMode?" — partner ke saath ❤️":" ❤️"));
   const burstLater=(delay,n,spread)=>setTimeout(()=>{if(emoteName===name)heartBurst(n,spread);},delay);
-  if(name==="kiss"){burstLater(650,10,1.4);setTimeout(()=>{if(emoteName===name)neonBurst(emotePartnerMode?24:12);},emotePartnerMode?1500:700);}
+  if(name==="kiss"){burstLater(paired?2100:650,10,1.4);setTimeout(()=>{if(emoteName===name)neonBurst(paired?24:12);},paired?2350:700);}
   if(name==="flykiss"){burstLater(700,12,1.6);setTimeout(()=>{if(emoteName===name)neonBurst(10);},900);}
   if(name==="sharmana"||name==="slowdance"||name==="haath")burstLater(900,12,1.8);
   if(name==="heart")burstLater(800,12,2.2);
@@ -1708,12 +1730,20 @@ function playEmote(name){
 function cancelEmote(){
   if(!emoteName)return;
   if(emotePartnerMode&&playerPerson){
-    P.x=playerPerson.root.position.x;P.z=playerPerson.root.position.z;P.vx=0;P.vz=0;
-    if(partnerPerson){
-      PARTNER_HOME.x=partnerPerson.root.position.x;
-      PARTNER_HOME.z=partnerPerson.root.position.z;
-      PARTNER_HOME.y=partnerPerson.root.position.y;
+    if(emoteStart&&emoteStart.paired){
+      P.x=emoteStart.returnPlayer.x;P.z=emoteStart.returnPlayer.z;
+      playerHeading=emoteStart.returnPlayer.heading;
+      PARTNER_HOME.x=0;PARTNER_HOME.z=-2.8;PARTNER_HOME.y=couple.stageY;
+      partnerHeading=0;
+    }else{
+      P.x=playerPerson.root.position.x;P.z=playerPerson.root.position.z;
+      if(partnerPerson){
+        PARTNER_HOME.x=partnerPerson.root.position.x;
+        PARTNER_HOME.z=partnerPerson.root.position.z;
+        PARTNER_HOME.y=partnerPerson.root.position.y;
+      }
     }
+    P.vx=0;P.vz=0;
   }
   emoteName=null;emotePartnerMode=false;emoteStart=null;
   if(couple)couple.ring.visible=false;
@@ -1879,7 +1909,7 @@ function applyNewPose(pp,name,e,t,p,side,partner){
 }
 /* Real Kiss partner pose — dono paas aakar, baahen partner ke aas-paas,
    sir opposite tilt, chehre lagbhag chhoote hue, hold, phir wapas */
-function realKissPose(pp,e,t,side){
+function realKissPose(pp,e,t,side,leanScale){
   const glb=!!pp.isGLB,k=glb?0.78:1;
   /* arms around partner waist/back height */
   pp.armL.rotation.x=-0.95*k*e;pp.armR.rotation.x=-0.95*k*e;
@@ -1888,7 +1918,7 @@ function realKissPose(pp,e,t,side){
   pp.foreL.rotation.x=-0.85*e;pp.foreR.rotation.x=-0.85*e;
   pp.foreL.rotation.z=(glb?-0.45:0.55)*e;pp.foreR.rotation.z=(glb?0.45:-0.55)*e;
   /* lean in + opposite head tilt; ladki sir upar, ladka sir neeche */
-  pp.hips.rotation.x=0.26*e;
+  pp.hips.rotation.x=0.26*(leanScale||1)*e;
   pp.headG.rotation.z=side*0.34*e;
   pp.headG.rotation.x=(pp.girl?-0.16:0.20)*e;
   pp.root.position.y+=Math.sin(t*2.4)*0.008*e;
@@ -1910,16 +1940,41 @@ function updateCouple(dt,t){
     }
   }else if(!partnerNear)autoEmoteT=0;
 
-  let p=0,e=0;
+  let p=0,e=0,pairedApproach=1,pairedReturn=0;
+  const pairedPlan=(emoteName&&emotePartnerMode&&emoteStart)?emoteStart.paired:null;
   if(emoteName){
     emoteT+=dt;p=emoteT/emoteDur;
-    e=ss(0,0.16,p)*ss(1,0.84,p);
+    /* paired pose: pehle dono spots par pahuncho, phir pose, phir player wapas */
+    e=pairedPlan?ss(0.20,0.40,p)*ss(1,0.80,p):ss(0,0.16,p)*ss(1,0.84,p);
+    pairedApproach=ss(0,0.30,p);
+    pairedReturn=ss(0.80,1,p);
   }
 
   /* base positions */
   const playerSlotX=playerGender==="boy"?-0.42:0.42;
   const partnerSlotX=partnerGender()==="boy"?-0.42:0.42;
-  if(emoteName&&emotePartnerMode&&emoteStart){
+  if(emoteName&&emotePartnerMode&&emoteStart&&pairedPlan){
+    if(pairedReturn>0){
+      playerPerson.root.position.set(
+        lerp(pairedPlan.playerSpot.x,emoteStart.returnPlayer.x,pairedReturn),
+        lerp(pairedPlan.playerSpot.y,emoteStart.returnPlayer.y,pairedReturn),
+        lerp(pairedPlan.playerSpot.z,emoteStart.returnPlayer.z,pairedReturn));
+      playerPerson.root.rotation.y=lerpAngle(pairedPlan.playerHeading,emoteStart.returnPlayer.heading,pairedReturn);
+    }else{
+      playerPerson.root.position.set(
+        lerp(emoteStart.player.x,pairedPlan.playerSpot.x,pairedApproach),
+        lerp(emoteStart.player.y,pairedPlan.playerSpot.y,pairedApproach),
+        lerp(emoteStart.player.z,pairedPlan.playerSpot.z,pairedApproach));
+      playerPerson.root.rotation.y=lerpAngle(emoteStart.player.heading,pairedPlan.playerHeading,pairedApproach);
+    }
+    partnerPerson.root.position.set(
+      lerp(emoteStart.partner.x,pairedPlan.partnerSpot.x,pairedApproach),
+      lerp(emoteStart.partner.y,pairedPlan.partnerSpot.y,pairedApproach),
+      lerp(emoteStart.partner.z,pairedPlan.partnerSpot.z,pairedApproach));
+    partnerPerson.root.rotation.y=lerpAngle(
+      lerpAngle(emoteStart.partner.heading,pairedPlan.partnerHeading,pairedApproach),
+      0,pairedReturn);
+  }else if(emoteName&&emotePartnerMode&&emoteStart){
     const blend=ss(0,0.18,p);
     playerPerson.root.position.set(
       lerp(emoteStart.player.x,playerSlotX,blend),
@@ -1941,7 +1996,13 @@ function updateCouple(dt,t){
   updateCharacterVisibility();
 
   /* hearts / burst anchor */
-  if(emoteName&&emotePartnerMode){
+  if(emoteName&&emotePartnerMode&&pairedPlan){
+    couple.fx.position.set(
+      (playerPerson.root.position.x+partnerPerson.root.position.x)/2,
+      couple.stageY,
+      (playerPerson.root.position.z+partnerPerson.root.position.z)/2);
+    couple.fx.rotation.y=pairedPlan.partnerHeading;
+  }else if(emoteName&&emotePartnerMode){
     couple.fx.position.set(0,0,-2.8);couple.fx.rotation.y=0;
   }else if(emoteName){
     couple.fx.position.set(playerPerson.root.position.x,0,playerPerson.root.position.z);
@@ -1999,7 +2060,12 @@ function updateCouple(dt,t){
     return;
   }
   if(p>=1){
-    if(emotePartnerMode){
+    if(emotePartnerMode&&pairedPlan){
+      P.x=emoteStart.returnPlayer.x;P.z=emoteStart.returnPlayer.z;P.vx=0;P.vz=0;
+      playerHeading=emoteStart.returnPlayer.heading;
+      PARTNER_HOME.x=0;PARTNER_HOME.z=-2.8;PARTNER_HOME.y=couple.stageY;
+      partnerHeading=0;
+    }else if(emotePartnerMode){
       P.x=playerSlotX;P.z=-2.8;P.vx=0;P.vz=0;playerHeading=0;
       PARTNER_HOME.x=partnerSlotX;PARTNER_HOME.z=-2.8;PARTNER_HOME.y=couple.stageY;
     }
@@ -2010,6 +2076,13 @@ function updateCouple(dt,t){
   }
 
   const osc=Math.sin(t*7),bounce=Math.abs(Math.sin(t*6));
+  if(pairedPlan&&(pairedApproach<1||(pairedReturn>0&&pairedReturn<1))){
+    /* spot tak glide nahi — pair chalte hue dikhen (pose baad me arms lega) */
+    walkPose(playerPerson,t*7.5,0.85);
+    if(Math.hypot(emoteStart.partner.x-pairedPlan.partnerSpot.x,
+                  emoteStart.partner.z-pairedPlan.partnerSpot.z)>0.08)
+      walkPose(partnerPerson,t*7.5+2.1,0.7);
+  }
   if(!emotePartnerMode){
     /* solo emote: sirf player character, partner stage se dekhta hai */
     idlePose(partnerPerson,t,0.6,partnerGender()==="boy"?-0.10:0.10);
@@ -2045,14 +2118,10 @@ function updateCouple(dt,t){
       pp.legR.rotation.x=Math.max(0,-osc)*0.55*e;
       pp.headG.rotation.z=osc*0.18*e;}
     }else if(emoteName==="kiss"){
-    /* Real Kiss: roots paas (slot ±0.42 se ±0.225 ≈ 0.45m apart), facing,
-       lean-in apex par chehre ~0.15m, hold, phir envelope se wapas */
-    const kissE=ss(0.10,0.34,p)*ss(1,0.80,p);
-    boy.root.position.x+=0.185*kissE;girl.root.position.x-=0.185*kissE;
-    boy.root.position.y-=0.03*kissE;girl.root.position.y+=0.05*kissE; /* height fark barabar */
-    boy.root.rotation.y=1.25*kissE;girl.root.rotation.y=-1.25*kissE;
-    realKissPose(boy,kissE,t,-1);realKissPose(girl,kissE,t,1);
-  }else if(emoteName==="propose"){
+      /* Solo Real Kiss (partner door): sirf flying-kiss style, partner root
+         ko haath nahi lagta — hawa me hug/kiss wala bug yahi tha */
+      applyNewPose(pp,"flykiss",e,t,p,playerGender==="boy"?-1:1,false);
+    }else if(emoteName==="propose"){
       pp.root.position.y-=0.40*e;
       pp.legL.rotation.x=-1.45*e;pp.legR.rotation.x=0.55*e;
       pp.hips.rotation.x=0.18*e;pp.headG.rotation.x=-0.28*e;
@@ -2088,8 +2157,10 @@ function updateCouple(dt,t){
       pp.headG.rotation.z=side*0.16*e;
     });
   }else if(emoteName==="hug"){
-    boy.root.position.x+=0.15*e;girl.root.position.x-=0.15*e;
-    boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
+    if(!pairedPlan){
+      boy.root.position.x+=0.15*e;girl.root.position.x-=0.15*e;
+      boy.root.rotation.y=0.95*e;girl.root.rotation.y=-0.95*e;
+    }
     both(pp=>{
       if(pp.isGLB)glbHug(pp,e,t);
       else{
@@ -2117,27 +2188,25 @@ function updateCouple(dt,t){
       pp.headG.rotation.z=osc*0.18*e;}
     });
   }else if(emoteName==="kiss"){
-    boy.root.position.x+=0.10*e;girl.root.position.x-=0.10*e;
-    boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
-    both((pp,side)=>{
-      const ph2=ss(0.05,0.35,p)*ss(0.95,0.6,p);
-      if(pp.isGLB)glbKiss(pp,ph2,e);
-      else{
-      pp.armR.rotation.x=-1.85*ph2;pp.armR.rotation.z=-0.35*ph2;pp.foreR.rotation.x=-0.85*ph2;
-      pp.armL.rotation.z=(-0.45)*e;}
-      pp.headG.rotation.z=side*0.24*e;pp.headG.rotation.x=-0.12*e;
-      pp.hips.rotation.x=0.16*e;
-      pp.root.position.y+=bounce*0.04*e;
-    });
+    /* Real Kiss: roots pehle hi absolute paired spots par hain (0.48m,
+       facing each other) — ab sirf lean-in + baahen + neon dil */
+    const kissE=pairedPlan?ss(0.34,0.52,p)*ss(0.94,0.80,p)
+                           :ss(0.10,0.34,p)*ss(1,0.80,p);
+    if(!pairedPlan){
+      boy.root.position.x+=0.185*kissE;girl.root.position.x-=0.185*kissE;
+      boy.root.rotation.y=1.25*kissE;girl.root.rotation.y=-1.25*kissE;
+    }
+    boy.root.position.y-=0.03*kissE;girl.root.position.y+=0.05*kissE; /* height fark barabar */
+    realKissPose(boy,kissE,t,-1,pairedPlan?0.86:1);
+    realKissPose(girl,kissE,t,1,pairedPlan?0.86:1);
   }else if(emoteName==="propose"){
-    boy.root.position.x-=0.10*e;
+    if(!pairedPlan){boy.root.position.x-=0.10*e;boy.root.rotation.y=0.85*e;}
     boy.root.position.y-=0.40*e;
-    boy.root.rotation.y=0.85*e;
     boy.legL.rotation.x=-1.45*e;boy.legR.rotation.x=0.55*e;
     boy.hips.rotation.x=0.18*e;boy.headG.rotation.x=-0.28*e;
     boy.armL.rotation.x=-1.15*e;boy.armR.rotation.x=-1.15*e;
     boy.foreL.rotation.x=-0.35*e;boy.foreR.rotation.x=-0.35*e;
-    girl.root.position.x+=0.06*e;
+    if(!pairedPlan)girl.root.position.x+=0.06*e;
     if(girl.isGLB){ /* haath saamne jude hue, koi T-pose stretch nahi */
       girl.armL.rotation.z=(-0.65)*e;girl.armR.rotation.z=(0.65)*e;
       girl.armL.rotation.x=-0.55*e;girl.armR.rotation.x=-0.55*e;
@@ -2152,7 +2221,7 @@ function updateCouple(dt,t){
     girl.headG.rotation.z=0.20*e;girl.headG.rotation.x=0.14*e;
     if(girl.dress)girl.dress.scale.set(1+0.12*e,1,1+0.12*e);
     couple.ring.visible=e>0.25;
-    couple.ring.position.set(-0.05,1.02,0.42);
+    couple.ring.position.set(pairedPlan?0:-0.05,1.02,pairedPlan?0:0.42);
     couple.ring.rotation.y=t*1.5;
   }else if(emoteName==="twirl"){
     girl.root.rotation.y=ss(0,1,p)*Math.PI*6;
@@ -2166,7 +2235,7 @@ function updateCouple(dt,t){
     boy.hips.rotation.x=0.22*e;boy.headG.rotation.x=0.2*e;
     boy.root.rotation.y=0.35*e;
   }else{
-    if(emoteName==="slowdance"||emoteName==="haath"){
+    if((emoteName==="slowdance"||emoteName==="haath")&&!pairedPlan){
       boy.root.position.x+=0.10*e;girl.root.position.x-=0.10*e;
       boy.root.rotation.y=0.55*e;girl.root.rotation.y=-0.55*e;
     }
