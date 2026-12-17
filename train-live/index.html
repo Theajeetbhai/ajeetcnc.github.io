@@ -399,8 +399,12 @@ function keyState(){
 }
 $("saveKey").addEventListener("click",function(){
  var v=$("apiKey").value.trim();
- try{if(v)localStorage.setItem("trainLive.railcoreKey",v);else localStorage.removeItem("trainLive.railcoreKey")}catch(e){}
- $("apiKey").value="";keyState();
+ if(!v){$("keyState").textContent="⚠️ Pehle key dalo, phir Save dabao.";$("apiKey").focus();return}
+ var ok=false;
+ try{localStorage.setItem("trainLive.railcoreKey",v);ok=(localStorage.getItem("trainLive.railcoreKey")===v)}catch(e){}
+ $("apiKey").value="";
+ if(ok){$("keyState").textContent="✅ Key save ho gayi! Ab upar train number dalo, asli live status aayega.";showTrain("15030")}
+ else{$("keyState").textContent="❌ Is browser me save nahi ho pa raha. Page ko Chrome me kholo (app ke andar wale browser me save band ho sakta hai), phir key dalo."}
 });
 renderPopular(TRAINS);keyState();
 showTrain("15030");
