@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train Live — TheAjeetBhai</title>
+<meta name="description" content="Indian train live status, route aur time table — TheAjeetBhai ki free website.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#e8b64c;--gold2:#f5d78e;--ink:#f2f0ea;--mut:#a9a79e;--glass:rgba(28,28,32,.72);--line:rgba(255,255,255,.12);--ok:#3ecf8e;--warn:#ffb020;--bad:#ff5c5c}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0b0e;color:var(--ink);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 80% -10%,rgba(232,182,76,.18),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(70,90,160,.20),transparent 60%),linear-gradient(180deg,#101014,#0b0b0e);z-index:-1}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 18px}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#1c1c20,#000);border:1px solid rgba(232,182,76,.55);display:grid;place-items:center;font-weight:800;color:var(--gold);font-size:19px;letter-spacing:.5px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+h1{font-size:26px;line-height:1.1}h1 span{color:var(--gold)}
+.tag{color:var(--mut);font-size:13px;margin-top:3px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.45);margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:11px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font-weight:700;font-size:15px;cursor:pointer}
+.tab.on{background:linear-gradient(145deg,var(--gold),#c8932e);color:#171205;border-color:transparent}
+.row{display:flex;gap:9px}
+input{flex:1;min-width:0;padding:14px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.45);color:var(--ink);font-size:17px;outline:none}
+input:focus{border-color:var(--gold)}
+.btn{padding:14px 20px;border:none;border-radius:14px;background:linear-gradient(145deg,var(--gold),#c8932e);color:#171205;font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.hint{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.5}
+h2{font-size:18px;margin:4px 2px 12px}h2 span{color:var(--gold)}
+.train{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 15px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035);margin-bottom:10px;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.train:hover{border-color:rgba(232,182,76,.6)}
+.num{font-weight:800;color:var(--gold2);font-size:17px}
+.tname{font-weight:700;margin-top:2px}
+.route{color:var(--mut);font-size:13px;margin-top:2px}
+.time{text-align:right;font-weight:700;white-space:nowrap}
+.time small{display:block;color:var(--mut);font-weight:500}
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:800}
+.b-demo{background:rgba(255,176,32,.15);color:var(--warn);border:1px solid rgba(255,176,32,.45)}
+.b-live{background:rgba(62,207,142,.15);color:var(--ok);border:1px solid rgba(62,207,142,.5)}
+.b-late{background:rgba(255,92,92,.15);color:var(--bad);border:1px solid rgba(255,92,92,.5)}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.big{font-size:23px;font-weight:800}
+.status{margin:12px 0;padding:13px 15px;border-radius:14px;background:rgba(0,0,0,.4);border:1px solid var(--line);line-height:1.55;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.links a{flex:1;min-width:150px;text-align:center;padding:13px;border-radius:13px;text-decoration:none;font-weight:800;font-size:15px}
+.a-gold{background:linear-gradient(145deg,var(--gold),#c8932e);color:#171205}
+.a-ghost{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04)}
+svg{width:100%;height:auto;display:block}
+.tl{margin-top:6px}
+.stop{display:flex;gap:13px;position:relative;padding:0 0 20px 2px}
+.stop::before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:rgba(255,255,255,.14)}
+.stop:last-child::before{display:none}
+.dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--gold);background:#141417;flex:none;margin-top:2px;z-index:1}
+.stop.done .dot{background:var(--ok);border-color:var(--ok)}
+.stop.now .dot{background:var(--gold);box-shadow:0 0 0 6px rgba(232,182,76,.22)}
+.sname{font-weight:700}.scode{color:var(--gold2);font-weight:800;font-size:13px}
+.stime{margin-left:auto;text-align:right;font-weight:700;white-space:nowrap}
+.stime small{display:block;color:var(--mut);font-weight:500}
+.day{color:var(--mut);font-size:12px}
+details summary{cursor:pointer;font-weight:800;font-size:16px}
+details p{color:var(--mut);line-height:1.6;font-size:14px;margin:10px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;line-height:1.7;padding-top:8px}
+footer b{color:var(--gold2)}
+.hidden{display:none}
+@media(max-width:520px){h1{font-size:23px}.btn{padding:14px 15px}.big{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">TAB</div>
+  <div>
+    <h1>Train <span>Live</span> 🚆</h1>
+    <div class="tag">TheAjeetBhai • DREAM • PLAN • ACHIEVE</div>
+  </div>
+</header>
+
+<section class="card">
+  <div class="tabs">
+    <button class="tab on" id="tabTrain" type="button">🚆 Train Number</button>
+    <button class="tab" id="tabStation" type="button">📍 Station</button>
+  </div>
+  <form class="row" id="searchForm">
+    <input id="q" inputmode="numeric" autocomplete="off" placeholder="Train number likho — jaise 15030">
+    <button class="btn" type="submit">Dekho</button>
+  </form>
+  <p class="hint" id="searchHint">5 digit ka train number dalo. Neeche mashhoor trains ki list bhi hai — tap karte hi route khul jayega.</p>
+</section>
+
+<section id="result" class="hidden"></section>
+
+<section class="card" id="popularCard">
+  <h2>⭐ Mashhoor <span>Trains</span></h2>
+  <div id="popular"></div>
+  <p class="hint">Time table demo data hai — yatra se pehle NTES par confirm zaroor karo.</p>
+</section>
+
+<section class="card">
+  <details>
+    <summary>🔴 Asli Live Status kaise chalega?</summary>
+    <p>Indian Railways koi free public live-data service nahi deta. Isliye is website par abhi <b>route + time table</b> dikhta hai, aur har train ke saath <b>NTES (official)</b> ka button hai jahan asli live position khulti hai.</p>
+    <p>Agar tum <b>RailCore</b> ki free API key (mahine ke 500 free check, bina card) bana lo, to yahan key dalte hi isi page par asli live status, delay aur station-wise expected time dikhne lagega. Key sirf tumhare phone/browser me save hoti hai, kahin bheji nahi jati.</p>
+    <div class="row">
+      <input id="apiKey" type="password" placeholder="RailCore free API key yahan dalo" autocomplete="off">
+      <button class="btn" id="saveKey" type="button">Save</button>
+    </div>
+    <p class="hint" id="keyState"></p>
+    <div class="links"><a class="a-ghost" href="https://railcore.tech/developers/live-train-status-api" target="_blank" rel="noopener">RailCore free key ki jaankari ↗</a></div>
+  </details>
+</section>
+
+<footer>
+  <b>TheAjeetBhai</b> ki free website ❤️<br>
+  Ye Indian Railways / IRCTC ki official website nahi hai.<br>
+  Asli live jaankari ke liye NTES dekho.
+</footer>
+</div>
+
+<script>
+"use strict";
+var TRAINS=[
+ {num:"15030",name:"Pune – Gorakhpur Express",from:"Pune Jn",to:"Gorakhpur Jn",dep:"11:20",arr:"21:55",arrDay:"+1 din",days:"Roz",stops:[
+   ["Pune Jn","PUNE","11:20","",18.528,73.874],["Kalyan Jn","KYN","—","",19.235,73.130],["Nashik Road","NK","—","",19.995,73.842],["Bhusaval Jn","BSL","—","",21.050,75.790],["Itarsi Jn","ET","—","",22.613,77.762],["Jabalpur","JBP","—","",23.181,79.934],["Katni Jn","KTE","—","",23.833,80.400],["Satna","STA","—","",24.570,80.830],["Prayagraj Chheoki","PCOI","—","",25.415,81.870],["Varanasi Jn","BSB","—","",25.317,82.973],["Basti","BST","17:15","+1 din",26.798,82.729],["Gorakhpur Jn","GKP","21:55","+1 din",26.759,83.370]]},
+ {num:"12951",name:"Mumbai Central – New Delhi Rajdhani",from:"Mumbai Central",to:"New Delhi",dep:"17:00",arr:"08:32",arrDay:"+1 din",days:"Roz",stops:[
+   ["Mumbai Central","MMCT","17:00","",18.971,72.819],["Borivali","BVI","17:22","",19.229,72.857],["Surat","ST","19:48","",21.206,72.841],["Vadodara Jn","BRC","21:16","",22.311,73.181],["Ratlam Jn","RTM","00:28","+1 din",23.341,75.051],["Kota Jn","KOTA","03:20","+1 din",25.224,75.881],["New Delhi","NDLS","08:32","+1 din",28.642,77.220]]},
+ {num:"12002",name:"New Delhi – Bhopal Shatabdi",from:"New Delhi",to:"Bhopal Jn",dep:"06:00",arr:"14:40",arrDay:"",days:"Roz (Shukravar chhodkar)",stops:[
+   ["New Delhi","NDLS","06:00","",28.642,77.220],["Mathura Jn","MTJ","—","",27.492,77.673],["Agra Cantt","AGC","—","",27.157,77.991],["Gwalior Jn","GWL","—","",26.217,78.180],["Jhansi Jn","JHS","—","",25.448,78.555],["Bhopal Jn","BPL","14:40","",23.267,77.413]]},
+ {num:"12627",name:"Bengaluru – New Delhi Karnataka Express",from:"KSR Bengaluru",to:"New Delhi",dep:"19:20",arr:"13:35",arrDay:"+2 din",days:"Roz",stops:[
+   ["KSR Bengaluru","SBC","19:20","",12.978,77.569],["Guntakal Jn","GTL","—","",15.159,77.374],["Secunderabad Jn","SC","—","",17.433,78.501],["Balharshah","BPQ","—","",19.961,79.350],["Nagpur Jn","NGP","—","",21.153,79.092],["Bhopal Jn","BPL","—","",23.267,77.413],["Jhansi Jn","JHS","—","",25.448,78.555],["New Delhi","NDLS","13:35","+2 din",28.642,77.220]]},
+ {num:"12801",name:"Puri – New Delhi Purushottam Express",from:"Puri",to:"New Delhi",dep:"22:10",arr:"04:50",arrDay:"+2 din",days:"Roz",stops:[
+   ["Puri","PURI","22:10","",19.799,85.841],["Bhubaneswar","BBS","—","",20.296,85.843],["Tatanagar Jn","TATA","—","",22.768,86.200],["Prayagraj Jn","PRYJ","—","",25.444,81.828],["Kanpur Central","CNB","—","",26.454,80.351],["New Delhi","NDLS","04:50","+2 din",28.642,77.220]]},
+ {num:"12137",name:"Mumbai CSMT – Firozpur Punjab Mail",from:"Mumbai CSMT",to:"Firozpur Cantt",dep:"19:35",arr:"21:05",arrDay:"+1 din",days:"Roz",stops:[
+   ["Mumbai CSMT","CSMT","19:35","",18.940,72.835],["Kalyan Jn","KYN","—","",19.235,73.130],["Bhusaval Jn","BSL","—","",21.050,75.790],["Itarsi Jn","ET","—","",22.613,77.762],["Bhopal Jn","BPL","—","",23.267,77.413],["Jhansi Jn","JHS","—","",25.448,78.555],["New Delhi","NDLS","—","",28.642,77.220],["Ludhiana Jn","LDH","—","",30.912,75.856],["Firozpur Cantt","FZR","21:05","+1 din",30.930,74.601]]}
+];
+var $=function(id){return document.getElementById(id)};
+var mode="train";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function trainBtn(t){
+ return '<button class="train" type="button" data-num="'+t.num+'"><span><span class="num">'+t.num+'</span>'+
+ '<div class="tname">'+esc(t.name)+'</div><div class="route">'+esc(t.from)+' → '+esc(t.to)+' • '+esc(t.days)+'</div></span>'+
+ '<span class="time">'+t.dep+'<small>→ '+t.arr+' '+esc(t.arrDay)+'</small></span></button>';
+}
+function renderPopular(list){
+ $("popular").innerHTML=list.length?list.map(trainBtn).join(""):'<p class="hint">Koi train nahi mili. Number check karke phir try karo.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll(".train"),function(b){
+   b.addEventListener("click",function(){showTrain(b.getAttribute("data-num"))});
+ });
+}
+function routeSvg(t){
+ var pts=t.stops,W=800,H=300,pad=46;
+ var lats=pts.map(function(s){return s[4]}),lngs=pts.map(function(s){return s[5]});
+ var minLa=Math.min.apply(null,lats),maxLa=Math.max.apply(null,lats),minLn=Math.min.apply(null,lngs),maxLn=Math.max.apply(null,lngs);
+ if(maxLa-minLa<1){maxLa+=.5;minLa-=.5} if(maxLn-minLn<1){maxLn+=.5;minLn-=.5}
+ function X(lng){return pad+(lng-minLn)/(maxLn-minLn)*(W-2*pad)}
+ function Y(lat){return H-pad-(lat-minLa)/(maxLa-minLa)*(H-2*pad)}
+ var line=pts.map(function(s){return X(s[5]).toFixed(1)+","+Y(s[4]).toFixed(1)}).join(" ");
+ var out='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Route map">';
+ out+='<rect width="'+W+'" height="'+H+'" rx="16" fill="rgba(0,0,0,.35)"/>';
+ for(var i=1;i<6;i++){out+='<line x1="'+(W*i/6)+'" y1="0" x2="'+(W*i/6)+'" y2="'+H+'" stroke="rgba(255,255,255,.05)"/><line x1="0" y1="'+(H*i/6)+'" x2="'+W+'" y2="'+(H*i/6)+'" stroke="rgba(255,255,255,.05)"/>'}
+ out+='<polyline points="'+line+'" fill="none" stroke="#e8b64c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 7"/>';
+ pts.forEach(function(s,i){
+   var x=X(s[5]),y=Y(s[4]),end=(i===0||i===pts.length-1);
+   out+='<circle cx="'+x+'" cy="'+y+'" r="'+(end?8:5.5)+'" fill="'+(end?"#e8b64c":"#141417")+'" stroke="#e8b64c" stroke-width="2.5"/>';
+   if(end||pts.length<=7)out+='<text x="'+x+'" y="'+(y-14)+'" fill="#f2f0ea" font-size="16" font-weight="700" text-anchor="middle">'+esc(s[1])+'</text>';
+ });
+ out+='<text x="16" y="'+(H-14)+'" fill="#a9a79e" font-size="14">Route ka naksha (demo) — asli live position NTES par dekho</text></svg>';
+ return out;
+}
+function timeline(t){
+ return '<div class="tl">'+t.stops.map(function(s,i){
+  return '<div class="stop"><div class="dot"></div><div><span class="scode">'+esc(s[1])+'</span><div class="sname">'+esc(s[0])+'</div>'+
+  (s[3]?'<div class="day">'+esc(s[3])+'</div>':"")+'</div><div class="stime">'+esc(s[2])+'<small>'+(i===0?"chalti hai":i===t.stops.length-1?"pahunchti hai":"time table")+'</small></div></div>';
+ }).join("")+"</div>";
+}
+function liveLinks(num){
+ return '<div class="links">'+
+ '<a class="a-gold" href="https://enquiry.indianrail.gov.in/" target="_blank" rel="noopener">NTES official live ↗</a>'+
+ '<a class="a-ghost" href="https://www.runningstatus.in/status/'+num+'-today" target="_blank" rel="noopener">RunningStatus live ↗</a></div>'+
+ '<p class="hint">NTES par train number <b>'+num+'</b> dalo — wahi sabse sahi live jaankari hai.</p>';
+}
+function showTrain(num){
+ var t=null;TRAINS.forEach(function(x){if(x.num===num)t=x});
+ var box=$("result");box.classList.remove("hidden");
+ if(!t){
+  box.innerHTML='<section class="card"><div class="head"><div class="big">🚆 Train '+esc(num)+'</div><span class="badge b-demo">Live data service jodne par</span></div>'+
+  '<div class="status">Ye train hamari chhoti demo list me nahi hai, isliye route yahan nahi dikha sakte. Asli live status neeche wale official button se dekho — ya RailCore free key jod do, phir har train ka live yahin dikhega.</div>'+
+  liveLinks(num)+'<div id="liveBox"></div></section>';
+ }else{
+  box.innerHTML='<section class="card"><div class="head"><div><span class="num">'+t.num+'</span><div class="big">'+esc(t.name)+'</div>'+
+  '<div class="route">'+esc(t.from)+' → '+esc(t.to)+' • '+esc(t.days)+' • '+t.dep+' → '+t.arr+' '+esc(t.arrDay)+'</div></div>'+
+  '<span class="badge b-demo" id="delayBadge">⏳ Live delay: data service jodne par</span></div>'+
+  '<div class="status" id="statusBox">Abhi <b>time table (demo)</b> dikh raha hai, asli live position nahi. Asli live ke liye neeche NTES button dabao.</div>'+
+  routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
+ }
+ box.scrollIntoView({behavior:"smooth",block:"start"});
+ tryLive(num);
+}
+function tryLive(num){
+ var key="";try{key=localStorage.getItem("trainLive.railcoreKey")||""}catch(e){}
+ if(!key)return;
+ var lb=$("liveBox");if(!lb)return;
+ lb.innerHTML='<div class="status">🔄 Asli live status la raha hun…</div>';
+ fetch("https://ir.railcore.tech/v1/trains/"+encodeURIComponent(num)+"/live",{headers:{"X-RailCore-Key":key}})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+ .then(function(res){
+   var d=res.j&&res.j.data;
+   if(!res.ok||!d)throw new Error("bad");
+   var badge=$("delayBadge"),sb=$("statusBox");
+   if(badge){badge.className="badge "+(d.delay_minutes>5?"b-late":"b-live");
+     badge.textContent=d.delay_minutes>0?("🔴 "+d.delay_minutes+" minute late"):d.delay_minutes<0?("🟢 "+Math.abs(d.delay_minutes)+" minute pehle"):"🟢 Time par hai";}
+   var html='<div class="status"><b>🔴 LIVE:</b> '+esc(d.status_text||d.status||"")+
+     (d.current_station_name?'<br>Abhi / aakhri station: <b>'+esc(d.current_station_name)+'</b>':"")+
+     (d.next_stop&&d.next_stop.station_name?'<br>Agla stop: <b>'+esc(d.next_stop.station_name)+'</b>'+(d.next_stop.platform_number?" • Platform "+esc(d.next_stop.platform_number):""):"")+"</div>";
+   if(sb)sb.outerHTML=html;else lb.innerHTML=html;
+ })
+ .catch(function(){
+   lb.innerHTML='<div class="status">⚠️ Live data nahi aaya — key galat ho sakti hai, ya service band hai. NTES button se asli live dekho.</div>';
+ });
+}
+function setMode(m){
+ mode=m;
+ $("tabTrain").className="tab"+(m==="train"?" on":"");
+ $("tabStation").className="tab"+(m==="station"?" on":"");
+ var q=$("q");q.value="";
+ if(m==="train"){q.placeholder="Train number likho — jaise 15030";q.setAttribute("inputmode","numeric");
+  $("searchHint").textContent="5 digit ka train number dalo. Neeche mashhoor trains ki list bhi hai — tap karte hi route khul jayega.";
+  renderPopular(TRAINS);
+ }else{q.placeholder="Station ka naam likho — jaise Pune, Basti, Delhi";q.setAttribute("inputmode","text");
+  $("searchHint").textContent="Station ka naam likho — hamari demo list me jo trains wahan rukti hain, wo dikhengi.";
+ }
+ q.focus();
+}
+$("tabTrain").addEventListener("click",function(){setMode("train")});
+$("tabStation").addEventListener("click",function(){setMode("station")});
+$("searchForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var v=$("q").value.trim();
+ if(mode==="train"){
+   var num=v.replace(/\D/g,"");
+   if(num.length<4){$("searchHint").textContent="⚠️ Sahi train number dalo — jaise 15030";return}
+   showTrain(num);
+ }else{
+   if(!v)return;
+   var low=v.toLowerCase();
+   var found=TRAINS.filter(function(t){return t.stops.some(function(s){return s[0].toLowerCase().indexOf(low)>-1||s[1].toLowerCase()===low})});
+   $("popularCard").scrollIntoView({behavior:"smooth"});
+   renderPopular(found);
+   $("searchHint").textContent=found.length?("✅ "+v+" par rukne wali "+found.length+" train mili (demo list me)."):"⚠️ Demo list me is station ki train nahi mili. Asli jaankari NTES par dekho.";
+ }
+});
+$("q").addEventListener("input",function(){
+ if(mode!=="train")return;
+ var v=$("q").value.trim();
+ if(!v){renderPopular(TRAINS);return}
+ renderPopular(TRAINS.filter(function(t){return t.num.indexOf(v)>-1||t.name.toLowerCase().indexOf(v.toLowerCase())>-1}));
+});
+function keyState(){
+ var k="";try{k=localStorage.getItem("trainLive.railcoreKey")||""}catch(e){}
+ $("keyState").textContent=k?"✅ Key save hai — train kholte hi asli live status aayega.":"Abhi koi key save nahi hai — website demo mode me hai.";
+}
+$("saveKey").addEventListener("click",function(){
+ var v=$("apiKey").value.trim();
+ try{if(v)localStorage.setItem("trainLive.railcoreKey",v);else localStorage.removeItem("trainLive.railcoreKey")}catch(e){}
+ $("apiKey").value="";keyState();
+});
+renderPopular(TRAINS);keyState();
+showTrain("15030");
+</script>
+</body>
+</html>
