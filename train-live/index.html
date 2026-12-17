@@ -61,6 +61,8 @@ details p{color:var(--mut);line-height:1.6;font-size:14px;margin:10px 0}
 footer{text-align:center;color:var(--mut);font-size:13px;line-height:1.7;padding-top:8px}
 footer b{color:var(--gold2)}
 .hidden{display:none}
+.mapbox{height:360px;border-radius:16px;overflow:hidden;border:2px solid rgba(62,207,142,.55);background:#0d1520;z-index:0}
+.mapbox .leaflet-container{height:100%;background:#0d1520;font-family:system-ui,sans-serif}
 .v3d{position:relative;border-radius:16px;overflow:hidden;border:2px solid rgba(232,182,76,.65);background:linear-gradient(180deg,#16224a,#0a0a0e);min-height:340px}
 .v3d canvas{display:block;width:100%;height:380px;touch-action:none;cursor:grab;background:#101830}
 .v3d canvas:active{cursor:grabbing}
@@ -183,6 +185,47 @@ function liveLinks(num){
  '<a class="a-gold" href="https://enquiry.indianrail.gov.in/" target="_blank" rel="noopener">NTES official live ↗</a>'+
  '<a class="a-ghost" href="https://www.runningstatus.in/status/'+num+'-today" target="_blank" rel="noopener">RunningStatus live ↗</a></div>'+
  '<p class="hint">NTES par train number <b>'+num+'</b> dalo — wahi sabse sahi live jaankari hai.</p>';
+}
+function mapHtml(){
+ return '<h2 style="margin-top:16px">🗺️ Live Map <span>Route</span></h2>'+
+ '<div class="mapbox" id="liveMap"><div class="status">🗺️ Map load ho raha hai…</div></div>'+
+ '<p class="hint" id="mapNote">🚆 Train marker <b>schedule par aadharit andaz</b> hai — asli live position ke liye NTES / RailCore dekho.</p>';
+}
+var leafletMap=null;
+function estPos(t){
+ var now=new Date(),mins=now.getHours()*60+now.getMinutes();
+ function tm(x){var a=String(x).split(":");return (+a[0])*60+(+a[1]||0)}
+ var dep=tm(t.dep),arr=tm(t.arr);if(arr<=dep)arr+=1440;if(mins<dep)mins+=0;
+ var prog=Math.max(0,Math.min(1,(mins-dep)/Math.max(1,arr-dep)));
+ var pts=t.stops,segs=[],tot=0,i;
+ for(i=0;i<pts.length-1;i++){var d=Math.hypot(pts[i+1][4]-pts[i][4],pts[i+1][5]-pts[i][5])||.01;segs.push(d);tot+=d}
+ var dist=prog*tot;
+ for(i=0;i<segs.length;i++){if(dist<=segs[i]||i===segs.length-1){var k=Math.min(1,dist/segs[i]);return[pts[i][4]+(pts[i+1][4]-pts[i][4])*k,pts[i][5]+(pts[i+1][5]-pts[i][5])*k,prog]}dist-=segs[i]}
+ return[pts[pts.length-1][4],pts[pts.length-1][5],1];
+}
+function initMap(t){
+ var box=$("liveMap");if(!box)return;
+ function build(){
+  try{
+   if(leafletMap){leafletMap.remove();leafletMap=null}
+   box.innerHTML="";
+   leafletMap=L.map(box,{scrollWheelZoom:false});
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(leafletMap);
+   var latlngs=t.stops.map(function(s){return[s[4],s[5]]});
+   L.polyline(latlngs,{color:"#e8b64c",weight:5,opacity:.95}).addTo(leafletMap);
+   t.stops.forEach(function(s,i){L.circleMarker([s[4],s[5]],{radius:i===0||i===t.stops.length-1?8:5,color:"#e8b64c",weight:2,fillColor:"#141417",fillOpacity:1}).addTo(leafletMap).bindPopup("<b>"+esc(s[1])+"</b> "+esc(s[0])+"<br>"+esc(s[2]))});
+   var ep=estPos(t);
+   var icon=L.divIcon({className:"",html:'<div style="font-size:34px;line-height:1;text-shadow:0 2px 8px #000">🚆</div>',iconSize:[38,38],iconAnchor:[19,19]});
+   L.marker([ep[0],ep[1]],{icon:icon}).addTo(leafletMap).bindPopup("🚆 "+esc(t.num)+" — schedule par aadharit andaz ("+Math.round(ep[2]*100)+"% route)");
+   leafletMap.fitBounds(L.latLngBounds(latlngs).pad(.12));
+   setTimeout(function(){if(leafletMap)leafletMap.invalidateSize()},300);
+  }catch(e){box.innerHTML='<div class="status">⚠️ Map load nahi hua. Internet check karke page refresh karo — neeche route list hai.</div>'}
+ }
+ if(window.L){build();return}
+ var css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+ var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+ sc.onload=build;sc.onerror=function(){box.innerHTML='<div class="status">⚠️ Map service load nahi hui. Page refresh karo ya Chrome me kholo.</div>'};
+ document.body.appendChild(sc);
 }
 function view3dHtml(){
  return '<h2 style="margin-top:16px">🎥 3D me <span>Dekho</span></h2>'+
@@ -331,8 +374,8 @@ function showTrain(num){
   '<div class="route">'+esc(t.from)+' → '+esc(t.to)+' • '+esc(t.days)+' • '+t.dep+' → '+t.arr+' '+esc(t.arrDay)+'</div></div>'+
   '<span class="badge b-demo" id="delayBadge">⏳ Live delay: data service jodne par</span></div>'+
   '<div class="status" id="statusBox">Abhi <b>time table (demo)</b> dikh raha hai, asli live position nahi. Asli live ke liye neeche NTES button dabao.</div>'+
-  view3dHtml()+routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
-  init3D(t);
+  view3dHtml()+mapHtml()+routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
+  init3D(t);initMap(t);
  }
  box.scrollIntoView({behavior:"smooth",block:"start"});
  tryLive(num);
@@ -354,6 +397,8 @@ function tryLive(num){
      (d.current_station_name?'<br>Abhi / aakhri station: <b>'+esc(d.current_station_name)+'</b>':"")+
      (d.next_stop&&d.next_stop.station_name?'<br>Agla stop: <b>'+esc(d.next_stop.station_name)+'</b>'+(d.next_stop.platform_number?" • Platform "+esc(d.next_stop.platform_number):""):"")+"</div>";
    if(sb)sb.outerHTML=html;else lb.innerHTML=html;
+   var la=d.latitude||d.lat,lo=d.longitude||d.lng||d.lon;
+   if(la&&lo&&window.L&&leafletMap){L.marker([la,lo]).addTo(leafletMap).bindPopup("🔴 RailCore live position").openPopup();leafletMap.setView([la,lo],8);var mn=$("mapNote");if(mn)mn.innerHTML="🔴 Map par RailCore ki asli live position dikh rahi hai."}
  })
  .catch(function(){
    lb.innerHTML='<div class="status">⚠️ Live data nahi aaya — key galat ho sakti hai, ya service band hai. NTES button se asli live dekho.</div>';
