@@ -186,10 +186,15 @@ function liveLinks(num){
  '<a class="a-ghost" href="https://www.runningstatus.in/status/'+num+'-today" target="_blank" rel="noopener">RunningStatus live ↗</a></div>'+
  '<p class="hint">NTES par train number <b>'+num+'</b> dalo — wahi sabse sahi live jaankari hai.</p>';
 }
-function mapHtml(){
+function mapHtml(t){
+ var a=t.stops[0],b=t.stops[t.stops.length-1],ep=estPos(t);
+ var gsrc="https://www.google.com/maps?saddr="+a[4]+","+a[5]+"&daddr="+b[4]+","+b[5]+"&output=embed";
  return '<h2 style="margin-top:16px">🗺️ Live Map <span>Route</span></h2>'+
- '<div class="mapbox" id="liveMap"><div class="status">🗺️ Map load ho raha hai…</div></div>'+
- '<p class="hint" id="mapNote">🚆 Train marker <b>schedule par aadharit andaz</b> hai — asli live position ke liye NTES / RailCore dekho.</p>';
+ '<div class="v3d-bar" style="margin:0 0 10px"><button class="v3d-btn on" id="gmapBtn" type="button">🌍 Google Map</button>'+
+ '<button class="v3d-btn" id="omapBtn" type="button">🛣️ Street Map (OSM)</button></div>'+
+ '<div class="mapbox" id="gmapBox"><iframe title="Google Map route" src="'+gsrc+'" style="width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div>'+
+ '<div class="mapbox hidden" id="liveMap"><div class="status">🗺️ Street Map load ho raha hai…</div></div>'+
+ '<p class="hint" id="mapNote">🚆 Train ki andaz position (schedule par aadharit): <b>'+ep[0].toFixed(3)+', '+ep[1].toFixed(3)+'</b> — asli live position ke liye NTES / RailCore dekho. Station tap karne par Street Map me uski jaankari khulti hai.</p>';
 }
 var leafletMap=null;
 function estPos(t){
@@ -205,6 +210,17 @@ function estPos(t){
 }
 function initMap(t){
  var box=$("liveMap");if(!box)return;
+ var gb=$("gmapBtn"),ob=$("omapBtn"),gbox=$("gmapBox"),built=false;
+ function showMap(which){
+  if(gbox)gbox.classList.toggle("hidden",which!=="g");
+  box.classList.toggle("hidden",which!=="o");
+  if(gb)gb.className="v3d-btn"+(which==="g"?" on":"");
+  if(ob)ob.className="v3d-btn"+(which==="o"?" on":"");
+  if(which==="o"&&!built){built=true;loadOsm()}
+  if(which==="o"&&leafletMap)setTimeout(function(){leafletMap.invalidateSize()},250);
+ }
+ if(gb)gb.addEventListener("click",function(){showMap("g")});
+ if(ob)ob.addEventListener("click",function(){showMap("o")});
  function build(){
   try{
    if(leafletMap){leafletMap.remove();leafletMap=null}
@@ -221,11 +237,13 @@ function initMap(t){
    setTimeout(function(){if(leafletMap)leafletMap.invalidateSize()},300);
   }catch(e){box.innerHTML='<div class="status">⚠️ Map load nahi hua. Internet check karke page refresh karo — neeche route list hai.</div>'}
  }
- if(window.L){build();return}
- var css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
- var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
- sc.onload=build;sc.onerror=function(){box.innerHTML='<div class="status">⚠️ Map service load nahi hui. Page refresh karo ya Chrome me kholo.</div>'};
- document.body.appendChild(sc);
+ function loadOsm(){
+  if(window.L){build();return}
+  var css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+  var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  sc.onload=build;sc.onerror=function(){box.innerHTML='<div class="status">⚠️ Street Map load nahi hua. Google Map wala button use karo.</div>'};
+  document.body.appendChild(sc);
+ }
 }
 function view3dHtml(){
  return '<h2 style="margin-top:16px">🎥 3D me <span>Dekho</span></h2>'+
@@ -374,7 +392,7 @@ function showTrain(num){
   '<div class="route">'+esc(t.from)+' → '+esc(t.to)+' • '+esc(t.days)+' • '+t.dep+' → '+t.arr+' '+esc(t.arrDay)+'</div></div>'+
   '<span class="badge b-demo" id="delayBadge">⏳ Live delay: data service jodne par</span></div>'+
   '<div class="status" id="statusBox">Abhi <b>time table (demo)</b> dikh raha hai, asli live position nahi. Asli live ke liye neeche NTES button dabao.</div>'+
-  view3dHtml()+mapHtml()+routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
+  view3dHtml()+mapHtml(t)+routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
   init3D(t);initMap(t);
  }
  box.scrollIntoView({behavior:"smooth",block:"start"});
