@@ -61,7 +61,14 @@ details p{color:var(--mut);line-height:1.6;font-size:14px;margin:10px 0}
 footer{text-align:center;color:var(--mut);font-size:13px;line-height:1.7;padding-top:8px}
 footer b{color:var(--gold2)}
 .hidden{display:none}
-@media(max-width:520px){h1{font-size:23px}.btn{padding:14px 15px}.big{font-size:20px}}
+.v3d{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(232,182,76,.35);background:linear-gradient(180deg,#0d1220,#0a0a0e)}
+.v3d canvas{display:block;width:100%;height:320px;touch-action:none;cursor:grab}
+.v3d canvas:active{cursor:grabbing}
+.v3d-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.v3d-btn{padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer}
+.v3d-btn.on{background:linear-gradient(145deg,var(--gold),#c8932e);color:#171205;border-color:transparent}
+.v3d-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);border:1px solid rgba(232,182,76,.5);color:var(--gold2);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;pointer-events:none}
+@media(max-width:520px){h1{font-size:23px}.btn{padding:14px 15px}.big{font-size:20px}.v3d canvas{height:270px}}
 </style>
 </head>
 <body>
@@ -177,6 +184,138 @@ function liveLinks(num){
  '<a class="a-ghost" href="https://www.runningstatus.in/status/'+num+'-today" target="_blank" rel="noopener">RunningStatus live ↗</a></div>'+
  '<p class="hint">NTES par train number <b>'+num+'</b> dalo — wahi sabse sahi live jaankari hai.</p>';
 }
+function view3dHtml(){
+ return '<h2 style="margin-top:16px">🎥 3D me <span>Dekho</span></h2>'+
+ '<div class="v3d"><span class="v3d-tag">3D DEMO NAZARA</span><canvas id="c3d" aria-label="3D route view"></canvas></div>'+
+ '<div class="v3d-bar"><button class="v3d-btn on" id="rotBtn" type="button">🔄 Auto ghumao: ON</button>'+
+ '<button class="v3d-btn" id="resetBtn" type="button">🎯 Nazar reset</button>'+
+ '<button class="v3d-btn on" id="playBtn" type="button">🚆 Train: Chal rahi hai</button></div>'+
+ '<p class="hint">Ungli / mouse se kheench kar 3D nazara ghumao. Ye sirf animation hai — train ki asli live position nahi hai, wo NTES par dekho.</p>';
+}
+var raf3d=0;
+function init3D(t){
+ var cv=$("c3d");if(!cv)return;
+ var ctx=cv.getContext("2d");
+ var pts=t.stops;
+ var lats=pts.map(function(s){return s[4]}),lngs=pts.map(function(s){return s[5]});
+ var cLa=(Math.min.apply(null,lats)+Math.max.apply(null,lats))/2;
+ var cLn=(Math.min.apply(null,lngs)+Math.max.apply(null,lngs))/2;
+ var span=Math.max(Math.max.apply(null,lats)-Math.min.apply(null,lats),Math.max.apply(null,lngs)-Math.min.apply(null,lngs),1);
+ var P=pts.map(function(s){return{x:(s[5]-cLn)/span*2.2,z:(s[4]-cLa)/span*2.2,name:s[0],code:s[1]}});
+ var segs=[],total=0;
+ for(var i=0;i<P.length-1;i++){var dx=P[i+1].x-P[i].x,dz=P[i+1].z-P[i].z;var L=Math.sqrt(dx*dx+dz*dz)||.001;segs.push(L);total+=L}
+ var yaw=.7,pitch=.62,auto=true,playing=true,prog=0,last=0,drag=null;
+ function size(){
+  var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(280,r.width)*d;cv.height=(r.height||300)*d;
+ }
+ size();
+ function project(p,W,H){
+  var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  var x=p.x*cy-p.z*sy, z0=p.x*sy+p.z*cy;
+  var y=(p.y||0)*cp-z0*sp, z=(p.y||0)*sp+z0*cp;
+  var f=3.4/(3.4+z), s=Math.min(W,H)*.62;
+  return{x:W/2+x*s*f,y:H*.58-y*s*f,f:f,z:z};
+ }
+ function line(a,b,style,w){
+  ctx.strokeStyle=style;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ }
+ function trainPos(){
+  var d=prog*total;
+  for(var i=0;i<segs.length;i++){
+   if(d<=segs[i]||i===segs.length-1){
+    var k=segs[i]?Math.min(1,d/segs[i]):0;
+    return{x:P[i].x+(P[i+1].x-P[i].x)*k,z:P[i].z+(P[i+1].z-P[i].z)*k,y:.06,
+      dx:P[i+1].x-P[i].x,dz:P[i+1].z-P[i].z};
+   }
+   d-=segs[i];
+  }
+  return{x:P[P.length-1].x,z:P[P.length-1].z,y:.06,dx:1,dz:0};
+ }
+ function draw(ts){
+  if(!document.body.contains(cv))return;
+  var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
+  if(auto&&!drag)yaw+=dt*.35;
+  if(playing){prog+=dt*.045;if(prog>1)prog=0}
+  var W=cv.width,H=cv.height;
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#101830");g.addColorStop(.55,"#0c1018");g.addColorStop(1,"#070708");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  var i,j;
+  ctx.fillStyle="rgba(255,255,255,.75)";
+  for(i=0;i<40;i++){var sx=(i*197.3)%W,sy=(i*89.7)%(H*.42);ctx.globalAlpha=.25+((i*37)%10)/18;ctx.fillRect(sx,sy,2,2)}
+  ctx.globalAlpha=1;
+  for(i=-3;i<=3;i++){
+   line(project({x:i*.55,z:-1.65,y:0},W,H),project({x:i*.55,z:1.65,y:0},W,H),"rgba(120,150,220,.13)",1);
+   line(project({x:-1.65,z:i*.55,y:0},W,H),project({x:1.65,z:i*.55,y:0},W,H),"rgba(120,150,220,.13)",1);
+  }
+  var proj=P.map(function(p){return project({x:p.x,z:p.z,y:0},W,H)});
+  for(i=0;i<proj.length-1;i++){
+   line(proj[i],proj[i+1],"rgba(232,182,76,.28)",Math.max(3,H*.014));
+   line(proj[i],proj[i+1],"#e8b64c",Math.max(1.6,H*.005));
+  }
+  var order=P.map(function(p,i){return i}).sort(function(a,b){return proj[b].z-proj[a].z});
+  ctx.textAlign="center";
+  order.forEach(function(idx){
+   var p=P[idx],base=proj[idx],end=(idx===0||idx===P.length-1);
+   var hgt=end?.42:.26;
+   var top=project({x:p.x,z:p.z,y:hgt},W,H);
+   line(base,top,end?"rgba(232,182,76,.95)":"rgba(245,215,142,.55)",Math.max(2,H*.006));
+   var r=Math.max(4,H*.016)*top.f*(end?1.35:1);
+   ctx.beginPath();ctx.arc(top.x,top.y,r,0,7);
+   ctx.fillStyle=end?"#e8b64c":"#f5d78e";ctx.fill();
+   ctx.beginPath();ctx.arc(base.x,base.y,r*.8,0,7);ctx.fillStyle="#141417";ctx.fill();
+   ctx.strokeStyle="#e8b64c";ctx.lineWidth=2;ctx.stroke();
+   if(end||P.length<=7){
+    ctx.font="700 "+Math.max(12,H*.042)+"px system-ui,sans-serif";
+    ctx.fillStyle="rgba(0,0,0,.55)";
+    var label=p.code,tw=ctx.measureText(label).width;
+    ctx.fillRect(top.x-tw/2-6,top.y-r-Math.max(20,H*.06),tw+12,Math.max(18,H*.05));
+    ctx.fillStyle="#f2f0ea";ctx.fillText(label,top.x,top.y-r-Math.max(6,H*.018));
+   }
+  });
+  var tp=trainPos(),L=Math.sqrt(tp.dx*tp.dx+tp.dz*tp.dz)||1,ux=tp.dx/L,uz=tp.dz/L;
+  var glow=project(tp,W,H);
+  var rg=ctx.createRadialGradient(glow.x,glow.y,0,glow.x,glow.y,H*.16);
+  rg.addColorStop(0,"rgba(255,220,140,.5)");rg.addColorStop(1,"rgba(255,220,140,0)");
+  ctx.fillStyle=rg;ctx.fillRect(glow.x-H*.16,glow.y-H*.16,H*.32,H*.32);
+  for(var c=3;c>=0;c--){
+   var cx=tp.x-ux*c*.14,cz=tp.z-uz*c*.14;
+   var b1=project({x:cx-ux*.055-uz*.035,z:cz-uz*.055+ux*.035,y:.02},W,H);
+   var b2=project({x:cx+ux*.055-uz*.035,z:cz+uz*.055+ux*.035,y:.02},W,H);
+   var b3=project({x:cx+ux*.055+uz*.035,z:cz+uz*.055-ux*.035,y:.02},W,H);
+   var b4=project({x:cx-ux*.055+uz*.035,z:cz-uz*.055-ux*.035,y:.02},W,H);
+   var t1=project({x:cx-ux*.055-uz*.035,z:cz-uz*.055+ux*.035,y:.13},W,H);
+   var t2=project({x:cx+ux*.055-uz*.035,z:cz+uz*.055+ux*.035,y:.13},W,H);
+   var t3=project({x:cx+ux*.055+uz*.035,z:cz+uz*.055-ux*.035,y:.13},W,H);
+   var t4=project({x:cx-ux*.055+uz*.035,z:cz-uz*.055-ux*.035,y:.13},W,H);
+   function poly(a,b,cc,d,fill){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(cc.x,cc.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+   poly(b1,b2,t2,t1,c===0?"#8a2f2f":"#27406e");
+   poly(b2,b3,t3,t2,c===0?"#b03a3a":"#31548c");
+   poly(t1,t2,t3,t4,c===0?"#e8b64c":"#d9d9d9");
+  }
+  ctx.font="800 "+Math.max(15,H*.055)+"px system-ui,sans-serif";
+  ctx.fillText("🚆",glow.x,glow.y-Math.max(16,H*.07));
+  raf3d=requestAnimationFrame(draw);
+ }
+ cancelAnimationFrame(raf3d);
+ raf3d=requestAnimationFrame(draw);
+ cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  yaw+=(e.clientX-drag.x)*.008;
+  pitch=Math.max(.18,Math.min(1.25,pitch+(e.clientY-drag.y)*.006));
+  drag={x:e.clientX,y:e.clientY};
+ });
+ function endDrag(){drag=null}
+ cv.addEventListener("pointerup",endDrag);
+ cv.addEventListener("pointercancel",endDrag);
+ window.addEventListener("resize",size);
+ var rb=$("rotBtn"),pb=$("playBtn"),zb=$("resetBtn");
+ if(rb)rb.addEventListener("click",function(){auto=!auto;rb.className="v3d-btn"+(auto?" on":"");rb.textContent="🔄 Auto ghumao: "+(auto?"ON":"OFF")});
+ if(pb)pb.addEventListener("click",function(){playing=!playing;pb.className="v3d-btn"+(playing?" on":"");pb.textContent=playing?"🚆 Train: Chal rahi hai":"⏸️ Train: Ruki hai"});
+ if(zb)zb.addEventListener("click",function(){yaw=.7;pitch=.62;prog=0});
+}
 function showTrain(num){
  var t=null;TRAINS.forEach(function(x){if(x.num===num)t=x});
  var box=$("result");box.classList.remove("hidden");
@@ -189,7 +328,8 @@ function showTrain(num){
   '<div class="route">'+esc(t.from)+' → '+esc(t.to)+' • '+esc(t.days)+' • '+t.dep+' → '+t.arr+' '+esc(t.arrDay)+'</div></div>'+
   '<span class="badge b-demo" id="delayBadge">⏳ Live delay: data service jodne par</span></div>'+
   '<div class="status" id="statusBox">Abhi <b>time table (demo)</b> dikh raha hai, asli live position nahi. Asli live ke liye neeche NTES button dabao.</div>'+
-  routeSvg(t)+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
+  routeSvg(t)+view3dHtml()+'<h2 style="margin-top:16px">🛤️ Route aur <span>Station</span></h2>'+timeline(t)+liveLinks(t.num)+'<div id="liveBox"></div></section>';
+  init3D(t);
  }
  box.scrollIntoView({behavior:"smooth",block:"start"});
  tryLive(num);
